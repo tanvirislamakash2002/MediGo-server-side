@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { orderService } from "./order.service";
 import paginationSortingHelper from "../../helpers/paginationSortingHelper";
+import { OrderStatus } from "../../../generated/prisma/enums";
 
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -136,6 +137,13 @@ const getOrderById = async (req: Request, res: Response, next: NextFunction) => 
         const user = req.user;
         const { orderId } = req.params;
 
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
         if (!orderId) {
             return res.status(400).json({
                 success: false,
@@ -146,11 +154,11 @@ const getOrderById = async (req: Request, res: Response, next: NextFunction) => 
         let result;
 
         // If user is a seller, pass sellerId for verification
-        if (user?.role === "SELLER") {
+        if (user.role === "SELLER") {
             result = await orderService.getOrderById(orderId as string, undefined, user.id);
         }
         // If user is a customer, pass customerId
-        else if (user?.role === "CUSTOMER") {
+        else if (user.role === "CUSTOMER") {
             result = await orderService.getOrderById(orderId as string, user.id);
         }
         // Admin can access any order
@@ -158,7 +166,20 @@ const getOrderById = async (req: Request, res: Response, next: NextFunction) => 
             result = await orderService.getOrderById(orderId as string);
         }
 
-        res.status(200).json(result);
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            // Add null check for message
+            const errorMessage = result.message || "Unknown error occurred";
+            
+            if (errorMessage.includes("Unauthorized")) {
+                return res.status(403).json(result);
+            }
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json(result);
+            }
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }
@@ -250,6 +271,7 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
         const { orderId } = req.params;
         const { status } = req.body;
 
+        // Check authentication
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -257,6 +279,7 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
+        // Check role
         if (user.role !== "SELLER") {
             return res.status(403).json({
                 success: false,
@@ -264,6 +287,7 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
+        // Validate orderId
         if (!orderId) {
             return res.status(400).json({
                 success: false,
@@ -271,6 +295,7 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
+        // Validate status
         if (!status) {
             return res.status(400).json({
                 success: false,
@@ -278,8 +303,29 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        const result = await orderService.updateOrderStatus(orderId as string, user.id, status);
-        res.status(200).json(result);
+        // Validate status is valid enum value
+        const validStatuses = ["PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+        if (!validStatuses.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid status. Must be one of: ${validStatuses.join(", ")}`
+            });
+        }
+
+        const result = await orderService.updateOrderStatus(orderId as string, user.id, status as OrderStatus);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            // Check for specific error types
+            if (result.message.includes("not found") || result.message.includes("permission")) {
+                return res.status(404).json(result);
+            }
+            if (result.message.includes("Cannot change")) {
+                return res.status(400).json(result);
+            }
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }
@@ -290,6 +336,7 @@ const cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
         const { orderId } = req.params;
 
+        // Check authentication
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -297,6 +344,7 @@ const cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
+        // Validate orderId
         if (!orderId) {
             return res.status(400).json({
                 success: false,
@@ -313,7 +361,19 @@ const cancelOrder = async (req: Request, res: Response, next: NextFunction) => {
         }
 
         const result = await orderService.cancelOrder(orderId as string, user.id);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            // Check for specific error types
+            if (result.message.includes("not found")) {
+                return res.status(404).json(result);
+            }
+            if (result.message.includes("cannot be cancelled")) {
+                return res.status(400).json(result);
+            }
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }
@@ -402,6 +462,7 @@ const adminUpdateOrderStatus = async (req: Request, res: Response, next: NextFun
         const { orderId } = req.params;
         const { status, reason } = req.body;
 
+        // Check authentication
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -409,6 +470,7 @@ const adminUpdateOrderStatus = async (req: Request, res: Response, next: NextFun
             });
         }
 
+        // Check admin role
         if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
@@ -416,6 +478,7 @@ const adminUpdateOrderStatus = async (req: Request, res: Response, next: NextFun
             });
         }
 
+        // Validate orderId
         if (!orderId) {
             return res.status(400).json({
                 success: false,
@@ -423,6 +486,7 @@ const adminUpdateOrderStatus = async (req: Request, res: Response, next: NextFun
             });
         }
 
+        // Validate status
         if (!status) {
             return res.status(400).json({
                 success: false,
@@ -431,7 +495,22 @@ const adminUpdateOrderStatus = async (req: Request, res: Response, next: NextFun
         }
 
         const result = await orderService.adminUpdateOrderStatus(orderId as string, status, reason, user.id);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            // Check for specific error types
+            if (result.message.includes("not found")) {
+                return res.status(404).json(result);
+            }
+            if (result.message.includes("Invalid status")) {
+                return res.status(400).json(result);
+            }
+            if (result.message.includes("already")) {
+                return res.status(400).json(result);
+            }
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }

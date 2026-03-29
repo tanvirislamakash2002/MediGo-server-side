@@ -144,6 +144,14 @@ const userService = {
 
     // Get single user by ID
     getUserById: async (userId: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId },
             include: {
@@ -164,10 +172,12 @@ const userService = {
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
         }
 
-        
         const userWithStats: UserWithStats = {
             id: user.id,
             name: user.name,
@@ -198,16 +208,42 @@ const userService = {
                 recentOrders: user.orders
             }
         };
-    },
+    } catch (error) {
+        console.error("Get user by ID error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch user details"
+        };
+    }
+},
 
     // Ban user
     banUser: async (userId: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId }
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
+        }
+
+        // Check if user is already banned
+        if (!user.isActive) {
+            return {
+                success: false,
+                message: "User is already banned"
+            };
         }
 
         // Prevent banning the last admin
@@ -217,7 +253,10 @@ const userService = {
             });
 
             if (adminCount === 1) {
-                throw new Error("Cannot ban the last admin user");
+                return {
+                    success: false,
+                    message: "Cannot ban the last admin user"
+                };
             }
         }
 
@@ -228,18 +267,51 @@ const userService = {
 
         return {
             success: true,
-            data: updatedUser
+            message: "User banned successfully",
+            data: {
+                id: updatedUser.id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                isActive: updatedUser.isActive
+            }
         };
-    },
+    } catch (error) {
+        console.error("Ban user error:", error);
+        return {
+            success: false,
+            message: "Failed to ban user. Please try again."
+        };
+    }
+},
 
     // Unban user
     unbanUser: async (userId: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId }
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
+        }
+
+        // Check if user is already active
+        if (user.isActive) {
+            return {
+                success: false,
+                message: "User is already active"
+            };
         }
 
         const updatedUser = await prisma.user.update({
@@ -249,18 +321,68 @@ const userService = {
 
         return {
             success: true,
-            data: updatedUser
+            message: "User unbanned successfully",
+            data: {
+                id: updatedUser.id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                isActive: updatedUser.isActive,
+                updatedAt: updatedUser.updatedAt
+            }
         };
-    },
+    } catch (error) {
+        console.error("Unban user error:", error);
+        return {
+            success: false,
+            message: "Failed to unban user. Please try again."
+        };
+    }
+},
 
     // Change user role
     changeUserRole: async (userId: string, newRole: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
+        if (!newRole) {
+            return {
+                success: false,
+                message: "Role is required"
+            };
+        }
+
+        // Validate new role
+        const validRoles = ["CUSTOMER", "SELLER", "ADMIN"];
+        if (!validRoles.includes(newRole)) {
+            return {
+                success: false,
+                message: `Invalid role. Must be one of: ${validRoles.join(", ")}`
+            };
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId }
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
+        }
+
+        // Check if user already has this role
+        if (user.role === newRole) {
+            return {
+                success: false,
+                message: `User already has role ${newRole}`
+            };
         }
 
         // Prevent removing the last admin
@@ -270,14 +392,11 @@ const userService = {
             });
 
             if (adminCount === 1) {
-                throw new Error("Cannot demote the last admin user");
+                return {
+                    success: false,
+                    message: "Cannot demote the last admin user. There must be at least one admin."
+                };
             }
-        }
-
-        // Validate new role
-        const validRoles = ["CUSTOMER", "SELLER", "ADMIN"];
-        if (!validRoles.includes(newRole)) {
-            throw new Error("Invalid role");
         }
 
         const updatedUser = await prisma.user.update({
@@ -287,9 +406,24 @@ const userService = {
 
         return {
             success: true,
-            data: updatedUser
+            message: `User role changed from ${user.role} to ${newRole}`,
+            data: {
+                id: updatedUser.id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                role: updatedUser.role,
+                isActive: updatedUser.isActive,
+                updatedAt: updatedUser.updatedAt
+            }
         };
-    },
+    } catch (error) {
+        console.error("Change user role error:", error);
+        return {
+            success: false,
+            message: "Failed to change user role. Please try again."
+        };
+    }
+},
 
     // Verify user email
     verifyUserEmail: async (userId: string) => {

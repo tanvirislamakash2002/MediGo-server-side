@@ -42,13 +42,23 @@ const getUserById = async (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
         const { userId } = req.params;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -57,7 +67,24 @@ const getUserById = async (req: Request, res: Response, next: NextFunction) => {
         }
 
         const result = await userService.getUserById(userId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            // Safe access with fallback
+            const errorMessage = result.message || "Failed to fetch user details";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }
@@ -68,13 +95,23 @@ const banUser = async (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
         const { userId } = req.params;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -83,7 +120,35 @@ const banUser = async (req: Request, res: Response, next: NextFunction) => {
         }
 
         const result = await userService.banUser(userId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            const errorMessage = result.message || "Failed to ban user";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("already banned")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("Cannot ban the last admin")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }
@@ -94,13 +159,23 @@ const unbanUser = async (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
         const { userId } = req.params;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -109,7 +184,29 @@ const unbanUser = async (req: Request, res: Response, next: NextFunction) => {
         }
 
         const result = await userService.unbanUser(userId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            const errorMessage = result.message || "Failed to unban user";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("already active")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }
@@ -121,13 +218,23 @@ const changeUserRole = async (req: Request, res: Response, next: NextFunction) =
         const { userId } = req.params;
         const { role } = req.body;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -135,6 +242,7 @@ const changeUserRole = async (req: Request, res: Response, next: NextFunction) =
             });
         }
 
+        // Validate role
         if (!role) {
             return res.status(400).json({
                 success: false,
@@ -143,7 +251,41 @@ const changeUserRole = async (req: Request, res: Response, next: NextFunction) =
         }
 
         const result = await userService.changeUserRole(userId as string, role);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            const errorMessage = result.message || "Failed to change user role";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("Invalid role")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("already has role")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("Cannot demote the last admin")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }

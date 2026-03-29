@@ -1,12 +1,6 @@
 import { prisma } from "../../lib/prisma";
 import { OrderStatus } from "../../../generated/prisma/enums";
 
-interface OrderItemInput {
-    cartItemId?: string;  // Add this for cart item deletion
-    medicineId: string;
-    quantity: number;
-    price?: number;
-}
 
 export interface CreateOrderInput {
     customerId: string;
@@ -379,77 +373,98 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
 };
 
 const getOrderById = async (orderId: string, customerId?: string, sellerId?: string) => {
-    const where: any = { id: orderId };
+    try {
+        if (!orderId) {
+            return {
+                success: false,
+                message: "Order ID is required"
+            };
+        }
 
-    if (customerId) {
-        where.customerId = customerId;
-    }
+        const where: any = { id: orderId };
 
-    const result = await prisma.order.findFirst({
-        where,
-        include: {
-            orderItems: {
-                include: {
-                    medicine: {
-                        select: {
-                            id: true,
-                            name: true,
-                            imageUrl: true,
-                            price: true,
-                            manufacturer: true,
-                            requiresPrescription: true,
-                            sellerId: true  // Include sellerId to check access
+        if (customerId) {
+            where.customerId = customerId;
+        }
+
+        const result = await prisma.order.findFirst({
+            where,
+            include: {
+                orderItems: {
+                    include: {
+                        medicine: {
+                            select: {
+                                id: true,
+                                name: true,
+                                imageUrl: true,
+                                price: true,
+                                manufacturer: true,
+                                requiresPrescription: true,
+                                sellerId: true
+                            }
                         }
                     }
-                }
-            },
-            customer: {
-                select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    phone: true,
-                    address: true
+                },
+                customer: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        phone: true,
+                        address: true
+                    }
                 }
             }
+        });
+
+        if (!result) {
+            return {
+                success: false,
+                message: "Order not found"
+            };
         }
-    });
 
-    if (!result) {
-        throw new Error("Order not found");
-    }
+        // If seller is requesting, verify they have at least one item in this order
+        if (sellerId) {
+            const hasSellerItems = result.orderItems.some(
+                item => item.medicine.sellerId === sellerId
+            );
 
-    // If seller is requesting, verify they have at least one item in this order
-    if (sellerId) {
-        const hasSellerItems = result.orderItems.some(
-            item => item.medicine.sellerId === sellerId
-        );
-
-        if (!hasSellerItems) {
-            throw new Error("Unauthorized: This order does not contain your products");
+            if (!hasSellerItems) {
+                return {
+                    success: false,
+                    message: "Unauthorized: This order does not contain your products"
+                };
+            }
         }
+
+        // Transform orderItems to items for frontend compatibility
+        const transformedData = {
+            ...result,
+            items: result.orderItems.map(item => ({
+                id: item.id,
+                medicineId: item.medicineId,
+                name: item.medicine.name,
+                price: item.price,
+                quantity: item.quantity,
+                imageUrl: item.medicine.imageUrl,
+                manufacturer: item.medicine.manufacturer,
+                requiresPrescription: item.medicine.requiresPrescription,
+                sellerId: item.medicine.sellerId
+            }))
+        };
+
+        return {
+            success: true,
+            data: transformedData
+        };
+    } catch (error) {
+        console.error("Get order by ID error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch order details"
+        };
     }
-
-    // Transform orderItems to items for frontend compatibility
-    const transformedData = {
-        ...result,
-        items: result.orderItems.map(item => ({
-            id: item.id,
-            medicineId: item.medicineId,
-            name: item.medicine.name,
-            price: item.price,
-            quantity: item.quantity,
-            imageUrl: item.medicine.imageUrl,
-            manufacturer: item.medicine.manufacturer,
-            requiresPrescription: item.medicine.requiresPrescription,
-            sellerId: item.medicine.sellerId
-        }))
-    };
-
-    return {
-        success: true,
-        data: transformedData
-    };
 };
 
 const getSellerOrders = async (
@@ -672,78 +687,58 @@ const getSellerOrders = async (
 };
 
 const updateOrderStatus = async (orderId: string, sellerId: string, status: OrderStatus) => {
-    // Verify order belongs to seller
-    const orderItem = await prisma.orderItem.findFirst({
-        where: {
-            orderId,
-            sellerId
+    try {
+        if (!orderId || !sellerId || !status) {
+            return {
+                success: false,
+                message: "Order ID, Seller ID, and Status are required"
+            };
         }
-    });
 
-    if (!orderItem) {
-        throw new Error("Order not found or unauthorized");
-    }
-
-    const result = await prisma.order.update({
-        where: { id: orderId },
-        data: { status },
-        include: {
-            orderItems: {
-                include: {
-                    medicine: true
-                }
+        // Verify order belongs to seller
+        const orderItem = await prisma.orderItem.findFirst({
+            where: {
+                orderId,
+                sellerId
             }
-        }
-    });
+        });
 
-    return {
-        success: true,
-        data: result
-    };
-};
-
-const cancelOrder = async (orderId: string, customerId: string) => {
-    // First, find the order and verify it belongs to the customer
-    const order = await prisma.order.findFirst({
-        where: {
-            id: orderId,
-            customerId: customerId
-        },
-        include: {
-            orderItems: true
-        }
-    });
-
-    if (!order) {
-        throw new Error("Order not found");
-    }
-
-    // Check if order can be cancelled (only PLACED or PROCESSING)
-    if (order.status !== "PLACED" && order.status !== "PROCESSING") {
-        throw new Error("Order cannot be cancelled. It has already been processed or shipped.");
-    }
-
-    // Use transaction to restore stock and update order status
-    const result = await prisma.$transaction(async (tx) => {
-        // Restore stock for each item
-        for (const item of order.orderItems) {
-            await tx.medicine.update({
-                where: { id: item.medicineId },
-                data: {
-                    stock: {
-                        increment: item.quantity
-                    }
-                }
-            });
+        if (!orderItem) {
+            return {
+                success: false,
+                message: "Order not found or you don't have permission to update it"
+            };
         }
 
-        // Update order status to CANCELLED
-        const cancelledOrder = await tx.order.update({
+        // Validate status transition (optional - add business logic)
+        const currentOrder = await prisma.order.findUnique({
             where: { id: orderId },
-            data: {
-                status: "CANCELLED",
-                updatedAt: new Date()
-            },
+            select: { status: true }
+        });
+
+        if (!currentOrder) {
+            return {
+                success: false,
+                message: "Order not found"
+            };
+        }
+
+        // Prevent invalid status transitions
+        const invalidTransitions: Record<string, string[]> = {
+            "DELIVERED": ["CANCELLED"],
+            "CANCELLED": ["PROCESSING", "SHIPPED", "DELIVERED"]
+        };
+
+        if (invalidTransitions[currentOrder.status]?.includes(status)) {
+            return {
+                success: false,
+                message: `Cannot change order status from ${currentOrder.status} to ${status}`
+            };
+        }
+
+        const result = await prisma.order.update({
+            where: { id: orderId },
+            data: { status },
             include: {
                 orderItems: {
                     include: {
@@ -751,9 +746,9 @@ const cancelOrder = async (orderId: string, customerId: string) => {
                             select: {
                                 id: true,
                                 name: true,
-                                imageUrl: true,
                                 price: true,
-                                manufacturer: true
+                                manufacturer: true,
+                                imageUrl: true
                             }
                         }
                     }
@@ -761,13 +756,108 @@ const cancelOrder = async (orderId: string, customerId: string) => {
             }
         });
 
-        return cancelledOrder;
-    });
+        return {
+            success: true,
+            message: `Order status updated to ${status}`,
+            data: result
+        };
+    } catch (error) {
+        console.error("Update order status error:", error);
+        return {
+            success: false,
+            message: "Failed to update order status. Please try again."
+        };
+    }
+};
 
-    return {
-        success: true,
-        data: result
-    };
+const cancelOrder = async (orderId: string, customerId: string) => {
+    try {
+        if (!orderId || !customerId) {
+            return {
+                success: false,
+                message: "Order ID and Customer ID are required"
+            };
+        }
+
+        // First, find the order and verify it belongs to the customer
+        const order = await prisma.order.findFirst({
+            where: {
+                id: orderId,
+                customerId: customerId
+            },
+            include: {
+                orderItems: true
+            }
+        });
+
+        if (!order) {
+            return {
+                success: false,
+                message: "Order not found"
+            };
+        }
+
+        // Check if order can be cancelled (only PLACED or PROCESSING)
+        if (order.status !== "PLACED" && order.status !== "PROCESSING") {
+            return {
+                success: false,
+                message: `Order cannot be cancelled. It has already been ${order.status.toLowerCase()}.`
+            };
+        }
+
+        // Use transaction to restore stock and update order status
+        const result = await prisma.$transaction(async (tx) => {
+            // Restore stock for each item
+            for (const item of order.orderItems) {
+                await tx.medicine.update({
+                    where: { id: item.medicineId },
+                    data: {
+                        stock: {
+                            increment: item.quantity
+                        }
+                    }
+                });
+            }
+
+            // Update order status to CANCELLED
+            const cancelledOrder = await tx.order.update({
+                where: { id: orderId },
+                data: {
+                    status: "CANCELLED",
+                    updatedAt: new Date()
+                },
+                include: {
+                    orderItems: {
+                        include: {
+                            medicine: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    imageUrl: true,
+                                    price: true,
+                                    manufacturer: true
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            return cancelledOrder;
+        });
+
+        return {
+            success: true,
+            message: "Order cancelled successfully",
+            data: result
+        };
+    } catch (error) {
+        console.error("Cancel order error:", error);
+        return {
+            success: false,
+            message: "Failed to cancel order. Please try again."
+        };
+    }
 };
 
 const getAllOrders = async (params?: {
@@ -899,60 +989,116 @@ const getAllOrders = async (params?: {
 };
 
 const adminUpdateOrderStatus = async (orderId: string, status: string, reason?: string, adminId?: string) => {
-    // Get current order to restore stock if cancelling
-    const order = await prisma.order.findUnique({
-        where: { id: orderId },
-        include: { orderItems: true }
-    });
-
-    if (!order) {
-        throw new Error("Order not found");
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-        // If cancelling, restore stock
-        if (status === "CANCELLED" && order.status !== "CANCELLED") {
-            for (const item of order.orderItems) {
-                await tx.medicine.update({
-                    where: { id: item.medicineId },
-                    data: { stock: { increment: item.quantity } }
-                });
-            }
+    try {
+        if (!orderId) {
+            return {
+                success: false,
+                message: "Order ID is required"
+            };
         }
 
-        // Update order status
-        const updatedOrder = await tx.order.update({
+        if (!status) {
+            return {
+                success: false,
+                message: "Status is required"
+            };
+        }
+
+        // Validate status is valid enum value
+        const validStatuses = ["PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+        if (!validStatuses.includes(status)) {
+            return {
+                success: false,
+                message: `Invalid status. Must be one of: ${validStatuses.join(", ")}`
+            };
+        }
+
+        // Get current order to restore stock if cancelling
+        const order = await prisma.order.findUnique({
             where: { id: orderId },
-            data: { status: status as OrderStatus },
-            include: {
-                orderItems: {
-                    include: {
-                        medicine: true
-                    }
-                },
-                customer: true
-            }
+            include: { orderItems: true }
         });
 
-        
-        // await tx.adminLog.create({
-        //     data: {
-        //         adminId,
-        //         orderId,
-        //         action: "UPDATE_STATUS",
-        //         oldStatus: order.status,
-        //         newStatus: status,
-        //         reason
-        //     }
-        // });
+        if (!order) {
+            return {
+                success: false,
+                message: "Order not found"
+            };
+        }
 
-        return updatedOrder;
-    });
+        // Check if order is already in the requested status
+        if (order.status === status) {
+            return {
+                success: false,
+                message: `Order is already ${status.toLowerCase()}`
+            };
+        }
 
-    return {
-        success: true,
-        data: result
-    };
+        const result = await prisma.$transaction(async (tx) => {
+            // If cancelling, restore stock
+            if (status === "CANCELLED" && order.status !== "CANCELLED") {
+                for (const item of order.orderItems) {
+                    await tx.medicine.update({
+                        where: { id: item.medicineId },
+                        data: { 
+                            stock: { 
+                                increment: item.quantity 
+                            } 
+                        }
+                    });
+                }
+            }
+
+            // If marking as delivered, ensure it's shipped first (optional validation)
+            if (status === "DELIVERED" && order.status !== "SHIPPED") {
+                // This is a warning but we'll still allow it with a note
+                console.log(`Warning: Order ${orderId} marked as delivered without being shipped first`);
+            }
+
+            // Update order status
+            const updatedOrder = await tx.order.update({
+                where: { id: orderId },
+                data: { status: status as OrderStatus },
+                include: {
+                    orderItems: {
+                        include: {
+                            medicine: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    price: true,
+                                    manufacturer: true,
+                                    imageUrl: true
+                                }
+                            }
+                        }
+                    },
+                    customer: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            phone: true
+                        }
+                    }
+                }
+            });
+
+            return updatedOrder;
+        });
+
+        return {
+            success: true,
+            message: `Order status updated from ${order.status} to ${status}${reason ? ` (Reason: ${reason})` : ""}`,
+            data: result
+        };
+    } catch (error) {
+        console.error("Admin update order status error:", error);
+        return {
+            success: false,
+            message: "Failed to update order status. Please try again."
+        };
+    }
 };
 
 const adminCancelOrder = async (orderId: string, reason?: string, adminId?: string) => {
@@ -967,7 +1113,7 @@ export const orderService = {
     getSellerOrders,
     updateOrderStatus,
     cancelOrder,
-    getAllOrders,           // NEW
-    adminUpdateOrderStatus, // NEW
-    adminCancelOrder        // NEW
+    getAllOrders,           
+    adminUpdateOrderStatus, 
+    adminCancelOrder        
 };
