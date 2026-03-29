@@ -1,5 +1,4 @@
 import { prisma } from "../../lib/prisma";
-import { Prisma } from "../../../generated/prisma/client";
 
 export const cartService = {
     // Get cart for logged-in user
@@ -74,11 +73,17 @@ export const cartService = {
             });
 
             if (!medicine) {
-                throw new Error("Medicine not found");
+                return {
+                    success: false,
+                    message: "Medicine not found"
+                };
             }
 
             if (medicine.stock < quantity) {
-                throw new Error(`Only ${medicine.stock} items available`);
+                return {
+                    success: false,
+                    message: `Only ${medicine.stock} items available`
+                };
             }
 
             // Get or create cart
@@ -105,7 +110,10 @@ export const cartService = {
                 // Update quantity
                 const newQuantity = existingItem.quantity + quantity;
                 if (medicine.stock < newQuantity) {
-                    throw new Error(`Only ${medicine.stock} items available`);
+                    return {
+                        success: false,
+                        message: `Only ${medicine.stock} items available in stock`
+                    };
                 }
 
                 cartItem = await prisma.cartItem.update({
@@ -145,7 +153,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Add to cart error:", error);
-            throw error;
+            return {
+                success: false,
+                message: "Something went wrong. Please try again."
+            };
         }
     },
 
@@ -166,7 +177,10 @@ export const cartService = {
             });
 
             if (!cartItem) {
-                throw new Error("Cart item not found");
+                return {
+                    success: false,
+                    message: "Cart item not found"
+                };
             }
 
             if (quantity <= 0) {
@@ -177,13 +191,17 @@ export const cartService = {
 
                 return {
                     success: true,
+                    message: "Item removed from cart",
                     data: { deleted: true }
                 };
             }
 
             // Check stock
             if (cartItem.medicine.stock < quantity) {
-                throw new Error(`Only ${cartItem.medicine.stock} items available`);
+                return {
+                    success: false,
+                    message: `Only ${cartItem.medicine.stock} items available`
+                };
             }
 
             const updatedItem = await prisma.cartItem.update({
@@ -210,7 +228,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Update cart error:", error);
-            throw error;
+            return {
+                success: false,
+                message: "Failed to update cart. Please try again."
+            };
         }
     },
 
@@ -228,7 +249,10 @@ export const cartService = {
             });
 
             if (!cartItem) {
-                throw new Error("Cart item not found");
+                return {
+                    success: false,
+                    message: "Cart item not found"
+                };
             }
 
             await prisma.cartItem.delete({
@@ -237,11 +261,15 @@ export const cartService = {
 
             return {
                 success: true,
+                message: "Item removed from cart",
                 data: { deleted: true }
             };
         } catch (error) {
             console.error("Remove cart error:", error);
-            throw error;
+            return {
+                success: false,
+                message: "Failed to remove item. Please try again."
+            };
         }
     },
 

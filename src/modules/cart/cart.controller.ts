@@ -43,7 +43,13 @@ export const cartController = {
             const itemQuantity = quantity && quantity > 0 ? quantity : 1;
 
             const result = await cartService.addToCart(user.id, medicineId, itemQuantity);
-            res.status(200).json(result);
+
+            // Return the result directly with appropriate status code
+            if (result.success) {
+                return res.status(200).json(result);
+            } else {
+                return res.status(400).json(result);
+            }
         } catch (error) {
             next(error);
         }
@@ -76,9 +82,22 @@ export const cartController = {
                     message: "Quantity is required"
                 });
             }
-            const itemIdString = itemId as string;
-            const result = await cartService.updateCartItem(user.id, itemIdString, quantity);
-            res.status(200).json(result);
+
+            if (quantity < 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Quantity cannot be negative"
+                });
+            }
+
+            const result = await cartService.updateCartItem(user.id, itemId as string, quantity);
+
+            // Return appropriate status code based on success
+            if (result.success) {
+                return res.status(200).json(result);
+            } else {
+                return res.status(400).json(result);
+            }
         } catch (error) {
             next(error);
         }
@@ -103,10 +122,15 @@ export const cartController = {
                     message: "Item ID is required"
                 });
             }
-            const itemIdString = itemId as string;
 
-            const result = await cartService.removeCartItem(user.id, itemIdString);
-            res.status(200).json(result);
+            const result = await cartService.removeCartItem(user.id, itemId as string);
+
+            // Return appropriate status code based on success
+            if (result.success) {
+                return res.status(200).json(result);
+            } else {
+                return res.status(400).json(result);
+            }
         } catch (error) {
             next(error);
         }

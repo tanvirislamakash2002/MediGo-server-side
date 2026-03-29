@@ -53,8 +53,21 @@ const updateCategory = async (req: Request, res: Response, next: NextFunction) =
 const deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { categoryId } = req.params;
+
+        if (!categoryId) {
+            return res.status(400).json({
+                success: false,
+                message: "Category ID is required"
+            });
+        }
+
         const result = await categoryService.deleteCategory(categoryId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }

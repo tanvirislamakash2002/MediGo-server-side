@@ -85,54 +85,167 @@ const getAllMedicine = async (req: Request, res: Response, next: NextFunction) =
 const getMedicineById = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { medicineId } = req.params;
+        
         if (!medicineId) {
-            throw new Error("Medicine Id is required")
+            return res.status(400).json({
+                success: false,
+                message: "Medicine ID is required"
+            });
         }
-        const result = await medicineService.getMedicineById(medicineId as string)
-        res.status(200).json(result)
+        
+        const result = await medicineService.getMedicineById(medicineId as string);
+        
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(404).json(result);
+        }
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
 
 const getMyMedicine = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        console.log(user);
-        const result = await medicineService.getMyMedicine(user?.id as string)
-        res.status(200).json(result)
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+        
+        // Extract query parameters
+        const {
+            search,
+            categoryId,
+            minPrice,
+            maxPrice,
+            inStock,
+            requiresPrescription,
+            sortBy,
+            sortOrder,
+            page,
+            limit
+        } = req.query;
+        
+        // Build params object conditionally (only include defined values)
+        const params: {
+            search?: string;
+            categoryId?: string;
+            minPrice?: number;
+            maxPrice?: number;
+            inStock?: boolean;
+            requiresPrescription?: boolean;
+            sortBy?: string;
+            sortOrder?: "asc" | "desc";
+            page?: number;
+            limit?: number;
+        } = {};
+        
+        if (search) params.search = search as string;
+        if (categoryId) params.categoryId = categoryId as string;
+        if (minPrice) params.minPrice = parseFloat(minPrice as string);
+        if (maxPrice) params.maxPrice = parseFloat(maxPrice as string);
+        if (inStock === "true") params.inStock = true;
+        if (inStock === "false") params.inStock = false;
+        if (requiresPrescription === "true") params.requiresPrescription = true;
+        if (requiresPrescription === "false") params.requiresPrescription = false;
+        if (sortBy) params.sortBy = sortBy as string;
+        if (sortOrder) params.sortOrder = sortOrder as "asc" | "desc";
+        if (page) params.page = parseInt(page as string);
+        if (limit) params.limit = parseInt(limit as string);
+        
+        const result = await medicineService.getMyMedicine(user.id, params);
+        
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
 
 const deleteMedicine = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { medicineId } = req.params;
-        const result = await medicineService.deleteMedicine(medicineId as string, user?.id as string)
-        res.status(200).json(result)
+        
+        // Check if user is authenticated
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+        
+        // Check if medicineId is provided
+        if (!medicineId) {
+            return res.status(400).json({
+                success: false,
+                message: "Medicine ID is required"
+            });
+        }
+        
+        const result = await medicineService.deleteMedicine(medicineId as string, user.id as string);
+        
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
 
 const updateMedicine = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const user = req.user
-        const { medicineId } = req.params
-        const payload = req.body
-
+        const user = req.user;
+        const { medicineId } = req.params;
+        const payload = req.body;
+        
+        // Check if user is authenticated
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+        
+        // Check if medicineId is provided
+        if (!medicineId) {
+            return res.status(400).json({
+                success: false,
+                message: "Medicine ID is required"
+            });
+        }
+        
+        // Check if there's at least one field to update
+        if (Object.keys(payload).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "At least one field is required to update"
+            });
+        }
+        
         const result = await medicineService.updateMedicine(
             medicineId as string,
-            user?.id as string,
-            payload)
-
-        res.status(200).json(result)
+            user.id as string,
+            payload
+        );
+        
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
     } catch (error) {
-        next(error)
+        next(error);
     }
-}
+};
 
 const getPriceRange = async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -12,13 +12,61 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
+        const { items, shippingAddress, deliveryInstructions, promoCode, discountAmount, discountCode } = req.body;
+        
+        // Validate required fields
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Order items are required"
+            });
+        }
+        
+        if (!shippingAddress) {
+            return res.status(400).json({
+                success: false,
+                message: "Shipping address is required"
+            });
+        }
+        
+        if (!shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.postalCode) {
+            return res.status(400).json({
+                success: false,
+                message: "Complete shipping address is required (addressLine1, city, postalCode)"
+            });
+        }
+        
+        if (!shippingAddress.phone) {
+            return res.status(400).json({
+                success: false,
+                message: "Phone number is required for delivery"
+            });
+        }
+
         const orderData = {
-            ...req.body,
-            customerId: user?.id
+            customerId: user.id,
+            items,
+            shippingAddress,
+            deliveryInstructions: deliveryInstructions || "",
+            promoCode: promoCode || null,
+            discountAmount: discountAmount || 0,
+            discountCode: discountCode || null
         };
 
         const result = await orderService.createOrder(orderData);
-        res.status(201).json(result);
+        
+        if (result.success) {
+            return res.status(201).json(result);
+        } else {
+            if ('data' in result && result.data && typeof result.data === 'object' && 'stockErrors' in result.data) {
+                return res.status(400).json({
+                    success: false,
+                    message: result.message,
+                    errors: (result.data as { stockErrors: Array<{ name: string; available: number; requested: number }> }).stockErrors
+                });
+            }
+            return res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }

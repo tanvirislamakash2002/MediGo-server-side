@@ -111,19 +111,35 @@ const updateCategory = async (id: string, data: { name?: string; description?: s
 };
 
 const deleteCategory = async (id: string) => {
-    // Check if category has products
-    const productCount = await prisma.medicine.count({
-        where: { categoryId: id }
-    });
-    
-    if (productCount > 0) {
-        throw new Error(`Cannot delete category with ${productCount} products. Reassign products first.`);
+    try {
+        // Check if category has products
+        const productCount = await prisma.medicine.count({
+            where: { categoryId: id }
+        });
+        
+        if (productCount > 0) {
+            return {
+                success: false,
+                message: `Cannot delete category with ${productCount} products. Reassign products first.`
+            };
+        }
+        
+        const deletedCategory = await prisma.category.delete({
+            where: { id }
+        });
+        
+        return {
+            success: true,
+            message: "Category deleted successfully",
+            data: deletedCategory
+        };
+    } catch (error) {
+        console.error("Delete category error:", error);
+        return {
+            success: false,
+            message: "Failed to delete category. Please try again."
+        };
     }
-    
-    const result = await prisma.category.delete({
-        where: { id }
-    });
-    return result;
 };
 
 // Add to exports

@@ -8,10 +8,16 @@ interface OrderItemInput {
     price?: number;
 }
 
-interface CreateOrderInput {
+export interface CreateOrderInput {
     customerId: string;
+    items: Array<{
+        cartItemId?: string;
+        medicineId: string;
+        quantity: number;
+        price?: number;
+    }>;
     shippingAddress: {
-        fullName: string;
+        fullName?: string;
         phone: string;
         addressLine1: string;
         addressLine2?: string;
@@ -19,9 +25,9 @@ interface CreateOrderInput {
         postalCode: string;
     };
     deliveryInstructions?: string;
-    items: OrderItemInput[];
-    totalAmount?: number;
     promoCode?: string;
+    discountAmount?: number;
+    discountCode?: string;
 }
 
 interface GetMyOrdersParams {
@@ -41,103 +47,166 @@ interface GetMyOrdersParams {
 }
 
 const createOrder = async (data: CreateOrderInput) => {
-    const { customerId, shippingAddress, deliveryInstructions, items, promoCode } = data;
-
-    const result = await prisma.$transaction(async (tx) => {
-        let totalAmount = 0;
-        const orderItems = [];
-
-        for (const item of items) {
-            const medicine = await tx.medicine.findUnique({
-                where: { id: item.medicineId },
-                include: { seller: true }
-            });
-
-            if (!medicine) {
-                throw new Error(`Medicine not found: ${item.medicineId}`);
-            }
-
-            if (medicine.stock < item.quantity) {
-                throw new Error(`Insufficient stock for ${medicine.name}. Available: ${medicine.stock}`);
-            }
-
-            // Update stock
-            await tx.medicine.update({
-                where: { id: item.medicineId },
-                data: {
-                    stock: {
-                        decrement: item.quantity
-                    }
-                }
-            });
-
-            // Use provided price or current medicine price
-            const itemPrice = item.price || medicine.price;
-            const itemTotal = itemPrice * item.quantity;
-            totalAmount += itemTotal;
-
-            orderItems.push({
-                medicineId: item.medicineId,
-                quantity: item.quantity,
-                price: itemPrice,
-                sellerId: medicine.sellerId
-            });
+    try {
+        const { customerId, shippingAddress, deliveryInstructions, items, promoCode, discountAmount, discountCode } = data;
+        
+        // Validate required data
+        if (!customerId) {
+            return {
+                success: false,
+                message: "Customer ID is required"
+            };
         }
+        
+        if (!items || items.length === 0) {
+            return {
+                success: false,
+                message: "No items in order"
+            };
+        }
+        
+        if (!shippingAddress || !shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.postalCode) {
+            return {
+                success: false,
+                message: "Complete shipping address is required"
+            };
+        }
+        
+        const result = await prisma.$transaction(async (tx) => {
+            let totalAmount = 0;
+            const orderItems = [];
+            const stockErrors = [];
 
-        // Format shipping address as string
-        const shippingAddressString = `${shippingAddress.addressLine1}${shippingAddress.addressLine2 ? ', ' + shippingAddress.addressLine2 : ''}, ${shippingAddress.city}, ${shippingAddress.postalCode}`;
+            // Process each item
+            for (const item of items) {
+                const medicine = await tx.medicine.findUnique({
+                    where: { id: item.medicineId },
+                    include: { seller: true }
+                });
 
-        // Create order
-        const order = await tx.order.create({
-            data: {
-                customerId,
-                totalAmount,
-                shippingAddress: shippingAddressString,
-                phone: shippingAddress.phone,
-                status: OrderStatus.PLACED,
-                orderItems: {
-                    create: orderItems
+                if (!medicine) {
+                    return {
+                        success: false,
+                        message: `Medicine not found: ${item.medicineId}`
+                    };
                 }
-            },
-            include: {
-                orderItems: {
-                    include: {
-                        medicine: {
-                            select: {
-                                id: true,
-                                name: true,
-                                imageUrl: true,
-                                price: true,
-                                manufacturer: true
+
+                if (medicine.stock < item.quantity) {
+                    stockErrors.push({
+                        name: medicine.name,
+                        available: medicine.stock,
+                        requested: item.quantity
+                    });
+                    continue;
+                }
+
+                // Update stock
+                await tx.medicine.update({
+                    where: { id: item.medicineId },
+                    data: {
+                        stock: {
+                            decrement: item.quantity
+                        }
+                    }
+                });
+
+                // Use provided price or current medicine price
+                const itemPrice = item.price || medicine.price;
+                const itemTotal = itemPrice * item.quantity;
+                totalAmount += itemTotal;
+
+                orderItems.push({
+                    medicineId: item.medicineId,
+                    quantity: item.quantity,
+                    price: itemPrice,
+                    sellerId: medicine.sellerId
+                });
+            }
+            
+            // If there were stock errors, return them
+            if (stockErrors.length > 0) {
+                return {
+                    success: false,
+                    message: "Some items are out of stock",
+                    data: { stockErrors }
+                };
+            }
+            
+            if (orderItems.length === 0) {
+                return {
+                    success: false,
+                    message: "No valid items to order"
+                };
+            }
+
+            // Apply discount if provided
+            let finalTotalAmount = totalAmount;
+            if (discountAmount && discountAmount > 0) {
+                finalTotalAmount = totalAmount - discountAmount;
+                if (finalTotalAmount < 0) finalTotalAmount = 0;
+            }
+
+            // Format shipping address as string
+            const shippingAddressString = `${shippingAddress.addressLine1}${shippingAddress.addressLine2 ? ', ' + shippingAddress.addressLine2 : ''}, ${shippingAddress.city}, ${shippingAddress.postalCode}`;
+
+            // Create order
+            const order = await tx.order.create({
+                data: {
+                    customerId,
+                    totalAmount: finalTotalAmount,
+                    shippingAddress: shippingAddressString,
+                    phone: shippingAddress.phone,
+                    status: "PLACED",
+                    orderItems: {
+                        create: orderItems
+                    }
+                },
+                include: {
+                    orderItems: {
+                        include: {
+                            medicine: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    imageUrl: true,
+                                    price: true,
+                                    manufacturer: true
+                                }
                             }
                         }
                     }
                 }
-            }
-        });
-
-        // After order is created, delete the cart items that were ordered
-        const cartItemIds = items
-            .map(item => item.cartItemId)
-            .filter((id): id is string => id !== undefined && id !== '');
-
-        if (cartItemIds.length > 0) {
-            await tx.cartItem.deleteMany({
-                where: {
-                    id: {
-                        in: cartItemIds
-                    }
-                }
             });
-        }
 
-        return order;
-    });
+            // After order is created, delete the cart items that were ordered
+            const cartItemIds = items
+                .map(item => item.cartItemId)
+                .filter((id): id is string => id !== undefined && id !== '');
 
-    return {
-        success: true,
-        data: result
-    };
+            if (cartItemIds.length > 0) {
+                await tx.cartItem.deleteMany({
+                    where: {
+                        id: {
+                            in: cartItemIds
+                        }
+                    }
+                });
+            }
+
+            return {
+                success: true,
+                data: order
+            };
+        });
+        
+        return result;
+    } catch (error) {
+        console.error("Create order error:", error);
+        return {
+            success: false,
+            message: "Failed to create order. Please try again."
+        };
+    }
 };
 
 const getMyOrders = async (params: GetMyOrdersParams) => {
@@ -865,7 +934,7 @@ const adminUpdateOrderStatus = async (orderId: string, status: string, reason?: 
             }
         });
 
-        // Log admin action (if you have an audit log table)
+        
         // await tx.adminLog.create({
         //     data: {
         //         adminId,
