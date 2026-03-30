@@ -1,149 +1,149 @@
 import { prisma } from "../../lib/prisma";
 import { GetAllUsersParams, UserWithStats } from "../../types/user.types";
 
-const userService = {
-    // Get all users with filters and pagination
-    getAllUsers: async (params: GetAllUsersParams) => {
-        const page = params.page || 1;
-        const limit = params.limit || 10;
-        const skip = (page - 1) * limit;
 
-        // Build where conditions
-        const where: any = {};
+// Get all users with filters and pagination
+const getAllUsers = async (params: GetAllUsersParams) => {
+    const page = params.page || 1;
+    const limit = params.limit || 10;
+    const skip = (page - 1) * limit;
 
-        // Role filter
-        if (params.role && params.role !== "all") {
-            where.role = params.role;
-        }
+    // Build where conditions
+    const where: any = {};
 
-        // Status filter (active/banned)
-        if (params.status === "active") {
-            where.isActive = true;
-        } else if (params.status === "banned") {
-            where.isActive = false;
-        }
+    // Role filter
+    if (params.role && params.role !== "all") {
+        where.role = params.role;
+    }
 
-        // Verified filter
-        if (params.verified === "verified") {
-            where.emailVerified = true;
-        } else if (params.verified === "unverified") {
-            where.emailVerified = false;
-        }
+    // Status filter (active/banned)
+    if (params.status === "active") {
+        where.isActive = true;
+    } else if (params.status === "banned") {
+        where.isActive = false;
+    }
 
-        // Search filter
-        if (params.search) {
-            where.OR = [
-                { name: { contains: params.search, mode: "insensitive" } },
-                { email: { contains: params.search, mode: "insensitive" } }
-            ];
-        }
+    // Verified filter
+    if (params.verified === "verified") {
+        where.emailVerified = true;
+    } else if (params.verified === "unverified") {
+        where.emailVerified = false;
+    }
 
-        // Build orderBy
-        let orderBy: any = {};
-        switch (params.sort) {
-            case "newest":
-                orderBy = { createdAt: "desc" };
-                break;
-            case "oldest":
-                orderBy = { createdAt: "asc" };
-                break;
-            case "name_asc":
-                orderBy = { name: "asc" };
-                break;
-            case "name_desc":
-                orderBy = { name: "desc" };
-                break;
-            case "orders":
-                // Will handle after fetch
-                orderBy = { createdAt: "desc" };
-                break;
-            default:
-                orderBy = { createdAt: "desc" };
-        }
+    // Search filter
+    if (params.search) {
+        where.OR = [
+            { name: { contains: params.search, mode: "insensitive" } },
+            { email: { contains: params.search, mode: "insensitive" } }
+        ];
+    }
 
-        // Get users with order counts
-        const [users, total] = await Promise.all([
-            prisma.user.findMany({
-                where,
-                include: {
-                    orders: {
-                        select: {
-                            totalAmount: true
-                        }
-                    },
-                    _count: {
-                        select: { orders: true }
+    // Build orderBy
+    let orderBy: any = {};
+    switch (params.sort) {
+        case "newest":
+            orderBy = { createdAt: "desc" };
+            break;
+        case "oldest":
+            orderBy = { createdAt: "asc" };
+            break;
+        case "name_asc":
+            orderBy = { name: "asc" };
+            break;
+        case "name_desc":
+            orderBy = { name: "desc" };
+            break;
+        case "orders":
+            // Will handle after fetch
+            orderBy = { createdAt: "desc" };
+            break;
+        default:
+            orderBy = { createdAt: "desc" };
+    }
+
+    // Get users with order counts
+    const [users, total] = await Promise.all([
+        prisma.user.findMany({
+            where,
+            include: {
+                orders: {
+                    select: {
+                        totalAmount: true
                     }
                 },
-                orderBy,
-                skip,
-                take: limit
-            }),
-            prisma.user.count({ where })
-        ]);
+                _count: {
+                    select: { orders: true }
+                }
+            },
+            orderBy,
+            skip,
+            take: limit
+        }),
+        prisma.user.count({ where })
+    ]);
 
-        // Transform users to include stats 
-        const formattedUsers: UserWithStats[] = users.map(user => {
-            const baseUser: UserWithStats = {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role || "CUSTOMER",
-                isActive: user.isActive ?? true,
-                emailVerified: user.emailVerified,
-                createdAt: user.createdAt,
-                updatedAt: user.updatedAt,
-                orderCount: user._count.orders,
-                totalSpent: user.orders.reduce((sum, order) => sum + order.totalAmount, 0)
-            };
+    // Transform users to include stats 
+    const formattedUsers: UserWithStats[] = users.map(user => {
+        const baseUser: UserWithStats = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role || "CUSTOMER",
+            isActive: user.isActive ?? true,
+            emailVerified: user.emailVerified,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+            orderCount: user._count.orders,
+            totalSpent: user.orders.reduce((sum, order) => sum + order.totalAmount, 0)
+        };
 
-            // Only add phone if it exists (not null/undefined)
-            if (user.phone) {
-                baseUser.phone = user.phone;
-            }
-
-            // Only add address if it exists (not null/undefined)
-            if (user.address) {
-                baseUser.address = user.address;
-            }
-
-            return baseUser;
-        });
-
-        // Sort by order count if needed
-        if (params.sort === "orders") {
-            formattedUsers.sort((a, b) => b.orderCount - a.orderCount);
+        // Only add phone if it exists (not null/undefined)
+        if (user.phone) {
+            baseUser.phone = user.phone;
         }
 
-        // Calculate stats
-        const stats = {
-            total: await prisma.user.count(),
-            customers: await prisma.user.count({ where: { role: "CUSTOMER" } }),
-            sellers: await prisma.user.count({ where: { role: "SELLER" } }),
-            admins: await prisma.user.count({ where: { role: "ADMIN" } }),
-            active: await prisma.user.count({ where: { isActive: true } }),
-            banned: await prisma.user.count({ where: { isActive: false } }),
-            verified: await prisma.user.count({ where: { emailVerified: true } }),
-            unverified: await prisma.user.count({ where: { emailVerified: false } })
-        };
+        // Only add address if it exists (not null/undefined)
+        if (user.address) {
+            baseUser.address = user.address;
+        }
 
-        return {
-            success: true,
-            data: {
-                users: formattedUsers,
-                pagination: {
-                    total,
-                    page,
-                    limit,
-                    totalPages: Math.ceil(total / limit)
-                },
-                stats
-            }
-        };
-    },
+        return baseUser;
+    });
 
-    // Get single user by ID
-    getUserById: async (userId: string) => {
+    // Sort by order count if needed
+    if (params.sort === "orders") {
+        formattedUsers.sort((a, b) => b.orderCount - a.orderCount);
+    }
+
+    // Calculate stats
+    const stats = {
+        total: await prisma.user.count(),
+        customers: await prisma.user.count({ where: { role: "CUSTOMER" } }),
+        sellers: await prisma.user.count({ where: { role: "SELLER" } }),
+        admins: await prisma.user.count({ where: { role: "ADMIN" } }),
+        active: await prisma.user.count({ where: { isActive: true } }),
+        banned: await prisma.user.count({ where: { isActive: false } }),
+        verified: await prisma.user.count({ where: { emailVerified: true } }),
+        unverified: await prisma.user.count({ where: { emailVerified: false } })
+    };
+
+    return {
+        success: true,
+        data: {
+            users: formattedUsers,
+            pagination: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
+            },
+            stats
+        }
+    };
+}
+
+// Get single user by ID
+const getUserById = async (userId: string) => {
     try {
         if (!userId) {
             return {
@@ -215,10 +215,10 @@ const userService = {
             message: "Failed to fetch user details"
         };
     }
-},
+}
 
-    // Ban user
-    banUser: async (userId: string) => {
+// Ban user
+const banUser = async (userId: string) => {
     try {
         if (!userId) {
             return {
@@ -283,10 +283,10 @@ const userService = {
             message: "Failed to ban user. Please try again."
         };
     }
-},
+}
 
-    // Unban user
-    unbanUser: async (userId: string) => {
+// Unban user
+const unbanUser = async (userId: string) => {
     try {
         if (!userId) {
             return {
@@ -338,10 +338,10 @@ const userService = {
             message: "Failed to unban user. Please try again."
         };
     }
-},
+}
 
-    // Change user role
-    changeUserRole: async (userId: string, newRole: string) => {
+// Change user role
+const changeUserRole = async (userId: string, newRole: string) => {
     try {
         if (!userId) {
             return {
@@ -423,16 +423,35 @@ const userService = {
             message: "Failed to change user role. Please try again."
         };
     }
-},
+}
 
-    // Verify user email
-    verifyUserEmail: async (userId: string) => {
+// Verify user email
+const verifyUserEmail = async (userId: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId }
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
+        }
+
+        // Check if user is already verified
+        if (user.emailVerified) {
+            return {
+                success: false,
+                message: "User email is already verified"
+            };
         }
 
         const updatedUser = await prisma.user.update({
@@ -442,18 +461,51 @@ const userService = {
 
         return {
             success: true,
-            data: updatedUser
+            message: "User email verified successfully",
+            data: {
+                id: updatedUser.id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                emailVerified: updatedUser.emailVerified,
+                role: updatedUser.role,
+                updatedAt: updatedUser.updatedAt
+            }
         };
-    },
+    } catch (error) {
+        console.error("Verify user email error:", error);
+        return {
+            success: false,
+            message: "Failed to verify user email. Please try again."
+        };
+    }
+}
 
-    // Delete user
-    deleteUser: async (userId: string) => {
+// Delete user
+const deleteUser = async (userId: string) => {
+    try {
+        if (!userId) {
+            return {
+                success: false,
+                message: "User ID is required"
+            };
+        }
+
         const user = await prisma.user.findUnique({
-            where: { id: userId }
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                role: true,
+                isActive: true
+            }
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
         }
 
         // Prevent deleting the last admin
@@ -463,8 +515,22 @@ const userService = {
             });
 
             if (adminCount === 1) {
-                throw new Error("Cannot delete the last admin user");
+                return {
+                    success: false,
+                    message: "Cannot delete the last admin user. There must be at least one admin."
+                };
             }
+        }
+
+        // Check if user has any orders (optional - you might want to soft delete instead)
+        const orderCount = await prisma.order.count({
+            where: { customerId: userId }
+        });
+
+        if (orderCount > 0) {
+            // Alternative: Soft delete or warn about orders
+            // For now, we'll allow deletion but you might want to handle differently
+            console.log(`User ${userId} has ${orderCount} orders. Deleting user will also delete orders due to cascade.`);
         }
 
         await prisma.user.delete({
@@ -473,9 +539,30 @@ const userService = {
 
         return {
             success: true,
-            data: { deleted: true }
+            message: `User ${user.name} (${user.email}) has been deleted successfully`,
+            data: {
+                deleted: true,
+                userId: user.id,
+                userName: user.name,
+                userEmail: user.email,
+                userRole: user.role
+            }
+        };
+    } catch (error) {
+        console.error("Delete user error:", error);
+        return {
+            success: false,
+            message: "Failed to delete user. Please try again."
         };
     }
-};
+}
 
-export default userService;
+export const userService = {
+    getAllUsers,
+    getUserById,
+    banUser,
+    unbanUser,
+    changeUserRole,
+    verifyUserEmail,
+    deleteUser
+};

@@ -13,7 +13,7 @@ import { dashboardRouter } from "./modules/dashboard/dashboard.route";
 import { adminProfileRouter  } from "./modules/profile/admin/admin-profile.route";
 import { sellerProfileRouter  } from "./modules/profile/seller/seller-profile.route";
 import { customerProfileRouter  } from "./modules/profile/customer/customer-profile.route";
-import { uploadRouter } from "./lib/upload/upload.route";
+import { uploadRouter } from "./modules/upload/upload.route";
 
 const app: Application = express()
 

@@ -1,51 +1,38 @@
 import { NextFunction, Request, Response } from "express";
-import multer from "multer";
-import customerProfileService from "./customer-profile.service";
+import { uploadMiddleware } from "../../upload/upload.controller";
+import {customerProfileService} from "./customer-profile.service";
 
-// Configure multer
-const storage = multer.memoryStorage();
-
-const fileFilter = (req: any, file: any, cb: any) => {
-    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
-    if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-    } else {
-        cb(new Error("Only image files are allowed"), false);
-    }
-};
-
-const upload = multer({
-    storage,
-    fileFilter,
-    limits: {
-        fileSize: 2 * 1024 * 1024 // 2MB limit
-    }
-});
-
-interface RequestWithFile extends Request {
-    file?: Express.Multer.File;
-}
-
-// Avatar upload
-const uploadAvatarMiddleware = upload.single("avatar");
-const uploadAvatarHandler = async (req: RequestWithFile, res: Response, next: NextFunction) => {
+// Avatar upload - reuse the middleware from upload module
+const uploadAvatarHandler = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         if (!user) {
             return res.status(401).json({ success: false, message: "Unauthorized" });
         }
         
+        const file = (req as any).file;
+        if (!file) {
+            return res.status(400).json({ success: false, message: "No file uploaded" });
+        }
+        
         const result = await customerProfileService.uploadAvatar(
             user.id,
-            req.file?.buffer,
-            req.file?.originalname
+            file.buffer,
+            file.originalname
         );
-        res.status(200).json(result);
+        
+        if (result.success) {
+            res.status(200).json(result);
+        } else {
+            res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }
 };
-const uploadAvatar = [uploadAvatarMiddleware, uploadAvatarHandler];
+
+// Use the centralized upload middleware
+const uploadAvatar = [uploadMiddleware, uploadAvatarHandler];
 
 // Profile functions
 const getProfile = async (req: Request, res: Response, next: NextFunction) => {

@@ -1,11 +1,11 @@
 import { prisma } from "../../../lib/prisma";
 import bcrypt from "bcryptjs";
-import FormData from "form-data";
-import axios from "axios";
+import { uploadService } from "../../upload/upload.service";
 
-const sellerProfileService = {
-    // Get seller profile with store info from Seller table
-    getProfile: async (userId: string) => {
+
+// Get seller profile with store info from Seller table
+const getProfile = async (userId: string) => {
+    try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
             include: {
@@ -18,14 +18,19 @@ const sellerProfileService = {
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
         }
 
         if (user.role !== "SELLER") {
-            throw new Error("User is not a seller");
+            return {
+                success: false,
+                message: "User is not a seller"
+            };
         }
 
-        // Get last login from session
         const lastSession = await prisma.session.findFirst({
             where: { userId },
             orderBy: { createdAt: "desc" },
@@ -55,10 +60,18 @@ const sellerProfileService = {
                 } : null
             }
         };
-    },
+    } catch (error) {
+        console.error("Get profile error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch profile"
+        };
+    }
+}
 
-    // Update personal info
-    updatePersonalInfo: async (userId: string, data: { name?: string; email?: string; phone?: string }) => {
+// Update personal info
+const updatePersonalInfo = async (userId: string, data: { name?: string; email?: string; phone?: string }) => {
+    try {
         if (data.email) {
             const existingUser = await prisma.user.findFirst({
                 where: {
@@ -67,7 +80,10 @@ const sellerProfileService = {
                 }
             });
             if (existingUser) {
-                throw new Error("Email already in use");
+                return {
+                    success: false,
+                    message: "Email already in use"
+                };
             }
         }
 
@@ -92,70 +108,58 @@ const sellerProfileService = {
             success: true,
             data: updatedUser
         };
-    },
-
-    // Upload avatar
-    uploadAvatar: async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
-        let imageUrl: string | null = null;
-
-        if (fileBuffer) {
-            if (fileBuffer.length > 2 * 1024 * 1024) {
-                throw new Error("Image size must be less than 2MB");
-            }
-
-            const formData = new FormData();
-            const base64Image = fileBuffer.toString('base64');
-            formData.append('image', base64Image);
-
-            if (fileName) {
-                const name = fileName.split('.')[0];
-                formData.append('name', `seller_${userId}_${Date.now()}_${name}`);
-            }
-
-            const response = await axios.post(
-                `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
-                formData,
-                {
-                    headers: { ...formData.getHeaders() },
-                    timeout: 30000
-                }
-            );
-
-            if (response.data.success) {
-                imageUrl = response.data.data.url;
-            } else {
-                throw new Error(response.data.error?.message || 'Imgbb upload failed');
-            }
-        }
-
-        const updatedUser = await prisma.user.update({
-            where: { id: userId },
-            data: { image: imageUrl }
-        });
-
+    } catch (error) {
+        console.error("Update personal info error:", error);
         return {
-            success: true,
-            data: {
-                url: updatedUser.image,
-                message: imageUrl ? "Avatar uploaded successfully" : "Avatar removed"
-            }
+            success: false,
+            message: "Failed to update personal information"
         };
-    },
+    }
+}
 
-    // Change password
-    changePassword: async (userId: string, currentPassword: string, newPassword: string) => {
+// ✅ Use centralized upload service for avatar
+const uploadAvatar = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
+    if (!fileBuffer) {
+        return {
+            success: false,
+            message: "No file provided"
+        };
+    }
+    return await uploadService.uploadAvatar(userId, fileBuffer, fileName);
+}
+
+// ✅ Use centralized upload service for store logo
+const uploadStoreLogo = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
+    if (!fileBuffer) {
+        return {
+            success: false,
+            message: "No file provided"
+        };
+    }
+    return await uploadService.uploadStoreLogo(userId, fileBuffer, fileName);
+}
+
+// Change password
+const changePassword = async (userId: string, currentPassword: string, newPassword: string) => {
+    try {
         const account = await prisma.account.findFirst({
             where: { userId },
             select: { id: true, password: true }
         });
 
         if (!account || !account.password) {
-            throw new Error("No password set for this account");
+            return {
+                success: false,
+                message: "No password set for this account"
+            };
         }
 
         const isValid = await bcrypt.compare(currentPassword, account.password);
         if (!isValid) {
-            throw new Error("Current password is incorrect");
+            return {
+                success: false,
+                message: "Current password is incorrect"
+            };
         }
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -169,11 +173,18 @@ const sellerProfileService = {
             success: true,
             data: { message: "Password changed successfully" }
         };
-    },
+    } catch (error) {
+        console.error("Change password error:", error);
+        return {
+            success: false,
+            message: "Failed to change password"
+        };
+    }
+}
 
-    // Get store settings from Seller table
-
-    getStoreSettings: async (userId: string) => {
+// Get store settings
+const getStoreSettings = async (userId: string) => {
+    try {
         let seller = await prisma.seller.findUnique({
             where: { userId },
             include: {
@@ -188,7 +199,6 @@ const sellerProfileService = {
                 select: { name: true, image: true }
             });
 
-            // Build create data without undefined values
             const createData: any = {
                 userId,
                 storeName: `${user?.name}'s Store`,
@@ -223,12 +233,10 @@ const sellerProfileService = {
                 isPaused: false
             };
 
-            // Only add storeLogo if it exists (not undefined)
             if (user?.image) {
                 createData.storeLogo = user.image;
             }
 
-            // Create default seller record
             seller = await prisma.seller.create({
                 data: createData,
                 include: {
@@ -239,49 +247,30 @@ const sellerProfileService = {
 
         // Calculate real performance data
         const [totalProducts, totalOrders, totalSales, reviews, completedOrders] = await Promise.all([
-            // Total products
-            prisma.medicine.count({
-                where: { sellerId: userId }
-            }),
-
-            // Total orders (from order items)
-            prisma.orderItem.count({
-                where: { sellerId: userId }
-            }),
-
-            // Total sales
+            prisma.medicine.count({ where: { sellerId: userId } }),
+            prisma.orderItem.count({ where: { sellerId: userId } }),
             prisma.orderItem.aggregate({
                 where: { sellerId: userId },
                 _sum: { price: true }
             }),
-
-            // Reviews for seller's products
             prisma.review.findMany({
                 where: {
-                    medicine: {
-                        sellerId: userId
-                    }
+                    medicine: { sellerId: userId }
                 },
                 select: { rating: true }
             }),
-
-            // Completed orders for completion rate
             prisma.orderItem.count({
                 where: {
                     sellerId: userId,
-                    order: {
-                        status: "DELIVERED"
-                    }
+                    order: { status: "DELIVERED" }
                 }
             })
         ]);
 
-        // Calculate average rating
         const averageRating = reviews.length > 0
             ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
             : 0;
 
-        // Calculate completion rate
         const completionRate = totalOrders > 0
             ? (completedOrders / totalOrders) * 100
             : 100;
@@ -303,21 +292,21 @@ const sellerProfileService = {
                 }
             }
         };
-    },
+    } catch (error) {
+        console.error("Get store settings error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch store settings"
+        };
+    }
+}
 
-    // Update store info
-    // Update store info
-    updateStoreInfo: async (userId: string, data: { storeName?: string; storeDescription?: string }) => {
-        // Build update data object without undefined values
+// Update store info
+const updateStoreInfo = async (userId: string, data: { storeName?: string; storeDescription?: string }) => {
+    try {
         const updateData: any = {};
-
-        if (data.storeName !== undefined) {
-            updateData.storeName = data.storeName;
-        }
-
-        if (data.storeDescription !== undefined) {
-            updateData.storeDescription = data.storeDescription;
-        }
+        if (data.storeName !== undefined) updateData.storeName = data.storeName;
+        if (data.storeDescription !== undefined) updateData.storeDescription = data.storeDescription;
 
         const updatedSeller = await prisma.seller.update({
             where: { userId },
@@ -328,108 +317,103 @@ const sellerProfileService = {
             success: true,
             data: updatedSeller
         };
-    },
-
-    // Upload store logo
-    uploadStoreLogo: async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
-        let logoUrl: string | null = null;
-
-        if (fileBuffer) {
-            if (fileBuffer.length > 2 * 1024 * 1024) {
-                throw new Error("Logo size must be less than 2MB");
-            }
-
-            const formData = new FormData();
-            const base64Image = fileBuffer.toString('base64');
-            formData.append('image', base64Image);
-
-            if (fileName) {
-                const name = fileName.split('.')[0];
-                formData.append('name', `seller_logo_${userId}_${Date.now()}_${name}`);
-            }
-
-            const response = await axios.post(
-                `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
-                formData,
-                {
-                    headers: { ...formData.getHeaders() },
-                    timeout: 30000
-                }
-            );
-
-            if (response.data.success) {
-                logoUrl = response.data.data.url;
-            } else {
-                throw new Error(response.data.error?.message || 'Imgbb upload failed');
-            }
-        }
-
-        const updatedSeller = await prisma.seller.update({
-            where: { userId },
-            data: { storeLogo: logoUrl }
-        });
-
+    } catch (error) {
+        console.error("Update store info error:", error);
         return {
-            success: true,
-            data: {
-                url: updatedSeller.storeLogo,
-                message: logoUrl ? "Logo uploaded successfully" : "Logo removed"
-            }
+            success: false,
+            message: "Failed to update store information"
         };
-    },
+    }
+}
 
-    // Update business hours
-    updateBusinessHours: async (userId: string, businessHours: any) => {
+// Update business hours
+const updateBusinessHours = async (userId: string, businessHours: any) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: { businessHours }
         });
-
         return { success: true, data: updatedSeller };
-    },
+    } catch (error) {
+        console.error("Update business hours error:", error);
+        return {
+            success: false,
+            message: "Failed to update business hours"
+        };
+    }
+}
 
-    // Update shipping settings
-    updateShippingSettings: async (userId: string, shippingSettings: any) => {
+// Update shipping settings
+const updateShippingSettings = async (userId: string, shippingSettings: any) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: { shippingSettings }
         });
-
         return { success: true, data: updatedSeller };
-    },
+    } catch (error) {
+        console.error("Update shipping settings error:", error);
+        return {
+            success: false,
+            message: "Failed to update shipping settings"
+        };
+    }
+}
 
-    // Update return policy
-    updateReturnPolicy: async (userId: string, returnPolicy: any) => {
+// Update return policy
+const updateReturnPolicy = async (userId: string, returnPolicy: any) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: { returnPolicy }
         });
-
         return { success: true, data: updatedSeller };
-    },
+    } catch (error) {
+        console.error("Update return policy error:", error);
+        return {
+            success: false,
+            message: "Failed to update return policy"
+        };
+    }
+}
 
-    // Update payout info
-    updatePayoutInfo: async (userId: string, payoutInfo: any) => {
+// Update payout info
+const updatePayoutInfo = async (userId: string, payoutInfo: any) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: { payoutInfo }
         });
-
         return { success: true, data: updatedSeller };
-    },
+    } catch (error) {
+        console.error("Update payout info error:", error);
+        return {
+            success: false,
+            message: "Failed to update payout information"
+        };
+    }
+}
 
-    // Update notification preferences
-    updateNotificationPreferences: async (userId: string, notificationPreferences: any) => {
+// Update notification preferences
+const updateNotificationPreferences = async (userId: string, notificationPreferences: any) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: { notificationPreferences }
         });
-
         return { success: true, data: updatedSeller };
-    },
+    } catch (error) {
+        console.error("Update notification preferences error:", error);
+        return {
+            success: false,
+            message: "Failed to update notification preferences"
+        };
+    }
+}
 
-    // Session management
-    getActiveSessions: async (userId: string) => {
+// Session management
+const getActiveSessions = async (userId: string) => {
+    try {
         const sessions = await prisma.session.findMany({
             where: {
                 userId,
@@ -456,99 +440,79 @@ const sellerProfileService = {
         }));
 
         return { success: true, data: formattedSessions };
-    },
+    } catch (error) {
+        console.error("Get active sessions error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch sessions"
+        };
+    }
+}
 
-    terminateSession: async (sessionId: string, userId: string) => {
+const terminateSession = async (sessionId: string, userId: string) => {
+    try {
         const session = await prisma.session.findFirst({
             where: { id: sessionId, userId }
         });
 
-        if (!session) throw new Error("Session not found");
+        if (!session) {
+            return {
+                success: false,
+                message: "Session not found"
+            };
+        }
 
         await prisma.session.delete({ where: { id: sessionId } });
         return { success: true, data: { message: "Session terminated" } };
-    },
+    } catch (error) {
+        console.error("Terminate session error:", error);
+        return {
+            success: false,
+            message: "Failed to terminate session"
+        };
+    }
+}
 
-    logoutOtherSessions: async (userId: string, currentSessionId: string) => {
+const logoutOtherSessions = async (userId: string, currentSessionId: string) => {
+    try {
         await prisma.session.deleteMany({
             where: { userId, id: { not: currentSessionId } }
         });
         return { success: true, data: { message: "Logged out from all other devices" } };
-    },
-
-    // Document upload to SellerDocument table
-    uploadDocument: async (userId: string, fileBuffer?: Buffer, fileName?: string, documentType?: string) => {
-        let documentUrl: string | null = null;
-
-        if (fileBuffer) {
-            if (fileBuffer.length > 5 * 1024 * 1024) {
-                throw new Error("Document size must be less than 5MB");
-            }
-
-            const formData = new FormData();
-            const base64Image = fileBuffer.toString('base64');
-            formData.append('image', base64Image);
-
-            if (fileName) {
-                const name = fileName.split('.')[0];
-                formData.append('name', `seller_doc_${userId}_${Date.now()}_${name}`);
-            }
-
-            const response = await axios.post(
-                `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
-                formData,
-                {
-                    headers: { ...formData.getHeaders() },
-                    timeout: 30000
-                }
-            );
-
-            if (response.data.success) {
-                documentUrl = response.data.data.url;
-            } else {
-                throw new Error(response.data.error?.message || 'Upload failed');
-            }
-        }
-
-        // First get the seller record
-        const seller = await prisma.seller.findUnique({
-            where: { userId }
-        });
-
-        if (!seller) {
-            throw new Error("Seller profile not found");
-        }
-
-        // Create document record
-        const document = await prisma.sellerDocument.create({
-            data: {
-                sellerId: seller.id,
-                documentType: documentType || "BUSINESS_LICENSE",
-                documentUrl: documentUrl || "",
-                status: "PENDING"
-            }
-        });
-
+    } catch (error) {
+        console.error("Logout other sessions error:", error);
         return {
-            success: true,
-            data: document
+            success: false,
+            message: "Failed to logout other devices"
         };
-    },
+    }
+}
 
-    // Delete document
-    deleteDocument: async (documentId: string, userId: string) => {
-        // First verify the document belongs to this seller
+// ✅ Use centralized upload service for documents
+const uploadDocument = async (userId: string, fileBuffer?: Buffer, fileName?: string, documentType?: string) => {
+    if (!fileBuffer) {
+        return {
+            success: false,
+            message: "No file provided"
+        };
+    }
+    return await uploadService.uploadDocument(userId, fileBuffer, fileName, documentType);
+}
+
+const deleteDocument = async (documentId: string, userId: string) => {
+    try {
         const document = await prisma.sellerDocument.findFirst({
             where: {
                 id: documentId,
-                seller: {
-                    userId
-                }
+                seller: { userId }
             }
         });
 
         if (!document) {
-            throw new Error("Document not found");
+            return {
+                success: false,
+                message: "Document not found"
+            };
         }
 
         await prisma.sellerDocument.delete({
@@ -559,10 +523,17 @@ const sellerProfileService = {
             success: true,
             data: { message: "Document deleted" }
         };
-    },
+    } catch (error) {
+        console.error("Delete document error:", error);
+        return {
+            success: false,
+            message: "Failed to delete document"
+        };
+    }
+}
 
-    // Pause store
-    pauseStore: async (userId: string, reason?: string) => {
+const pauseStore = async (userId: string, reason?: string) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: {
@@ -578,10 +549,17 @@ const sellerProfileService = {
                 store: updatedSeller
             }
         };
-    },
+    } catch (error) {
+        console.error("Pause store error:", error);
+        return {
+            success: false,
+            message: "Failed to pause store"
+        };
+    }
+}
 
-    // Close store
-    closeStore: async (userId: string, reason?: string) => {
+const closeStore = async (userId: string, reason?: string) => {
+    try {
         const updatedSeller = await prisma.seller.update({
             where: { userId },
             data: {
@@ -597,15 +575,21 @@ const sellerProfileService = {
                 store: updatedSeller
             }
         };
-    },
+    } catch (error) {
+        console.error("Close store error:", error);
+        return {
+            success: false,
+            message: "Failed to close store"
+        };
+    }
+}
 
-    // Delete account
-    deleteAccount: async (userId: string, reason?: string) => {
+const deleteAccount = async (userId: string, reason?: string) => {
+    try {
         if (reason) {
             console.log(`Seller account deletion requested for ${userId}. Reason: ${reason}`);
         }
 
-        // Delete user and all associated data (cascades will handle seller and documents)
         await prisma.user.delete({
             where: { id: userId }
         });
@@ -614,8 +598,15 @@ const sellerProfileService = {
             success: true,
             data: { message: "Account deleted successfully" }
         };
+    } catch (error) {
+        console.error("Delete account error:", error);
+        return {
+            success: false,
+            message: "Failed to delete account"
+        };
     }
-};
+}
+
 
 // Helper functions
 const parseUserAgent = (userAgent: string): string => {
@@ -646,4 +637,25 @@ const formatTimeAgo = (date: Date): string => {
     return `${Math.floor(hours / 24)} days ago`;
 };
 
-export default sellerProfileService;
+export const sellerProfileService = {
+    getProfile,
+    updatePersonalInfo,
+    uploadAvatar,
+    changePassword,
+    getStoreSettings,
+    updateStoreInfo,
+    uploadStoreLogo,
+    updateBusinessHours,
+    updateShippingSettings,
+    updateReturnPolicy,
+    updatePayoutInfo,
+    updateNotificationPreferences,
+    getActiveSessions,
+    terminateSession,
+    logoutOtherSessions,
+    uploadDocument,
+    deleteDocument,
+    pauseStore,
+    closeStore,
+    deleteAccount
+};

@@ -1,11 +1,10 @@
 import { prisma } from "../../../lib/prisma";
 import bcrypt from "bcryptjs";
-import FormData from "form-data";
-import axios from "axios";
+import { uploadService } from "../../upload/upload.service";
 
-const customerProfileService = {
-    // Get customer profile
-    getProfile: async (userId: string) => {
+// Get customer profile
+const getProfile = async (userId: string) => {
+    try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
             select: {
@@ -24,14 +23,19 @@ const customerProfileService = {
         });
 
         if (!user) {
-            throw new Error("User not found");
+            return {
+                success: false,
+                message: "User not found"
+            };
         }
 
         if (user.role !== "CUSTOMER") {
-            throw new Error("User is not a customer");
+            return {
+                success: false,
+                message: "User is not a customer"
+            };
         }
 
-        // Get last login from session
         const lastSession = await prisma.session.findFirst({
             where: { userId },
             orderBy: { createdAt: "desc" },
@@ -54,10 +58,18 @@ const customerProfileService = {
                 isActive: user.isActive
             }
         };
-    },
+    } catch (error) {
+        console.error("Get profile error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch profile"
+        };
+    }
+}
 
-    // Update profile
-    updateProfile: async (userId: string, data: { name?: string; email?: string; phone?: string; address?: string }) => {
+// Update profile
+const updateProfile = async (userId: string, data: { name?: string; email?: string; phone?: string; address?: string }) => {
+    try {
         if (data.email) {
             const existingUser = await prisma.user.findFirst({
                 where: {
@@ -66,7 +78,10 @@ const customerProfileService = {
                 }
             });
             if (existingUser) {
-                throw new Error("Email already in use");
+                return {
+                    success: false,
+                    message: "Email already in use"
+                };
             }
         }
 
@@ -93,70 +108,48 @@ const customerProfileService = {
             success: true,
             data: updatedUser
         };
-    },
-
-    // Upload avatar
-    uploadAvatar: async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
-        let imageUrl: string | null = null;
-        
-        if (fileBuffer) {
-            if (fileBuffer.length > 2 * 1024 * 1024) {
-                throw new Error("Image size must be less than 2MB");
-            }
-            
-            const formData = new FormData();
-            const base64Image = fileBuffer.toString('base64');
-            formData.append('image', base64Image);
-            
-            if (fileName) {
-                const name = fileName.split('.')[0];
-                formData.append('name', `customer_${userId}_${Date.now()}_${name}`);
-            }
-            
-            const response = await axios.post(
-                `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
-                formData,
-                {
-                    headers: { ...formData.getHeaders() },
-                    timeout: 30000
-                }
-            );
-            
-            if (response.data.success) {
-                imageUrl = response.data.data.url;
-            } else {
-                throw new Error(response.data.error?.message || 'Imgbb upload failed');
-            }
-        }
-        
-        const updatedUser = await prisma.user.update({
-            where: { id: userId },
-            data: { image: imageUrl }
-        });
-        
+    } catch (error) {
+        console.error("Update profile error:", error);
         return {
-            success: true,
-            data: {
-                url: updatedUser.image,
-                message: imageUrl ? "Avatar uploaded successfully" : "Avatar removed"
-            }
+            success: false,
+            message: "Failed to update profile"
         };
-    },
+    }
+}
 
-    // Change password
-    changePassword: async (userId: string, currentPassword: string, newPassword: string) => {
+// ✅ Use centralized upload service
+const uploadAvatar = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
+    if (!fileBuffer) {
+        return {
+            success: false,
+            message: "No file provided"
+        };
+    }
+
+    return await uploadService.uploadAvatar(userId, fileBuffer, fileName);
+}
+
+// Change password
+const changePassword = async (userId: string, currentPassword: string, newPassword: string) => {
+    try {
         const account = await prisma.account.findFirst({
             where: { userId },
             select: { id: true, password: true }
         });
 
         if (!account || !account.password) {
-            throw new Error("No password set for this account");
+            return {
+                success: false,
+                message: "No password set for this account"
+            };
         }
 
         const isValid = await bcrypt.compare(currentPassword, account.password);
         if (!isValid) {
-            throw new Error("Current password is incorrect");
+            return {
+                success: false,
+                message: "Current password is incorrect"
+            };
         }
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
@@ -170,10 +163,18 @@ const customerProfileService = {
             success: true,
             data: { message: "Password changed successfully" }
         };
-    },
+    } catch (error) {
+        console.error("Change password error:", error);
+        return {
+            success: false,
+            message: "Failed to change password"
+        };
+    }
+}
 
-    // Address management
-    getAddresses: async (userId: string) => {
+// Address management
+const getAddresses = async (userId: string) => {
+    try {
         const addresses = await prisma.customerAddress.findMany({
             where: { userId },
             orderBy: { isDefault: "desc" }
@@ -183,12 +184,19 @@ const customerProfileService = {
             success: true,
             data: addresses
         };
-    },
+    } catch (error) {
+        console.error("Get addresses error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch addresses"
+        };
+    }
+}
 
-    addAddress: async (userId: string, data: any) => {
+const addAddress = async (userId: string, data: any) => {
+    try {
         const { recipientName, street, city, state, postalCode, country, phone, isDefault } = data;
 
-        // If this is the first address or isDefault is true, set all others to false
         const existingAddresses = await prisma.customerAddress.count({
             where: { userId }
         });
@@ -223,16 +231,26 @@ const customerProfileService = {
             success: true,
             data: address
         };
-    },
+    } catch (error) {
+        console.error("Add address error:", error);
+        return {
+            success: false,
+            message: "Failed to add address"
+        };
+    }
+}
 
-    updateAddress: async (addressId: string, userId: string, data: any) => {
-        // Verify address belongs to user
+const updateAddress = async (addressId: string, userId: string, data: any) => {
+    try {
         const existingAddress = await prisma.customerAddress.findFirst({
             where: { id: addressId, userId }
         });
 
         if (!existingAddress) {
-            throw new Error("Address not found");
+            return {
+                success: false,
+                message: "Address not found"
+            };
         }
 
         const { isDefault } = data;
@@ -245,7 +263,7 @@ const customerProfileService = {
         }
 
         const updateData: any = { ...data };
-        
+
         const updatedAddress = await prisma.customerAddress.update({
             where: { id: addressId },
             data: updateData
@@ -255,22 +273,32 @@ const customerProfileService = {
             success: true,
             data: updatedAddress
         };
-    },
+    } catch (error) {
+        console.error("Update address error:", error);
+        return {
+            success: false,
+            message: "Failed to update address"
+        };
+    }
+}
 
-    deleteAddress: async (addressId: string, userId: string) => {
+const deleteAddress = async (addressId: string, userId: string) => {
+    try {
         const address = await prisma.customerAddress.findFirst({
             where: { id: addressId, userId }
         });
 
         if (!address) {
-            throw new Error("Address not found");
+            return {
+                success: false,
+                message: "Address not found"
+            };
         }
 
         await prisma.customerAddress.delete({
             where: { id: addressId }
         });
 
-        // If deleted address was default, set another as default
         if (address.isDefault) {
             const nextAddress = await prisma.customerAddress.findFirst({
                 where: { userId }
@@ -288,15 +316,26 @@ const customerProfileService = {
             success: true,
             data: { message: "Address deleted successfully" }
         };
-    },
+    } catch (error) {
+        console.error("Delete address error:", error);
+        return {
+            success: false,
+            message: "Failed to delete address"
+        };
+    }
+}
 
-    setDefaultAddress: async (addressId: string, userId: string) => {
+const setDefaultAddress = async (addressId: string, userId: string) => {
+    try {
         const address = await prisma.customerAddress.findFirst({
             where: { id: addressId, userId }
         });
 
         if (!address) {
-            throw new Error("Address not found");
+            return {
+                success: false,
+                message: "Address not found"
+            };
         }
 
         await prisma.customerAddress.updateMany({
@@ -313,10 +352,18 @@ const customerProfileService = {
             success: true,
             data: { message: "Default address updated" }
         };
-    },
+    } catch (error) {
+        console.error("Set default address error:", error);
+        return {
+            success: false,
+            message: "Failed to set default address"
+        };
+    }
+}
 
-    // Order management
-    getOrders: async (userId: string, page: number = 1, limit: number = 10) => {
+// Order management
+const getOrders = async (userId: string, page: number = 1, limit: number = 10) => {
+    try {
         const skip = (page - 1) * limit;
 
         const [orders, total] = await Promise.all([
@@ -350,12 +397,18 @@ const customerProfileService = {
                 }
             }
         };
-    },
+    } catch (error) {
+        console.error("Get orders error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch orders"
+        };
+    }
+}
 
-    // Wishlist management
-    getWishlist: async (userId: string) => {
-        // If you have a Wishlist model, use it. Otherwise, return empty array
-        // This is a placeholder - you'll need to add a Wishlist model to your schema
+// Wishlist management
+const getWishlist = async (userId: string) => {
+    try {
         const wishlist = await prisma.wishlist.findMany({
             where: { userId },
             include: {
@@ -368,10 +421,18 @@ const customerProfileService = {
             success: true,
             data: wishlist
         };
-    },
+    } catch (error) {
+        console.error("Get wishlist error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch wishlist"
+        };
+    }
+}
 
-    // Review management
-    getReviews: async (userId: string, page: number = 1, limit: number = 10) => {
+// Review management
+const getReviews = async (userId: string, page: number = 1, limit: number = 10) => {
+    try {
         const skip = (page - 1) * limit;
 
         const [reviews, total] = await Promise.all([
@@ -401,15 +462,26 @@ const customerProfileService = {
                 }
             }
         };
-    },
+    } catch (error) {
+        console.error("Get reviews error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch reviews"
+        };
+    }
+}
 
-    deleteReview: async (reviewId: string, userId: string) => {
+const deleteReview = async (reviewId: string, userId: string) => {
+    try {
         const review = await prisma.review.findFirst({
             where: { id: reviewId, customerId: userId }
         });
 
         if (!review) {
-            throw new Error("Review not found");
+            return {
+                success: false,
+                message: "Review not found"
+            };
         }
 
         await prisma.review.delete({
@@ -420,10 +492,18 @@ const customerProfileService = {
             success: true,
             data: { message: "Review deleted successfully" }
         };
-    },
+    } catch (error) {
+        console.error("Delete review error:", error);
+        return {
+            success: false,
+            message: "Failed to delete review"
+        };
+    }
+}
 
-    // Session management
-    getActiveSessions: async (userId: string) => {
+// Session management
+const getActiveSessions = async (userId: string) => {
+    try {
         const sessions = await prisma.session.findMany({
             where: {
                 userId,
@@ -450,46 +530,78 @@ const customerProfileService = {
         }));
 
         return { success: true, data: formattedSessions };
-    },
+    } catch (error) {
+        console.error("Get active sessions error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch sessions"
+        };
+    }
+}
 
-    terminateSession: async (sessionId: string, userId: string) => {
+const terminateSession = async (sessionId: string, userId: string) => {
+    try {
         const session = await prisma.session.findFirst({
             where: { id: sessionId, userId }
         });
 
-        if (!session) throw new Error("Session not found");
+        if (!session) {
+            return {
+                success: false,
+                message: "Session not found"
+            };
+        }
 
         await prisma.session.delete({ where: { id: sessionId } });
         return { success: true, data: { message: "Session terminated" } };
-    },
+    } catch (error) {
+        console.error("Terminate session error:", error);
+        return {
+            success: false,
+            message: "Failed to terminate session"
+        };
+    }
+}
 
-    logoutOtherSessions: async (userId: string, currentSessionId: string) => {
+const logoutOtherSessions = async (userId: string, currentSessionId: string) => {
+    try {
         await prisma.session.deleteMany({
             where: { userId, id: { not: currentSessionId } }
         });
         return { success: true, data: { message: "Logged out from all other devices" } };
-    },
+    } catch (error) {
+        console.error("Logout other sessions error:", error);
+        return {
+            success: false,
+            message: "Failed to logout other devices"
+        };
+    }
+}
 
-    // Notification preferences
-    updateNotificationPreferences: async (userId: string, preferences: any) => {
-        // Store preferences in user metadata or separate table
-        // For now, we'll just return success
-        // You can add a notification_preferences JSON field to User model
+// Notification preferences
+const updateNotificationPreferences = async (userId: string, preferences: any) => {
+    try {
         await prisma.user.update({
             where: { id: userId },
-            data: {
-                // notificationPreferences: preferences
-            }
+            data: {}
         });
 
         return {
             success: true,
             data: { message: "Notification preferences updated" }
         };
-    },
+    } catch (error) {
+        console.error("Update notification preferences error:", error);
+        return {
+            success: false,
+            message: "Failed to update preferences"
+        };
+    }
+}
 
-    // Delete account
-    deleteAccount: async (userId: string, reason?: string) => {
+// Delete account
+const deleteAccount = async (userId: string, reason?: string) => {
+    try {
         if (reason) {
             console.log(`Customer account deletion requested for ${userId}. Reason: ${reason}`);
         }
@@ -502,8 +614,15 @@ const customerProfileService = {
             success: true,
             data: { message: "Account deleted successfully" }
         };
+    } catch (error) {
+        console.error("Delete account error:", error);
+        return {
+            success: false,
+            message: "Failed to delete account"
+        };
     }
-};
+}
+
 
 // Helper functions
 const parseUserAgent = (userAgent: string): string => {
@@ -534,4 +653,23 @@ const formatTimeAgo = (date: Date): string => {
     return `${Math.floor(hours / 24)} days ago`;
 };
 
-export default customerProfileService;
+export const customerProfileService = {
+    getProfile,
+    updateProfile,
+    uploadAvatar,
+    changePassword,
+    getAddresses,
+    addAddress,
+    updateAddress,
+    deleteAddress,
+    setDefaultAddress,
+    getOrders,
+    getWishlist,
+    getReviews,
+    deleteReview,
+    getActiveSessions,
+    terminateSession,
+    logoutOtherSessions,
+    updateNotificationPreferences,
+    deleteAccount
+};

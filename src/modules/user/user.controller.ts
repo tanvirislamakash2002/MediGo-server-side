@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import userService from "./user.service";
+import {userService} from "./user.service";
 
 const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -296,13 +296,23 @@ const verifyUserEmail = async (req: Request, res: Response, next: NextFunction) 
         const user = req.user;
         const { userId } = req.params;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -311,7 +321,29 @@ const verifyUserEmail = async (req: Request, res: Response, next: NextFunction) 
         }
 
         const result = await userService.verifyUserEmail(userId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            const errorMessage = result.message || "Failed to verify user email";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("already verified")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }
@@ -322,13 +354,23 @@ const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
         const user = req.user;
         const { userId } = req.params;
 
-        if (!user || user.role !== "ADMIN") {
+        // Check authentication
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        // Check admin role
+        if (user.role !== "ADMIN") {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
+        // Validate userId
         if (!userId) {
             return res.status(400).json({
                 success: false,
@@ -336,8 +378,38 @@ const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
+        // Prevent admin from deleting themselves
+        if (userId === user.id) {
+            return res.status(400).json({
+                success: false,
+                message: "Cannot delete your own admin account. Use a different admin account to delete this one."
+            });
+        }
+
         const result = await userService.deleteUser(userId as string);
-        res.status(200).json(result);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            const errorMessage = result.message || "Failed to delete user";
+            
+            if (errorMessage.includes("not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            if (errorMessage.includes("Cannot delete the last admin")) {
+                return res.status(400).json({
+                    success: false,
+                    message: errorMessage
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: errorMessage
+            });
+        }
     } catch (error) {
         next(error);
     }

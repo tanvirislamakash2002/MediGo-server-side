@@ -1,38 +1,12 @@
 import { NextFunction, Request, Response } from "express";
-import multer from "multer";
-import adminProfileService from "./admin-profile.service";
+import { adminProfileService } from "./admin-profile.service";
+import { uploadMiddleware } from "../../upload/upload.controller";
 
-// Configure multer
-const storage = multer.memoryStorage();
 
-const fileFilter = (req: any, file: any, cb: any) => {
-    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
-    if (allowedTypes.includes(file.mimetype)) {
-        cb(null, true);
-    } else {
-        cb(new Error("Only image files are allowed"), false);
-    }
-};
 
-const upload = multer({
-    storage,
-    fileFilter,
-    limits: {
-        fileSize: 2 * 1024 * 1024 // 2MB limit
-    }
-});
-
-// Extend Express Request type
-interface RequestWithFile extends Request {
-    file?: Express.Multer.File;
-}
-
-// Define the upload middleware separately
-const uploadAvatarMiddleware = upload.single("avatar");
-
-// Define the handler separately with proper typing
+// Avatar upload - reuse the middleware from upload module
 const uploadAvatarHandler = async (
-    req: RequestWithFile,
+    req: Request,
     res: Response,
     next: NextFunction
 ) => {
@@ -45,22 +19,33 @@ const uploadAvatarHandler = async (
             });
         }
         
-        const file = req.file;
+        const file = (req as any).file;
+        if (!file) {
+            return res.status(400).json({
+                success: false,
+                message: "No file uploaded"
+            });
+        }
+        
         const result = await adminProfileService.uploadAvatar(
             user.id,
-            file?.buffer,
-            file?.originalname
+            file.buffer,
+            file.originalname
         );
-        res.status(200).json(result);
+        
+        if (result.success) {
+            res.status(200).json(result);
+        } else {
+            res.status(400).json(result);
+        }
     } catch (error) {
         next(error);
     }
 };
 
-// Combine them into a single handler array
-const uploadAvatar = [uploadAvatarMiddleware, uploadAvatarHandler];
+// Use the centralized upload middleware
+const uploadAvatar = [uploadMiddleware, uploadAvatarHandler];
 
-// ... rest of your controller functions
 
 const getProfile = async (req: Request, res: Response, next: NextFunction) => {
     try {
