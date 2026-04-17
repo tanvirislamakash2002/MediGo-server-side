@@ -60,7 +60,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Get cart error:", error);
-            throw new Error("Failed to fetch cart");
+            return {
+                success: false,
+                message: "Failed to fetch cart"
+            };
         }
     },
 
@@ -292,7 +295,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Clear cart error:", error);
-            throw error;
+            return {
+                success: false,
+                message: "Failed to clear cart. Please try again."
+            };
         }
     },
 
@@ -356,7 +362,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Merge cart error:", error);
-            throw error;
+            return {
+                success: false,
+                message: "Failed to merge cart. Please try again."
+            };
         }
     },
 
@@ -440,7 +449,10 @@ export const cartService = {
             };
         } catch (error) {
             console.error("Get selected cart items error:", error);
-            throw new Error("Failed to fetch selected items");
+            return {
+                success: false,
+                message: "Failed to fetch selected items"
+            };
         }
     }
 };

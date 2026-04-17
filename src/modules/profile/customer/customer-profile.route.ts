@@ -11,8 +11,8 @@ router.use(auth(Role.CUSTOMER));
 // Profile routes
 router.get("/", customerProfileController.getProfile);
 router.patch("/", customerProfileController.updateProfile);
-router.post("/avatar", customerProfileController.uploadAvatar as any);
-router.post("/change-password", customerProfileController.changePassword);
+router.post("/avatar", customerProfileController.uploadAvatar);
+router.post("/change-password", customerProfileController.changePassword); 
 
 // Address management
 router.get("/addresses", customerProfileController.getAddresses);
@@ -39,7 +39,7 @@ router.post("/sessions/logout-all", customerProfileController.logoutOtherSession
 // Notification preferences
 router.patch("/notifications", customerProfileController.updateNotificationPreferences);
 
-// Account management
+// Account management 
 router.delete("/account", customerProfileController.deleteAccount);
 
 export const customerProfileRouter: Router = router;

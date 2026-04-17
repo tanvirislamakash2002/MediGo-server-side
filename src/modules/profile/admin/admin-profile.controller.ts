@@ -43,6 +43,20 @@ const uploadAvatarHandler = async (
     }
 };
 
+const removeAvatar = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({ success: false, message: "Unauthorized" });
+        }
+
+        const result = await adminProfileService.removeAvatar(user.id);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Use the centralized upload middleware
 const uploadAvatar = [uploadMiddleware, uploadAvatarHandler];
 
@@ -253,6 +267,7 @@ export const adminProfileController = {
     getProfile,
     updateProfile,
     uploadAvatar, 
+    removeAvatar,
     changePassword,
     getActiveSessions,
     terminateSession,

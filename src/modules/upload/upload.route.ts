@@ -14,6 +14,12 @@ router.post(
     uploadController.uploadAvatar
 );
 
+router.delete(
+    "/avatar",
+    auth(Role.ADMIN, Role.SELLER, Role.CUSTOMER),
+    uploadController.removeAvatar
+);
+
 router.post(
     "/store-logo",
     auth(Role.SELLER),

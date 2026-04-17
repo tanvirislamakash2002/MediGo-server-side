@@ -13,6 +13,7 @@ router.patch("/", adminProfileController.updateProfile);
 
 // Use type assertion to fix the error
 router.post("/avatar", adminProfileController.uploadAvatar as any);
+router.delete("/avatar", adminProfileController.removeAvatar);
 
 router.post("/change-password", adminProfileController.changePassword);
 router.get("/sessions", adminProfileController.getActiveSessions);

@@ -71,6 +71,36 @@ const uploadAvatar = async (userId: string, fileBuffer: Buffer, fileName?: strin
     }
 };
 
+// Remove avatar
+const removeAvatar = async (userId: string) => {
+    try {
+        const updatedUser = await prisma.user.update({
+            where: { id: userId },
+            data: { image: null },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true
+            }
+        });
+
+        return {
+            success: true,
+            message: "Avatar removed successfully",
+            data: {
+                user: updatedUser
+            }
+        };
+    } catch (error) {
+        console.error("Avatar removal error:", error);
+        return {
+            success: false,
+            message: error instanceof Error ? error.message : "Failed to remove avatar"
+        };
+    }
+};
+
 // Upload store logo for seller
 const uploadStoreLogo = async (userId: string, fileBuffer: Buffer, fileName?: string) => {
     try {
@@ -183,6 +213,7 @@ const uploadDocument = async (sellerId: string, fileBuffer: Buffer, fileName?: s
 export const uploadService = {
     uploadToImgbb,
     uploadAvatar,
+    removeAvatar,
     uploadStoreLogo,
     uploadProductImage,
     uploadDocument

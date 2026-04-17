@@ -62,6 +62,29 @@ const documentUpload = multer({
         }
     }
 
+    // Remove avatar
+const removeAvatar = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        const result = await uploadService.removeAvatar(user.id);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
+    } catch (error) {
+        next(error);
+    }
+};
+
     // Upload store logo (seller)
     const uploadStoreLogo= async (req: Request, res: Response, next: NextFunction) => {
         try {
@@ -208,6 +231,7 @@ export const documentUploadMiddleware = documentUpload.single("file");
 
 export const uploadController={
     uploadAvatar,
+    removeAvatar,
     uploadStoreLogo,
     uploadProductImage,
     uploadDocument,

@@ -175,7 +175,6 @@ export const auth = betterAuth({
 </html>`
                 });
 
-                console.log("Message sent:", info.messageId);
             } catch (error) {
                 console.error(error);
                 throw error

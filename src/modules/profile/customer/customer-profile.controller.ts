@@ -31,8 +31,8 @@ const uploadAvatarHandler = async (req: Request, res: Response, next: NextFuncti
     }
 };
 
-// Use the centralized upload middleware
-const uploadAvatar = [uploadMiddleware, uploadAvatarHandler];
+// Export as a single middleware function that combines both
+export const uploadAvatar = [uploadMiddleware, uploadAvatarHandler];
 
 // Profile functions
 const getProfile = async (req: Request, res: Response, next: NextFunction) => {

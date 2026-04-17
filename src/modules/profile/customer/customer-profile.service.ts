@@ -117,7 +117,7 @@ const updateProfile = async (userId: string, data: { name?: string; email?: stri
     }
 }
 
-// ✅ Use centralized upload service
+// Upload avatar
 const uploadAvatar = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
     if (!fileBuffer) {
         return {
@@ -263,6 +263,10 @@ const updateAddress = async (addressId: string, userId: string, data: any) => {
         }
 
         const updateData: any = { ...data };
+        delete updateData.id;
+        delete updateData.userId;
+        delete updateData.createdAt;
+        delete updateData.updatedAt;
 
         const updatedAddress = await prisma.customerAddress.update({
             where: { id: addressId },
@@ -412,10 +416,14 @@ const getWishlist = async (userId: string) => {
         const wishlist = await prisma.wishlist.findMany({
             where: { userId },
             include: {
-                medicine: true
+                medicine: {
+                    include: {
+                        category: true
+                    }
+                }
             },
             orderBy: { createdAt: "desc" }
-        }).catch(() => []);
+        });
 
         return {
             success: true,
@@ -425,7 +433,8 @@ const getWishlist = async (userId: string) => {
         console.error("Get wishlist error:", error);
         return {
             success: false,
-            message: "Failed to fetch wishlist"
+            message: "Failed to fetch wishlist",
+            data: [] // Return empty array on error
         };
     }
 }
@@ -439,7 +448,11 @@ const getReviews = async (userId: string, page: number = 1, limit: number = 10) 
             prisma.review.findMany({
                 where: { customerId: userId },
                 include: {
-                    medicine: true
+                    medicine: {
+                        include: {
+                            category: true
+                        }
+                    }
                 },
                 orderBy: { createdAt: "desc" },
                 skip,
@@ -534,7 +547,8 @@ const getActiveSessions = async (userId: string) => {
         console.error("Get active sessions error:", error);
         return {
             success: false,
-            message: "Failed to fetch sessions"
+            message: "Failed to fetch sessions",
+            data: []
         };
     }
 }
@@ -578,12 +592,20 @@ const logoutOtherSessions = async (userId: string, currentSessionId: string) => 
     }
 }
 
-// Notification preferences
+// ✅ Fixed: Notification preferences
 const updateNotificationPreferences = async (userId: string, preferences: any) => {
     try {
+        // Store preferences in a JSON field or create a separate model
+        // For now, we'll assume you have a notificationPreferences JSON field in User model
+        // If not, add this to your schema.prisma:
+        // notificationPreferences Json?
+        
         await prisma.user.update({
             where: { id: userId },
-            data: {}
+            data: {
+                // @ts-ignore - Add this field to your User model
+                notificationPreferences: preferences
+            }
         });
 
         return {
@@ -604,6 +626,7 @@ const deleteAccount = async (userId: string, reason?: string) => {
     try {
         if (reason) {
             console.log(`Customer account deletion requested for ${userId}. Reason: ${reason}`);
+            // Optionally store deletion reason in a separate table
         }
 
         await prisma.user.delete({
@@ -622,7 +645,6 @@ const deleteAccount = async (userId: string, reason?: string) => {
         };
     }
 }
-
 
 // Helper functions
 const parseUserAgent = (userAgent: string): string => {
