@@ -1,7 +1,6 @@
 
 import { NextFunction, Request, Response } from 'express';
-import { Role } from '../../generated/prisma/enums';
-import { auth as betterAuth } from '../lib/auth'
+import { Role } from '../generated/prisma/enums';
 declare global {
     namespace Express {
         interface Request {
@@ -16,11 +15,22 @@ declare global {
     }
 }
 
+let betterAuth: any;
+const loadAuth = async () => {
+    if (!betterAuth) {
+        const authModule = await import("../lib/auth.js");
+        betterAuth = await authModule.auth;
+    }
+    return betterAuth;
+};
+
 const auth = (...roles: Role[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
+            
+            const authInstance = await loadAuth();
             // get user session
-            const session = await betterAuth.api.getSession({
+            const session = await authInstance.api.getSession({
                 headers: req.headers as any
             });
             if (!session) {

@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { orderService } from "./order.service";
 import paginationSortingHelper from "../../helpers/paginationSortingHelper";
-import { OrderStatus } from "../../../generated/prisma/enums";
+import { OrderStatus } from "../../generated/prisma/enums";
 
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -1,5 +1,5 @@
+import { OrderStatus } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
-import { OrderStatus } from "../../../generated/prisma/enums";
 
 const dashboardService = {
     // Admin Dashboard Stats

@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import nodemailer from "nodemailer"
+import { bearer } from "better-auth/plugins";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -15,9 +16,25 @@ const transporter = nodemailer.createTransport({
 
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
-        provider: "sqlite", // or "mysql", "postgresql", ...etc
+        provider: "postgresql",
     }),
-    trustedOrigins: [process.env.APP_URL!],
+    plugins: [
+        bearer(),
+    ],
+    baseURL: process.env.BETTER_AUTH_URL,
+    trustedOrigins: [
+        "http://localhost:3000",
+        "https://medigo1.vercel.app",
+    ],
+    cookie: {
+        name: "better-auth",
+        attributes: {
+            // For localhost: use 'lax', for production: use 'none'
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            // For localhost: false, for production: true
+            secure: process.env.NODE_ENV === "production",
+        }
+    },
     user: {
         additionalFields: {
             role: {
@@ -46,8 +63,8 @@ export const auth = betterAuth({
         requireEmailVerification: false
     },
     emailVerification: {
-        sendOnSignUp: true,
-        autoSignInAfterVerification: true,
+        sendOnSignUp: false,
+        autoSignInAfterVerification: false,
         sendVerificationEmail: async ({ user, url, token }, request) => {
             try {
                 const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`
@@ -188,6 +205,20 @@ export const auth = betterAuth({
             clientId: process.env.GOOGLE_CLIENT_ID as string,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
         }
-    }
+    },
+        session: {
+        cookieCache: {
+            enabled: true,
+            maxAge: 5 * 60, // 5 minutes
+        },
+    },
+    advanced: {
+        cookiePrefix: "better-auth",
+        useSecureCookies: process.env.NODE_ENV === "production",
+        crossSubDomainCookies: {
+            enabled: false,
+        },
+        disableCSRFCheck: true,
+    },
 });
 

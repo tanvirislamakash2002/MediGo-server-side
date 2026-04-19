@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import { dashboardController } from "./dashboard.controller";
 import auth from "../../middlewares/auth";
-import { Role } from "../../../generated/prisma/enums";
+import { Role } from "../../generated/prisma/enums";
 
 const router = express.Router();
 
