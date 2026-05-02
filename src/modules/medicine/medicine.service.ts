@@ -1,4 +1,4 @@
-import { Medicine, Prisma } from "../../../generated/prisma/client";
+import { Medicine, Prisma } from "../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
 
 const createMedicine = async (data: Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">, userId: string) => {
@@ -416,6 +416,7 @@ const updateMedicine = async (
     data: Partial<Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">>
 ) => {
     try {
+        console.log('--------dd',data);
         // Verify medicine exists and belongs to the seller
         const medicineData = await prisma.medicine.findFirst({
             where: {

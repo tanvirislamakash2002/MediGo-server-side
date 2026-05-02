@@ -39,12 +39,12 @@ const auth = (...roles: Role[]) => {
                     message: "You are not authorized!"
                 })
             }
-            if (!session.user.emailVerified) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Email Verification required. Please verify your email!"
-                })
-            }
+            // if (!session.user.emailVerified) {
+            //     return res.status(403).json({
+            //         success: false,
+            //         message: "Email Verification required. Please verify your email!"
+            //     })
+            // }
             req.user = {
                 id: session.user.id,
                 email: session.user.email,

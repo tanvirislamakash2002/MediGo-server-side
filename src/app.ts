@@ -18,10 +18,35 @@ import { uploadRouter } from "./modules/upload/upload.route";
 const app: Application = express()
 
 
-app.use(cors({
-    origin: process.env.APP_URL || "http://localhost:3000",
-    credentials: true
-}))
+const allowedOrigins = [
+    process.env.APP_URL || "http://localhost:3000",
+    process.env.PROD_APP_URL, // Production frontend URL
+].filter(Boolean);
+
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            // Allow requests with no origin (mobile apps, Postman, etc.)
+            if (!origin) return callback(null, true);
+
+            // Check if origin is in allowedOrigins or matches Vercel preview pattern
+            const isAllowed =
+                allowedOrigins.includes(origin) ||
+                /^https:\/\/invio-.*\.vercel\.app$/.test(origin) ||  // ← CHANGE to your frontend name
+                /^https:\/\/.*\.vercel\.app$/.test(origin); // Any Vercel deployment
+
+            if (isAllowed) {
+                callback(null, true);
+            } else {
+                callback(new Error(`Origin ${origin} not allowed by CORS`));
+            }
+        },
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+        exposedHeaders: ["Set-Cookie"],
+    }),
+);
 app.use(express.json())
 
 app.all("/api/auth/*splat", toNodeHandler(auth));

@@ -592,7 +592,7 @@ const logoutOtherSessions = async (userId: string, currentSessionId: string) => 
     }
 }
 
-// ✅ Fixed: Notification preferences
+// Notification preferences
 const updateNotificationPreferences = async (userId: string, preferences: any) => {
     try {
         // Store preferences in a JSON field or create a separate model

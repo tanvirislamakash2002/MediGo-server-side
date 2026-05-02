@@ -117,7 +117,7 @@ const updatePersonalInfo = async (userId: string, data: { name?: string; email?:
     }
 }
 
-// ✅ Use centralized upload service for avatar
+// Use centralized upload service for avatar
 const uploadAvatar = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
     if (!fileBuffer) {
         return {
@@ -128,7 +128,7 @@ const uploadAvatar = async (userId: string, fileBuffer?: Buffer, fileName?: stri
     return await uploadService.uploadAvatar(userId, fileBuffer, fileName);
 }
 
-// ✅ Use centralized upload service for store logo
+// Use centralized upload service for store logo
 const uploadStoreLogo = async (userId: string, fileBuffer?: Buffer, fileName?: string) => {
     if (!fileBuffer) {
         return {
@@ -488,7 +488,7 @@ const logoutOtherSessions = async (userId: string, currentSessionId: string) => 
     }
 }
 
-// ✅ Use centralized upload service for documents
+// Use centralized upload service for documents
 const uploadDocument = async (userId: string, fileBuffer?: Buffer, fileName?: string, documentType?: string) => {
     if (!fileBuffer) {
         return {

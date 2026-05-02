@@ -693,12 +693,6 @@ var auth2 = (...roles) => {
           message: "You are not authorized!"
         });
       }
-      if (!session.user.emailVerified) {
-        return res.status(403).json({
-          success: false,
-          message: "Email Verification required. Please verify your email!"
-        });
-      }
       req.user = {
         id: session.user.id,
         email: session.user.email,
@@ -5258,6 +5252,28 @@ var documentUpload = multer({
   limits: { fileSize: 5 * 1024 * 1024 }
   // 5MB
 });
+var uploadTempAvatar = async (req, res, next) => {
+  try {
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({
+        success: false,
+        message: "No file uploaded"
+      });
+    }
+    const imageUrl = await uploadService.uploadToImgbb(file.buffer, file.originalname);
+    return res.status(200).json({
+      success: true,
+      message: "Avatar uploaded temporarily",
+      data: { url: imageUrl }
+    });
+  } catch (error) {
+    res.status(200).json({
+      success: false,
+      message: "do not try at home"
+    });
+  }
+};
 var uploadAvatar3 = async (req, res, next) => {
   try {
     const user = req.user;
@@ -5425,9 +5441,10 @@ var uploadDocument2 = async (req, res, next) => {
     next(error);
   }
 };
-var uploadMiddleware = upload.single("file");
+var uploadMiddleware = upload.single("avatar");
 var documentUploadMiddleware = documentUpload.single("file");
 var uploadController = {
+  uploadTempAvatar,
   uploadAvatar: uploadAvatar3,
   removeAvatar: removeAvatar3,
   uploadStoreLogo: uploadStoreLogo2,
@@ -7557,6 +7574,11 @@ var customerProfileRouter = router9;
 import express10 from "express";
 var router10 = express10.Router();
 router10.post(
+  "/avatar/temp",
+  uploadMiddleware,
+  uploadController.uploadTempAvatar
+);
+router10.post(
   "/avatar",
   auth_default(Role.ADMIN, Role.SELLER, Role.CUSTOMER),
   uploadMiddleware,
@@ -7589,10 +7611,29 @@ var uploadRouter = router10;
 
 // src/app.ts
 var app = express11();
-app.use(cors({
-  origin: process.env.APP_URL || "http://localhost:3000",
-  credentials: true
-}));
+var allowedOrigins = [
+  process.env.APP_URL || "http://localhost:3000",
+  process.env.PROD_APP_URL
+  // Production frontend URL
+].filter(Boolean);
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const isAllowed = allowedOrigins.includes(origin) || /^https:\/\/invio-.*\.vercel\.app$/.test(origin) || // ← CHANGE to your frontend name
+      /^https:\/\/.*\.vercel\.app$/.test(origin);
+      if (isAllowed) {
+        callback(null, true);
+      } else {
+        callback(new Error(`Origin ${origin} not allowed by CORS`));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+    exposedHeaders: ["Set-Cookie"]
+  })
+);
 app.use(express11.json());
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use("/api/v1/upload", uploadRouter);

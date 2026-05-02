@@ -1,10 +1,15 @@
 import express, { Router } from "express";
 import auth from "../../middlewares/auth";
-import { uploadController, uploadMiddleware, documentUploadMiddleware } from "./upload.controller";
+import { uploadController, uploadMiddleware, documentUploadMiddleware, productImageMiddleware } from "./upload.controller";
 import { Role } from "../../generated/prisma/enums";
 
 const router = express.Router();
 
+router.post(
+    "/avatar/temp",
+    uploadMiddleware,
+    uploadController.uploadTempAvatar
+);
 
 // Protected routes
 router.post(
@@ -30,7 +35,7 @@ router.post(
 router.post(
     "/product-image/:medicineId",
     auth(Role.SELLER),
-    uploadMiddleware,
+    productImageMiddleware, 
     uploadController.uploadProductImage
 );
 
