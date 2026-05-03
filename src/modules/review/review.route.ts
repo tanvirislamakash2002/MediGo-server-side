@@ -1,0 +1,38 @@
+import express, { Router } from "express";
+import auth from "../../middlewares/auth";
+import { Role } from "../../generated/prisma/enums";
+import { reviewController } from "./review.controller";
+
+const router = express.Router();
+
+// Customer routes
+router.post(
+    "/",
+    auth(Role.CUSTOMER),
+    reviewController.createReview
+);
+
+router.get(
+    "/my-reviews",
+    auth(Role.CUSTOMER),
+    reviewController.getMyReviews
+);
+
+router.delete(
+    "/:reviewId",
+    auth(Role.CUSTOMER),
+    reviewController.deleteReview
+);
+
+// Public routes
+router.get(
+    "/medicine/:medicineId",
+    reviewController.getMedicineReviews
+);
+
+router.get(
+    "/medicine/:medicineId/rating",
+    reviewController.getMedicineRating
+);
+
+export const reviewRouter: Router = router;

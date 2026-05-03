@@ -416,7 +416,6 @@ const updateMedicine = async (
     data: Partial<Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">>
 ) => {
     try {
-        console.log('--------dd',data);
         // Verify medicine exists and belongs to the seller
         const medicineData = await prisma.medicine.findFirst({
             where: {

@@ -14,6 +14,7 @@ import { adminProfileRouter  } from "./modules/profile/admin/admin-profile.route
 import { sellerProfileRouter  } from "./modules/profile/seller/seller-profile.route";
 import { customerProfileRouter  } from "./modules/profile/customer/customer-profile.route";
 import { uploadRouter } from "./modules/upload/upload.route";
+import { reviewRouter } from "./modules/review/review.route";
 
 const app: Application = express()
 
@@ -59,6 +60,7 @@ app.use('/api/v1/category', categoryRouter)
 app.use('/api/v1/medicine', medicineRouter)
 app.use('/api/v1/cart', cartRouter);
 app.use('/api/v1/order', orderRouter)
+app.use('/api/v1/reviews', reviewRouter);
 
 app.use('/api/v1/admin/profile', adminProfileRouter );
 app.use('/api/v1/seller/profile', sellerProfileRouter );
