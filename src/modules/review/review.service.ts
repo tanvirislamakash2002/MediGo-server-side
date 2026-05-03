@@ -130,6 +130,62 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
     }
 };
 
+const updateReview = async (reviewId: string, customerId: string, rating: number, comment: string) => {
+    try {
+        // Verify review exists and belongs to the user
+        const existingReview = await prisma.review.findFirst({
+            where: {
+                id: reviewId,
+                customerId
+            }
+        });
+
+        if (!existingReview) {
+            return {
+                success: false,
+                message: "Review not found or you don't have permission to update it"
+            };
+        }
+
+        // Update the review
+        const updatedReview = await prisma.review.update({
+            where: { id: reviewId },
+            data: {
+                rating,
+                comment
+            },
+            include: {
+                customer: {
+                    select: {
+                        id: true,
+                        name: true,
+                        image: true
+                    }
+                },
+                medicine: {
+                    select: {
+                        id: true,
+                        name: true,
+                        imageUrl: true
+                    }
+                }
+            }
+        });
+
+        return {
+            success: true,
+            message: "Review updated successfully",
+            data: updatedReview
+        };
+    } catch (error) {
+        console.error("Update review error:", error);
+        return {
+            success: false,
+            message: "Failed to update review"
+        };
+    }
+};
+
 const deleteReview = async (reviewId: string, customerId: string) => {
     try {
         const review = await prisma.review.findFirst({
@@ -329,6 +385,7 @@ const getUserReviewsForOrder = async (customerId: string, medicineIds: string[])
 export const reviewService = {
     createReview,
     getMyReviews,
+    updateReview,
     deleteReview,
     getMedicineReviews,
     getMedicineRating,

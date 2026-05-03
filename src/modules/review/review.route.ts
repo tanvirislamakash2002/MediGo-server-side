@@ -24,6 +24,12 @@ router.post(
     reviewController.getUserReviewsForOrder
 );
 
+router.patch(
+    "/:reviewId",
+    auth(Role.CUSTOMER),
+    reviewController.updateReview
+);
+
 router.delete(
     "/:reviewId",
     auth(Role.CUSTOMER),

@@ -65,6 +65,51 @@ const getMyReviews = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
+const updateReview = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        const { reviewId } = req.params;
+        const { rating, comment } = req.body;
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        if (!reviewId) {
+            return res.status(400).json({
+                success: false,
+                message: "Review ID is required"
+            });
+        }
+
+        if (!rating || rating < 1 || rating > 5) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating must be between 1 and 5"
+            });
+        }
+
+        if (!comment || comment.trim() === "") {
+            return res.status(400).json({
+                success: false,
+                message: "Comment is required"
+            });
+        }
+
+        const result = await reviewService.updateReview(reviewId as string, user.id, rating, comment);
+        
+        if (result.success) {
+            return res.status(200).json(result);
+        } else {
+            return res.status(400).json(result);
+        }
+    } catch (error) {
+        next(error);
+    }
+};
+
 const deleteReview = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
@@ -162,6 +207,7 @@ const getUserReviewsForOrder = async (req: Request, res: Response, next: NextFun
 export const reviewController = {
     createReview,
     getMyReviews,
+    updateReview,
     deleteReview,
     getMedicineReviews,
     getMedicineRating,
