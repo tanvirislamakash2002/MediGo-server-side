@@ -15,6 +15,7 @@ import { sellerProfileRouter  } from "./modules/profile/seller/seller-profile.ro
 import { customerProfileRouter  } from "./modules/profile/customer/customer-profile.route";
 import { uploadRouter } from "./modules/upload/upload.route";
 import { reviewRouter } from "./modules/review/review.route";
+import { wishlistRouter } from "./modules/wishlist/wishlist.route";
 
 const app: Application = express()
 
@@ -61,6 +62,7 @@ app.use('/api/v1/medicine', medicineRouter)
 app.use('/api/v1/cart', cartRouter);
 app.use('/api/v1/order', orderRouter)
 app.use('/api/v1/reviews', reviewRouter);
+app.use('/api/v1/wishlist', wishlistRouter);
 
 app.use('/api/v1/admin/profile', adminProfileRouter );
 app.use('/api/v1/seller/profile', sellerProfileRouter );
