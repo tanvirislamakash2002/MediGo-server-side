@@ -439,81 +439,6 @@ const getWishlist = async (userId: string) => {
     }
 }
 
-// Review management
-const getReviews = async (userId: string, page: number = 1, limit: number = 10) => {
-    try {
-        const skip = (page - 1) * limit;
-
-        const [reviews, total] = await Promise.all([
-            prisma.review.findMany({
-                where: { customerId: userId },
-                include: {
-                    medicine: {
-                        include: {
-                            category: true
-                        }
-                    }
-                },
-                orderBy: { createdAt: "desc" },
-                skip,
-                take: limit
-            }),
-            prisma.review.count({
-                where: { customerId: userId }
-            })
-        ]);
-
-        return {
-            success: true,
-            data: {
-                reviews,
-                pagination: {
-                    page,
-                    limit,
-                    total,
-                    totalPages: Math.ceil(total / limit)
-                }
-            }
-        };
-    } catch (error) {
-        console.error("Get reviews error:", error);
-        return {
-            success: false,
-            message: "Failed to fetch reviews"
-        };
-    }
-}
-
-const deleteReview = async (reviewId: string, userId: string) => {
-    try {
-        const review = await prisma.review.findFirst({
-            where: { id: reviewId, customerId: userId }
-        });
-
-        if (!review) {
-            return {
-                success: false,
-                message: "Review not found"
-            };
-        }
-
-        await prisma.review.delete({
-            where: { id: reviewId }
-        });
-
-        return {
-            success: true,
-            data: { message: "Review deleted successfully" }
-        };
-    } catch (error) {
-        console.error("Delete review error:", error);
-        return {
-            success: false,
-            message: "Failed to delete review"
-        };
-    }
-}
-
 // Session management
 const getActiveSessions = async (userId: string) => {
     try {
@@ -687,8 +612,6 @@ export const customerProfileService = {
     setDefaultAddress,
     getOrders,
     getWishlist,
-    getReviews,
-    deleteReview,
     getActiveSessions,
     terminateSession,
     logoutOtherSessions,

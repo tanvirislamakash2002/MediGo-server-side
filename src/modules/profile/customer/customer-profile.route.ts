@@ -27,10 +27,6 @@ router.get("/orders", customerProfileController.getOrders);
 // Wishlist management
 router.get("/wishlist", customerProfileController.getWishlist);
 
-// Review management
-router.get("/reviews", customerProfileController.getReviews);
-router.delete("/reviews/:reviewId", customerProfileController.deleteReview);
-
 // Session management
 router.get("/sessions", customerProfileController.getActiveSessions);
 router.delete("/sessions/:sessionId", customerProfileController.terminateSession);

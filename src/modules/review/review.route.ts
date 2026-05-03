@@ -18,6 +18,12 @@ router.get(
     reviewController.getMyReviews
 );
 
+router.post(
+    "/user/order",
+    auth(Role.CUSTOMER),
+    reviewController.getUserReviewsForOrder
+);
+
 router.delete(
     "/:reviewId",
     auth(Role.CUSTOMER),

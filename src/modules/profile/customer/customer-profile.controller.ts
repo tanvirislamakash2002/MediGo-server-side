@@ -210,47 +210,6 @@ const getWishlist = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-// Review management
-const getReviews = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const user = req.user;
-        if (!user) {
-            return res.status(401).json({ success: false, message: "Unauthorized" });
-        }
-
-        const page = req.query.page ? parseInt(req.query.page as string) : 1;
-        const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
-
-        const result = await customerProfileService.getReviews(user.id, page, limit);
-        res.status(200).json(result);
-    } catch (error) {
-        next(error);
-    }
-};
-
-const deleteReview = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const user = req.user;
-        const { reviewId } = req.params;
-
-        if (!user) {
-            return res.status(401).json({ success: false, message: "Unauthorized" });
-        }
-
-        if (!reviewId || typeof reviewId !== 'string') {
-            return res.status(400).json({ 
-                success: false, 
-                message: "Invalid review ID" 
-            });
-        }
-
-        const result = await customerProfileService.deleteReview(reviewId, user.id);
-        res.status(200).json(result);
-    } catch (error) {
-        next(error);
-    }
-};
-
 // Session management
 const getActiveSessions = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -354,8 +313,6 @@ export const customerProfileController = {
     setDefaultAddress,
     getOrders,
     getWishlist,
-    getReviews,
-    deleteReview,
     getActiveSessions,
     terminateSession,
     logoutOtherSessions,

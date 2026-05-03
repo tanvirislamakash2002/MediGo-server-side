@@ -1,5 +1,6 @@
 import { Medicine, Prisma } from "../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
+import { reviewService } from "../review/review.service";
 
 const createMedicine = async (data: Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">, userId: string) => {
     const result = await prisma.medicine.create({
@@ -162,7 +163,7 @@ const getAllMedicine = async ({
     }
 }
 
-const getMedicineById = async (medicineId: string) => {
+const getMedicineById = async (medicineId: string, userId?: string) => {
     try {
         const result = await prisma.medicine.findUnique({
             where: {
@@ -191,7 +192,8 @@ const getMedicineById = async (medicineId: string) => {
                         customer: {
                             select: {
                                 id: true,
-                                name: true
+                                name: true,
+                                image: true
                             }
                         }
                     },
@@ -219,12 +221,24 @@ const getMedicineById = async (medicineId: string) => {
             averageRating = sum / totalReviews;
         }
         
+        // Check user purchase and review status (if userId provided)
+        let userHasPurchased = false;
+        let userHasReviewed = false;
+        
+        if (userId) {
+            userHasPurchased = await reviewService.checkUserPurchased(userId, medicineId);
+            const userReview = await reviewService.getUserReview(userId, medicineId);
+            userHasReviewed = !!userReview;
+        }
+        
         return {
             success: true,
             data: {
                 ...result,
                 averageRating,
-                totalReviews
+                totalReviews,
+                userHasPurchased,
+                userHasReviewed
             }
         };
     } catch (error) {

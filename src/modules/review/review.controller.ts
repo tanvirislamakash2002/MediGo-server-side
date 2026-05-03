@@ -134,10 +134,36 @@ const getMedicineRating = async (req: Request, res: Response, next: NextFunction
     }
 };
 
+const getUserReviewsForOrder = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        const { medicineIds } = req.body;
+        if (!medicineIds || !Array.isArray(medicineIds)) {
+            return res.status(400).json({
+                success: false,
+                message: "Medicine IDs are required"
+            });
+        }
+
+        const result = await reviewService.getUserReviewsForOrder(user.id, medicineIds);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const reviewController = {
     createReview,
     getMyReviews,
     deleteReview,
     getMedicineReviews,
-    getMedicineRating
+    getMedicineRating,
+    getUserReviewsForOrder
 };

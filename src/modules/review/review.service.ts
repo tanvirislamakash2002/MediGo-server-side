@@ -1,4 +1,3 @@
-// modules/review/review.service.ts
 import { prisma } from "../../lib/prisma";
 
 interface CreateReviewInput {
@@ -100,11 +99,20 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
             }),
             prisma.review.count({ where: { customerId } })
         ]);
-
+        const transformedReviews = reviews.map(review => ({
+            id: review.id,
+            medicineId: review.medicineId,
+            medicineName: review.medicine.name,
+            medicineImage: review.medicine.imageUrl,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt,
+            updatedAt: review.updatedAt
+        }));
         return {
             success: true,
             data: {
-                reviews,
+                reviews: transformedReviews,
                 pagination: {
                     page,
                     limit,
@@ -223,10 +231,109 @@ const getMedicineRating = async (medicineId: string) => {
     }
 };
 
+const checkUserPurchased = async (userId: string, medicineId: string) => {
+    try {
+        const orderItem = await prisma.orderItem.findFirst({
+            where: {
+                medicineId,
+                order: {
+                    customerId: userId,
+                    status: "DELIVERED"
+                }
+            }
+        });
+        
+        return !!orderItem;
+    } catch (error) {
+        console.error("Check user purchased error:", error);
+        return false;
+    }
+};
+
+const getUserReview = async (userId: string, medicineId: string) => {
+    try {
+        const review = await prisma.review.findFirst({
+            where: {
+                customerId: userId,
+                medicineId
+            }
+        });
+        
+        return review;
+    } catch (error) {
+        console.error("Get user review error:", error);
+        return null;
+    }
+};
+
+// Also add a function to get reviews with limit (for product page)
+const getRecentMedicineReviews = async (medicineId: string, limit: number = 5) => {
+    try {
+        const reviews = await prisma.review.findMany({
+            where: { medicineId },
+            include: {
+                customer: {
+                    select: {
+                        id: true,
+                        name: true,
+                        image: true
+                    }
+                }
+            },
+            orderBy: { createdAt: "desc" },
+            take: limit
+        });
+
+        return reviews;
+    } catch (error) {
+        console.error("Get recent medicine reviews error:", error);
+        return [];
+    }
+};
+
+const getUserReviewsForOrder = async (customerId: string, medicineIds: string[]) => {
+    try {
+        const reviews = await prisma.review.findMany({
+            where: {
+                customerId,
+                medicineId: {
+                    in: medicineIds
+                }
+            },
+            select: {
+                medicineId: true,
+                rating: true,
+                comment: true,
+                createdAt: true
+            }
+        });
+
+        // Convert to object for easy lookup
+        const reviewsMap: Record<string, any> = {};
+        reviews.forEach(review => {
+            reviewsMap[review.medicineId] = review;
+        });
+
+        return {
+            success: true,
+            data: reviewsMap
+        };
+    } catch (error) {
+        console.error("Get user reviews for order error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch reviews"
+        };
+    }
+};
 export const reviewService = {
     createReview,
     getMyReviews,
     deleteReview,
     getMedicineReviews,
-    getMedicineRating
+    getMedicineRating,
+    checkUserPurchased,
+    getUserReview,
+    getRecentMedicineReviews,
+    getUserReviewsForOrder
 };

@@ -2,6 +2,7 @@ import express, { Router } from "express"
 import { medicineController } from "./medicine.controller";
 import auth from "../../middlewares/auth";
 import { Role } from "../../generated/prisma/enums";
+import optionalAuth from "../../middlewares/optionalAuth";
 
 const router = express.Router()
 
@@ -24,6 +25,7 @@ router.get(
 )
 router.get(
     '/:medicineId',
+    optionalAuth,
     medicineController.getMedicineById
 )
 
