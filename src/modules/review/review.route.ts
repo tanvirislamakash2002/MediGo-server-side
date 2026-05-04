@@ -49,20 +49,36 @@ router.delete(
 
 // Seller routes
 router.get(
-    "/seller", 
-    auth(Role.SELLER), 
+    "/seller",
+    auth(Role.SELLER),
     reviewController.getSellerReviews
 );
 router.get(
-    "/seller/stats", 
-    auth(Role.SELLER), 
+    "/seller/stats",
+    auth(Role.SELLER),
     reviewController.getSellerReviewStats
 );
 router.post(
-    "/:reviewId/respond", 
-    auth(Role.SELLER), 
+    "/:reviewId/respond",
+    auth(Role.SELLER),
     reviewController.respondToReview
 );
 
+// Admin routes 
+router.get(
+    "/admin/reviews",
+    auth(Role.ADMIN),
+    reviewController.getAllReviewsForAdmin
+);
+router.patch(
+    "/admin/reviews/:reviewId/status",
+    auth(Role.ADMIN),
+    reviewController.updateReviewStatus
+);
+router.patch(
+    "/admin/reviews/bulk",
+    auth(Role.ADMIN),
+    reviewController.bulkUpdateReviewStatus
+);
 
 export const reviewRouter: Router = router;

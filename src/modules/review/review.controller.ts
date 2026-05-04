@@ -98,7 +98,7 @@ const updateReview = async (req: Request, res: Response, next: NextFunction) => 
         }
 
         const result = await reviewService.updateReview(reviewId as string, user.id, rating, comment);
-        
+
         if (result.success) {
             return res.status(200).json(result);
         } else {
@@ -129,7 +129,7 @@ const deleteReview = async (req: Request, res: Response, next: NextFunction) => 
         }
 
         const result = await reviewService.deleteReview(reviewId as string, user.id);
-        
+
         if (result.success) {
             return res.status(200).json(result);
         } else {
@@ -309,7 +309,7 @@ const respondToReview = async (req: Request, res: Response, next: NextFunction) 
         }
 
         const result = await reviewService.respondToReview(reviewId as string, user.id, response);
-        
+
         if (result.success) {
             res.status(200).json(result);
         } else {
@@ -319,6 +319,138 @@ const respondToReview = async (req: Request, res: Response, next: NextFunction) 
         next(error);
     }
 };
+// Get all reviews for admin (with filters)
+const getAllReviewsForAdmin = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user || user.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Admin only."
+            });
+        }
+
+        const page = req.query.page ? parseInt(req.query.page as string) : 1;
+        const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+        const status = req.query.status as string | undefined;
+        const rating = req.query.rating ? parseInt(req.query.rating as string) : undefined;
+        const search = req.query.search as string | undefined;
+        const sellerId = req.query.sellerId as string | undefined;
+        const fromDate = req.query.fromDate ? new Date(req.query.fromDate as string) : undefined;
+        const toDate = req.query.toDate ? new Date(req.query.toDate as string) : undefined;
+        const sort = req.query.sort as string || "newest";
+
+        const result = await reviewService.getAllReviewsForAdmin(
+            page,
+            limit,
+            status,
+            rating,
+            search,
+            sellerId,
+            fromDate,
+            toDate,
+            sort
+        );
+
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Update review status (approve/reject)
+const updateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        const { reviewId } = req.params;
+        const { status, rejectionReason } = req.body;
+
+        if (!user || user.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Admin only."
+            });
+        }
+
+        if (!reviewId) {
+            return res.status(400).json({
+                success: false,
+                message: "Review ID is required"
+            });
+        }
+
+        if (!status || !["APPROVED", "REJECTED"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid status (APPROVED or REJECTED) is required"
+            });
+        }
+
+        // If rejecting, rejection reason is recommended but not required
+        if (status === "REJECTED" && !rejectionReason) {
+            return res.status(400).json({
+                success: false,
+                message: "Rejection reason is required when rejecting a review"
+            });
+        }
+
+        const result = await reviewService.updateReviewStatus(
+            reviewId as string,
+            status,
+            rejectionReason,
+            user.id
+        );
+
+        if (result.success) {
+            res.status(200).json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Bulk update review status
+const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        const { reviewIds, status, rejectionReason } = req.body;
+
+        if (!user || user.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Admin only."
+            });
+        }
+
+        if (!reviewIds || !Array.isArray(reviewIds) || reviewIds.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Review IDs array is required"
+            });
+        }
+
+        if (!status || !["APPROVED", "REJECTED"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Valid status (APPROVED or REJECTED) is required"
+            });
+        }
+
+        const result = await reviewService.bulkUpdateReviewStatus(
+            reviewIds,
+            status,
+            rejectionReason,
+            user.id
+        );
+
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 
 export const reviewController = {
     createReview,
@@ -330,5 +462,8 @@ export const reviewController = {
     getUserReviewsForOrder,
     getSellerReviews,
     getSellerReviewStats,
-    respondToReview
+    respondToReview,
+    getAllReviewsForAdmin,
+    updateReviewStatus,
+    bulkUpdateReviewStatus
 };
