@@ -77,11 +77,6 @@ export type CartItem = Prisma.CartItemModel
  */
 export type CustomerAddress = Prisma.CustomerAddressModel
 /**
- * Model Wishlist
- * 
- */
-export type Wishlist = Prisma.WishlistModel
-/**
  * Model Category
  * 
  */
@@ -107,6 +102,11 @@ export type OrderItem = Prisma.OrderItemModel
  */
 export type Review = Prisma.ReviewModel
 /**
+ * Model ReviewResponse
+ * 
+ */
+export type ReviewResponse = Prisma.ReviewResponseModel
+/**
  * Model Seller
  * 
  */
@@ -116,3 +116,8 @@ export type Seller = Prisma.SellerModel
  * 
  */
 export type SellerDocument = Prisma.SellerDocumentModel
+/**
+ * Model Wishlist
+ * 
+ */
+export type Wishlist = Prisma.WishlistModel

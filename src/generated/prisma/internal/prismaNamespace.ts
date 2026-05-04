@@ -391,14 +391,15 @@ export const ModelName = {
   Cart: 'Cart',
   CartItem: 'CartItem',
   CustomerAddress: 'CustomerAddress',
-  Wishlist: 'Wishlist',
   Category: 'Category',
   Medicine: 'Medicine',
   Order: 'Order',
   OrderItem: 'OrderItem',
   Review: 'Review',
+  ReviewResponse: 'ReviewResponse',
   Seller: 'Seller',
-  SellerDocument: 'SellerDocument'
+  SellerDocument: 'SellerDocument',
+  Wishlist: 'Wishlist'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customerAddress" | "wishlist" | "category" | "medicine" | "order" | "orderItem" | "review" | "seller" | "sellerDocument"
+    modelProps: "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customerAddress" | "category" | "medicine" | "order" | "orderItem" | "review" | "reviewResponse" | "seller" | "sellerDocument" | "wishlist"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -936,80 +937,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Wishlist: {
-      payload: Prisma.$WishlistPayload<ExtArgs>
-      fields: Prisma.WishlistFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.WishlistFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.WishlistFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        findFirst: {
-          args: Prisma.WishlistFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.WishlistFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        findMany: {
-          args: Prisma.WishlistFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
-        }
-        create: {
-          args: Prisma.WishlistCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        createMany: {
-          args: Prisma.WishlistCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.WishlistCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
-        }
-        delete: {
-          args: Prisma.WishlistDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        update: {
-          args: Prisma.WishlistUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        deleteMany: {
-          args: Prisma.WishlistDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.WishlistUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.WishlistUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
-        }
-        upsert: {
-          args: Prisma.WishlistUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
-        }
-        aggregate: {
-          args: Prisma.WishlistAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateWishlist>
-        }
-        groupBy: {
-          args: Prisma.WishlistGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WishlistGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.WishlistCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.WishlistCountAggregateOutputType> | number
-        }
-      }
-    }
     Category: {
       payload: Prisma.$CategoryPayload<ExtArgs>
       fields: Prisma.CategoryFieldRefs
@@ -1380,6 +1307,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReviewResponse: {
+      payload: Prisma.$ReviewResponsePayload<ExtArgs>
+      fields: Prisma.ReviewResponseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReviewResponseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReviewResponseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        findFirst: {
+          args: Prisma.ReviewResponseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReviewResponseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        findMany: {
+          args: Prisma.ReviewResponseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>[]
+        }
+        create: {
+          args: Prisma.ReviewResponseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        createMany: {
+          args: Prisma.ReviewResponseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReviewResponseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>[]
+        }
+        delete: {
+          args: Prisma.ReviewResponseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        update: {
+          args: Prisma.ReviewResponseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        deleteMany: {
+          args: Prisma.ReviewResponseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReviewResponseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReviewResponseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>[]
+        }
+        upsert: {
+          args: Prisma.ReviewResponseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewResponsePayload>
+        }
+        aggregate: {
+          args: Prisma.ReviewResponseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReviewResponse>
+        }
+        groupBy: {
+          args: Prisma.ReviewResponseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReviewResponseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReviewResponseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReviewResponseCountAggregateOutputType> | number
+        }
+      }
+    }
     Seller: {
       payload: Prisma.$SellerPayload<ExtArgs>
       fields: Prisma.SellerFieldRefs
@@ -1528,6 +1529,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Wishlist: {
+      payload: Prisma.$WishlistPayload<ExtArgs>
+      fields: Prisma.WishlistFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WishlistFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WishlistFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        findFirst: {
+          args: Prisma.WishlistFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WishlistFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        findMany: {
+          args: Prisma.WishlistFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
+        }
+        create: {
+          args: Prisma.WishlistCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        createMany: {
+          args: Prisma.WishlistCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WishlistCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
+        }
+        delete: {
+          args: Prisma.WishlistDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        update: {
+          args: Prisma.WishlistUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        deleteMany: {
+          args: Prisma.WishlistDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WishlistUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WishlistUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>[]
+        }
+        upsert: {
+          args: Prisma.WishlistUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WishlistPayload>
+        }
+        aggregate: {
+          args: Prisma.WishlistAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWishlist>
+        }
+        groupBy: {
+          args: Prisma.WishlistGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WishlistGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WishlistCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WishlistCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1670,16 +1745,6 @@ export const CustomerAddressScalarFieldEnum = {
 export type CustomerAddressScalarFieldEnum = (typeof CustomerAddressScalarFieldEnum)[keyof typeof CustomerAddressScalarFieldEnum]
 
 
-export const WishlistScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  medicineId: 'medicineId',
-  createdAt: 'createdAt'
-} as const
-
-export type WishlistScalarFieldEnum = (typeof WishlistScalarFieldEnum)[keyof typeof WishlistScalarFieldEnum]
-
-
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1742,11 +1807,25 @@ export const ReviewScalarFieldEnum = {
   comment: 'comment',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  rejectedAt: 'rejectedAt',
   customerId: 'customerId',
   medicineId: 'medicineId'
 } as const
 
 export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+
+
+export const ReviewResponseScalarFieldEnum = {
+  id: 'id',
+  comment: 'comment',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  reviewId: 'reviewId'
+} as const
+
+export type ReviewResponseScalarFieldEnum = (typeof ReviewResponseScalarFieldEnum)[keyof typeof ReviewResponseScalarFieldEnum]
 
 
 export const SellerScalarFieldEnum = {
@@ -1780,6 +1859,16 @@ export const SellerDocumentScalarFieldEnum = {
 } as const
 
 export type SellerDocumentScalarFieldEnum = (typeof SellerDocumentScalarFieldEnum)[keyof typeof SellerDocumentScalarFieldEnum]
+
+
+export const WishlistScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  medicineId: 'medicineId',
+  createdAt: 'createdAt'
+} as const
+
+export type WishlistScalarFieldEnum = (typeof WishlistScalarFieldEnum)[keyof typeof WishlistScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1919,6 +2008,20 @@ export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 export type ListEnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'ReviewStatus'
+ */
+export type EnumReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ReviewStatus[]'
+ */
+export type ListEnumReviewStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReviewStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2021,14 +2124,15 @@ export type GlobalOmitConfig = {
   cart?: Prisma.CartOmit
   cartItem?: Prisma.CartItemOmit
   customerAddress?: Prisma.CustomerAddressOmit
-  wishlist?: Prisma.WishlistOmit
   category?: Prisma.CategoryOmit
   medicine?: Prisma.MedicineOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit
   review?: Prisma.ReviewOmit
+  reviewResponse?: Prisma.ReviewResponseOmit
   seller?: Prisma.SellerOmit
   sellerDocument?: Prisma.SellerDocumentOmit
+  wishlist?: Prisma.WishlistOmit
 }
 
 /* Types for Logging */

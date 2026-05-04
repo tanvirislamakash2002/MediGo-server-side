@@ -612,20 +612,6 @@ export type MedicineUpdateOneRequiredWithoutCartItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutCartItemsInput, Prisma.MedicineUpdateWithoutCartItemsInput>, Prisma.MedicineUncheckedUpdateWithoutCartItemsInput>
 }
 
-export type MedicineCreateNestedOneWithoutWishlistsInput = {
-  create?: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
-  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutWishlistsInput
-  connect?: Prisma.MedicineWhereUniqueInput
-}
-
-export type MedicineUpdateOneRequiredWithoutWishlistsNestedInput = {
-  create?: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
-  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutWishlistsInput
-  upsert?: Prisma.MedicineUpsertWithoutWishlistsInput
-  connect?: Prisma.MedicineWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutWishlistsInput, Prisma.MedicineUpdateWithoutWishlistsInput>, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
-}
-
 export type MedicineCreateNestedManyWithoutCategoryInput = {
   create?: Prisma.XOR<Prisma.MedicineCreateWithoutCategoryInput, Prisma.MedicineUncheckedCreateWithoutCategoryInput> | Prisma.MedicineCreateWithoutCategoryInput[] | Prisma.MedicineUncheckedCreateWithoutCategoryInput[]
   connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutCategoryInput | Prisma.MedicineCreateOrConnectWithoutCategoryInput[]
@@ -702,6 +688,20 @@ export type MedicineUpdateOneRequiredWithoutReviewsNestedInput = {
   upsert?: Prisma.MedicineUpsertWithoutReviewsInput
   connect?: Prisma.MedicineWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutReviewsInput, Prisma.MedicineUpdateWithoutReviewsInput>, Prisma.MedicineUncheckedUpdateWithoutReviewsInput>
+}
+
+export type MedicineCreateNestedOneWithoutWishlistsInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutWishlistsInput
+  connect?: Prisma.MedicineWhereUniqueInput
+}
+
+export type MedicineUpdateOneRequiredWithoutWishlistsNestedInput = {
+  create?: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
+  connectOrCreate?: Prisma.MedicineCreateOrConnectWithoutWishlistsInput
+  upsert?: Prisma.MedicineUpsertWithoutWishlistsInput
+  connect?: Prisma.MedicineWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MedicineUpdateToOneWithWhereWithoutWishlistsInput, Prisma.MedicineUpdateWithoutWishlistsInput>, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
 }
 
 export type MedicineCreateWithoutSellerInput = {
@@ -870,94 +870,6 @@ export type MedicineUncheckedUpdateWithoutCartItemsInput = {
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
   reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
-}
-
-export type MedicineCreateWithoutWishlistsInput = {
-  id?: string
-  name: string
-  description: string
-  price: number
-  stock: number
-  manufacturer: string
-  imageUrl?: string | null
-  requiresPrescription?: boolean
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
-  seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
-  orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
-  cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
-}
-
-export type MedicineUncheckedCreateWithoutWishlistsInput = {
-  id?: string
-  name: string
-  description: string
-  price: number
-  stock: number
-  manufacturer: string
-  imageUrl?: string | null
-  requiresPrescription?: boolean
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  categoryId: string
-  sellerId: string
-  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
-  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
-}
-
-export type MedicineCreateOrConnectWithoutWishlistsInput = {
-  where: Prisma.MedicineWhereUniqueInput
-  create: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
-}
-
-export type MedicineUpsertWithoutWishlistsInput = {
-  update: Prisma.XOR<Prisma.MedicineUpdateWithoutWishlistsInput, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
-  create: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
-  where?: Prisma.MedicineWhereInput
-}
-
-export type MedicineUpdateToOneWithWhereWithoutWishlistsInput = {
-  where?: Prisma.MedicineWhereInput
-  data: Prisma.XOR<Prisma.MedicineUpdateWithoutWishlistsInput, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
-}
-
-export type MedicineUpdateWithoutWishlistsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  price?: Prisma.FloatFieldUpdateOperationsInput | number
-  stock?: Prisma.IntFieldUpdateOperationsInput | number
-  manufacturer?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  requiresPrescription?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
-  seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
-  orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
-  cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
-}
-
-export type MedicineUncheckedUpdateWithoutWishlistsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.StringFieldUpdateOperationsInput | string
-  price?: Prisma.FloatFieldUpdateOperationsInput | number
-  stock?: Prisma.IntFieldUpdateOperationsInput | number
-  manufacturer?: Prisma.StringFieldUpdateOperationsInput | string
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  requiresPrescription?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
-  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
-  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineCreateWithoutCategoryInput = {
@@ -1196,6 +1108,94 @@ export type MedicineUncheckedUpdateWithoutReviewsInput = {
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineCreateWithoutWishlistsInput = {
+  id?: string
+  name: string
+  description: string
+  price: number
+  stock: number
+  manufacturer: string
+  imageUrl?: string | null
+  requiresPrescription?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
+  seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineUncheckedCreateWithoutWishlistsInput = {
+  id?: string
+  name: string
+  description: string
+  price: number
+  stock: number
+  manufacturer: string
+  imageUrl?: string | null
+  requiresPrescription?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  categoryId: string
+  sellerId: string
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
+}
+
+export type MedicineCreateOrConnectWithoutWishlistsInput = {
+  where: Prisma.MedicineWhereUniqueInput
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
+}
+
+export type MedicineUpsertWithoutWishlistsInput = {
+  update: Prisma.XOR<Prisma.MedicineUpdateWithoutWishlistsInput, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
+  create: Prisma.XOR<Prisma.MedicineCreateWithoutWishlistsInput, Prisma.MedicineUncheckedCreateWithoutWishlistsInput>
+  where?: Prisma.MedicineWhereInput
+}
+
+export type MedicineUpdateToOneWithWhereWithoutWishlistsInput = {
+  where?: Prisma.MedicineWhereInput
+  data: Prisma.XOR<Prisma.MedicineUpdateWithoutWishlistsInput, Prisma.MedicineUncheckedUpdateWithoutWishlistsInput>
+}
+
+export type MedicineUpdateWithoutWishlistsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  manufacturer?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresPrescription?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
+  seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
+}
+
+export type MedicineUncheckedUpdateWithoutWishlistsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  price?: Prisma.FloatFieldUpdateOperationsInput | number
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  manufacturer?: Prisma.StringFieldUpdateOperationsInput | string
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requiresPrescription?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  sellerId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
 
 export type MedicineCreateManySellerInput = {

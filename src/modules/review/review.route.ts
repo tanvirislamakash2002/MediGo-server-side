@@ -5,6 +5,17 @@ import { reviewController } from "./review.controller";
 
 const router = express.Router();
 
+// Public routes
+router.get(
+    "/medicine/:medicineId",
+    reviewController.getMedicineReviews
+);
+
+router.get(
+    "/medicine/:medicineId/rating",
+    reviewController.getMedicineRating
+);
+
 // Customer routes
 router.post(
     "/",
@@ -36,15 +47,22 @@ router.delete(
     reviewController.deleteReview
 );
 
-// Public routes
+// Seller routes
 router.get(
-    "/medicine/:medicineId",
-    reviewController.getMedicineReviews
+    "/seller", 
+    auth(Role.SELLER), 
+    reviewController.getSellerReviews
+);
+router.get(
+    "/seller/stats", 
+    auth(Role.SELLER), 
+    reviewController.getSellerReviewStats
+);
+router.post(
+    "/:reviewId/respond", 
+    auth(Role.SELLER), 
+    reviewController.respondToReview
 );
 
-router.get(
-    "/medicine/:medicineId/rating",
-    reviewController.getMedicineRating
-);
 
 export const reviewRouter: Router = router;

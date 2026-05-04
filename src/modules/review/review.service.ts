@@ -298,7 +298,7 @@ const checkUserPurchased = async (userId: string, medicineId: string) => {
                 }
             }
         });
-        
+
         return !!orderItem;
     } catch (error) {
         console.error("Check user purchased error:", error);
@@ -314,7 +314,7 @@ const getUserReview = async (userId: string, medicineId: string) => {
                 medicineId
             }
         });
-        
+
         return review;
     } catch (error) {
         console.error("Get user review error:", error);
@@ -382,6 +382,316 @@ const getUserReviewsForOrder = async (customerId: string, medicineIds: string[])
         };
     }
 };
+
+// ✅ Get seller reviews with filters
+const getSellerReviews = async (
+    sellerId: string,
+    page: number = 1,
+    limit: number = 10,
+    rating?: number,
+    productId?: string,
+    dateRange: number = 30,
+    responded?: boolean,
+    search?: string,
+    sort: string = "newest"
+) => {
+    try {
+        const skip = (page - 1) * limit;
+
+        // Build where conditions
+        const whereConditions: any[] = [
+            { medicine: { sellerId } }
+        ];
+
+        // Rating filter
+        if (rating) {
+            whereConditions.push({ rating });
+        }
+
+        // Product filter
+        if (productId) {
+            whereConditions.push({ medicineId: productId });
+        }
+
+        // Date range filter
+        if (dateRange !== 365 && dateRange !== undefined) {
+            const fromDate = new Date();
+            fromDate.setDate(fromDate.getDate() - dateRange);
+            whereConditions.push({ createdAt: { gte: fromDate } });
+        }
+
+        // Response status filter
+        if (responded !== undefined) {
+            if (responded) {
+                whereConditions.push({ response: { isNot: null } });
+            } else {
+                whereConditions.push({ response: null });
+            }
+        }
+
+        // Search filter (product name or customer name)
+        if (search) {
+            whereConditions.push({
+                OR: [
+                    { medicine: { name: { contains: search, mode: "insensitive" } } },
+                    { customer: { name: { contains: search, mode: "insensitive" } } },
+                    { comment: { contains: search, mode: "insensitive" } }
+                ]
+            });
+        }
+
+        // Build order by
+        let orderBy: any = {};
+        switch (sort) {
+            case "oldest":
+                orderBy = { createdAt: "asc" };
+                break;
+            case "highest":
+                orderBy = { rating: "desc" };
+                break;
+            case "lowest":
+                orderBy = { rating: "asc" };
+                break;
+            default: // newest
+                orderBy = { createdAt: "desc" };
+        }
+
+        // Execute queries
+        const [reviews, total] = await Promise.all([
+            prisma.review.findMany({
+                where: { AND: whereConditions },
+                include: {
+                    customer: {
+                        select: {
+                            id: true,
+                            name: true,
+                            email: true,
+                            image: true,
+                        }
+                    },
+                    medicine: {
+                        select: {
+                            id: true,
+                            name: true,
+                            imageUrl: true,
+                            price: true,
+                            stock: true,
+                            manufacturer: true,
+                            requiresPrescription: true,
+                        }
+                    },
+                    response: {
+                        select: {
+                            id: true,
+                            comment: true,
+                            createdAt: true,
+                            updatedAt: true,
+                        }
+                    }
+                },
+                orderBy,
+                skip,
+                take: limit,
+            }),
+            prisma.review.count({
+                where: { AND: whereConditions }
+            })
+        ]);
+
+        // Transform reviews for frontend
+        const transformedReviews = reviews.map(review => ({
+            id: review.id,
+            rating: review.rating,
+            comment: review.comment,
+            createdAt: review.createdAt,
+            customer: {
+                id: review.customer.id,
+                name: review.customer.name,
+                image: review.customer.image,
+            },
+            medicine: {
+                id: review.medicine.id,
+                name: review.medicine.name,
+                imageUrl: review.medicine.imageUrl,
+            },
+            response: review.response ? {
+                id: review.response.id,
+                comment: review.response.comment,
+                createdAt: review.response.createdAt,
+            } : null,
+        }));
+
+        return {
+            success: true,
+            data: {
+                reviews: transformedReviews,
+                pagination: {
+                    page,
+                    limit,
+                    total,
+                    totalPages: Math.ceil(total / limit),
+                },
+            },
+        };
+    } catch (error) {
+        console.error("Get seller reviews error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch reviews",
+        };
+    }
+};
+
+// ✅ Get seller review statistics
+const getSellerReviewStats = async (sellerId: string) => {
+    try {
+        // Get all reviews for seller's products
+        const reviews = await prisma.review.findMany({
+            where: {
+                medicine: { sellerId }
+            },
+            select: {
+                rating: true,
+                response: true,
+                createdAt: true,
+            }
+        });
+
+        const totalReviews = reviews.length;
+
+        if (totalReviews === 0) {
+            return {
+                success: true,
+                data: {
+                    averageRating: 0,
+                    totalReviews: 0,
+                    respondedCount: 0,
+                    responseRate: 0,
+                    averageResponseTime: 0,
+                    lowRatingCount: 0,
+                    ratingCounts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+                },
+            };
+        }
+
+        // Calculate average rating
+        const sumRatings = reviews.reduce((acc, review) => acc + review.rating, 0);
+        const averageRating = sumRatings / totalReviews;
+
+        // Calculate response rate
+        const respondedCount = reviews.filter(review => review.response !== null).length;
+        const responseRate = (respondedCount / totalReviews) * 100;
+
+        // Calculate average response time (in hours)
+        const respondedReviews = reviews.filter(review => review.response !== null);
+        let averageResponseTime = 0;
+        if (respondedReviews.length > 0) {
+            const totalResponseTime = respondedReviews.reduce((acc, review) => {
+                const responseTime = review.response!.createdAt.getTime() - review.createdAt.getTime();
+                return acc + responseTime;
+            }, 0);
+            averageResponseTime = Math.round(totalResponseTime / respondedReviews.length / (1000 * 60 * 60));
+        }
+
+        // Count low rating reviews (1-2 stars)
+        const lowRatingCount = reviews.filter(review => review.rating <= 2).length;
+
+        // Rating distribution
+        const ratingCounts = {
+            5: reviews.filter(review => review.rating === 5).length,
+            4: reviews.filter(review => review.rating === 4).length,
+            3: reviews.filter(review => review.rating === 3).length,
+            2: reviews.filter(review => review.rating === 2).length,
+            1: reviews.filter(review => review.rating === 1).length,
+        };
+
+        return {
+            success: true,
+            data: {
+                averageRating: parseFloat(averageRating.toFixed(1)),
+                totalReviews,
+                respondedCount,
+                responseRate: Math.round(responseRate),
+                averageResponseTime,
+                lowRatingCount,
+                ratingCounts,
+            },
+        };
+    } catch (error) {
+        console.error("Get seller review stats error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch review statistics",
+        };
+    }
+};
+
+// ✅ Respond to a review
+const respondToReview = async (reviewId: string, sellerId: string, responseText: string) => {
+    try {
+        // Verify the review belongs to a product owned by this seller
+        const review = await prisma.review.findFirst({
+            where: {
+                id: reviewId,
+                medicine: { sellerId }
+            },
+            include: {
+                medicine: {
+                    select: { name: true }
+                }
+            }
+        });
+
+        if (!review) {
+            return {
+                success: false,
+                message: "Review not found or you don't have permission to respond to it",
+            };
+        }
+
+        // Check if response already exists
+        const existingResponse = await prisma.reviewResponse.findUnique({
+            where: { reviewId }
+        });
+
+        let response;
+        if (existingResponse) {
+            // Update existing response
+            response = await prisma.reviewResponse.update({
+                where: { reviewId },
+                data: {
+                    comment: responseText,
+                    updatedAt: new Date(),
+                }
+            });
+        } else {
+            // Create new response
+            response = await prisma.reviewResponse.create({
+                data: {
+                    reviewId,
+                    comment: responseText,
+                }
+            });
+        }
+
+        return {
+            success: true,
+            message: existingResponse ? "Response updated successfully" : "Response added successfully",
+            data: {
+                id: response.id,
+                comment: response.comment,
+                createdAt: response.createdAt,
+                updatedAt: response.updatedAt,
+            },
+        };
+    } catch (error) {
+        console.error("Respond to review error:", error);
+        return {
+            success: false,
+            message: "Failed to submit response",
+        };
+    }
+};
 export const reviewService = {
     createReview,
     getMyReviews,
@@ -392,5 +702,8 @@ export const reviewService = {
     checkUserPurchased,
     getUserReview,
     getRecentMedicineReviews,
-    getUserReviewsForOrder
+    getUserReviewsForOrder,
+    getSellerReviews,
+    getSellerReviewStats,
+    respondToReview
 };

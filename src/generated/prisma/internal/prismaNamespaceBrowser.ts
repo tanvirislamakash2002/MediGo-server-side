@@ -58,14 +58,15 @@ export const ModelName = {
   Cart: 'Cart',
   CartItem: 'CartItem',
   CustomerAddress: 'CustomerAddress',
-  Wishlist: 'Wishlist',
   Category: 'Category',
   Medicine: 'Medicine',
   Order: 'Order',
   OrderItem: 'OrderItem',
   Review: 'Review',
+  ReviewResponse: 'ReviewResponse',
   Seller: 'Seller',
-  SellerDocument: 'SellerDocument'
+  SellerDocument: 'SellerDocument',
+  Wishlist: 'Wishlist'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -187,16 +188,6 @@ export const CustomerAddressScalarFieldEnum = {
 export type CustomerAddressScalarFieldEnum = (typeof CustomerAddressScalarFieldEnum)[keyof typeof CustomerAddressScalarFieldEnum]
 
 
-export const WishlistScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  medicineId: 'medicineId',
-  createdAt: 'createdAt'
-} as const
-
-export type WishlistScalarFieldEnum = (typeof WishlistScalarFieldEnum)[keyof typeof WishlistScalarFieldEnum]
-
-
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -259,11 +250,25 @@ export const ReviewScalarFieldEnum = {
   comment: 'comment',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  status: 'status',
+  rejectionReason: 'rejectionReason',
+  rejectedAt: 'rejectedAt',
   customerId: 'customerId',
   medicineId: 'medicineId'
 } as const
 
 export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+
+
+export const ReviewResponseScalarFieldEnum = {
+  id: 'id',
+  comment: 'comment',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  reviewId: 'reviewId'
+} as const
+
+export type ReviewResponseScalarFieldEnum = (typeof ReviewResponseScalarFieldEnum)[keyof typeof ReviewResponseScalarFieldEnum]
 
 
 export const SellerScalarFieldEnum = {
@@ -297,6 +302,16 @@ export const SellerDocumentScalarFieldEnum = {
 } as const
 
 export type SellerDocumentScalarFieldEnum = (typeof SellerDocumentScalarFieldEnum)[keyof typeof SellerDocumentScalarFieldEnum]
+
+
+export const WishlistScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  medicineId: 'medicineId',
+  createdAt: 'createdAt'
+} as const
+
+export type WishlistScalarFieldEnum = (typeof WishlistScalarFieldEnum)[keyof typeof WishlistScalarFieldEnum]
 
 
 export const SortOrder = {

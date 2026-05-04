@@ -40,6 +40,9 @@ export type ReviewMinAggregateOutputType = {
   comment: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  status: $Enums.ReviewStatus | null
+  rejectionReason: string | null
+  rejectedAt: Date | null
   customerId: string | null
   medicineId: string | null
 }
@@ -50,6 +53,9 @@ export type ReviewMaxAggregateOutputType = {
   comment: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  status: $Enums.ReviewStatus | null
+  rejectionReason: string | null
+  rejectedAt: Date | null
   customerId: string | null
   medicineId: string | null
 }
@@ -60,6 +66,9 @@ export type ReviewCountAggregateOutputType = {
   comment: number
   createdAt: number
   updatedAt: number
+  status: number
+  rejectionReason: number
+  rejectedAt: number
   customerId: number
   medicineId: number
   _all: number
@@ -80,6 +89,9 @@ export type ReviewMinAggregateInputType = {
   comment?: true
   createdAt?: true
   updatedAt?: true
+  status?: true
+  rejectionReason?: true
+  rejectedAt?: true
   customerId?: true
   medicineId?: true
 }
@@ -90,6 +102,9 @@ export type ReviewMaxAggregateInputType = {
   comment?: true
   createdAt?: true
   updatedAt?: true
+  status?: true
+  rejectionReason?: true
+  rejectedAt?: true
   customerId?: true
   medicineId?: true
 }
@@ -100,6 +115,9 @@ export type ReviewCountAggregateInputType = {
   comment?: true
   createdAt?: true
   updatedAt?: true
+  status?: true
+  rejectionReason?: true
+  rejectedAt?: true
   customerId?: true
   medicineId?: true
   _all?: true
@@ -197,6 +215,9 @@ export type ReviewGroupByOutputType = {
   comment: string | null
   createdAt: Date
   updatedAt: Date
+  status: $Enums.ReviewStatus
+  rejectionReason: string | null
+  rejectedAt: Date | null
   customerId: string
   medicineId: string
   _count: ReviewCountAggregateOutputType | null
@@ -230,8 +251,12 @@ export type ReviewWhereInput = {
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  status?: Prisma.EnumReviewStatusFilter<"Review"> | $Enums.ReviewStatus
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   customerId?: Prisma.StringFilter<"Review"> | string
   medicineId?: Prisma.StringFilter<"Review"> | string
+  response?: Prisma.XOR<Prisma.ReviewResponseNullableScalarRelationFilter, Prisma.ReviewResponseWhereInput> | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   medicine?: Prisma.XOR<Prisma.MedicineScalarRelationFilter, Prisma.MedicineWhereInput>
 }
@@ -242,8 +267,12 @@ export type ReviewOrderByWithRelationInput = {
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
+  response?: Prisma.ReviewResponseOrderByWithRelationInput
   customer?: Prisma.UserOrderByWithRelationInput
   medicine?: Prisma.MedicineOrderByWithRelationInput
 }
@@ -258,8 +287,12 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  status?: Prisma.EnumReviewStatusFilter<"Review"> | $Enums.ReviewStatus
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   customerId?: Prisma.StringFilter<"Review"> | string
   medicineId?: Prisma.StringFilter<"Review"> | string
+  response?: Prisma.XOR<Prisma.ReviewResponseNullableScalarRelationFilter, Prisma.ReviewResponseWhereInput> | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   medicine?: Prisma.XOR<Prisma.MedicineScalarRelationFilter, Prisma.MedicineWhereInput>
 }, "id" | "customerId_medicineId">
@@ -270,6 +303,9 @@ export type ReviewOrderByWithAggregationInput = {
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   _count?: Prisma.ReviewCountOrderByAggregateInput
@@ -288,6 +324,9 @@ export type ReviewScalarWhereWithAggregatesInput = {
   comment?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Review"> | Date | string
+  status?: Prisma.EnumReviewStatusWithAggregatesFilter<"Review"> | $Enums.ReviewStatus
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Review"> | Date | string | null
   customerId?: Prisma.StringWithAggregatesFilter<"Review"> | string
   medicineId?: Prisma.StringWithAggregatesFilter<"Review"> | string
 }
@@ -298,6 +337,10 @@ export type ReviewCreateInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
+  response?: Prisma.ReviewResponseCreateNestedOneWithoutReviewInput
   customer: Prisma.UserCreateNestedOneWithoutReviewsInput
   medicine: Prisma.MedicineCreateNestedOneWithoutReviewsInput
 }
@@ -308,8 +351,12 @@ export type ReviewUncheckedCreateInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   customerId: string
   medicineId: string
+  response?: Prisma.ReviewResponseUncheckedCreateNestedOneWithoutReviewInput
 }
 
 export type ReviewUpdateInput = {
@@ -318,6 +365,10 @@ export type ReviewUpdateInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  response?: Prisma.ReviewResponseUpdateOneWithoutReviewNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
   medicine?: Prisma.MedicineUpdateOneRequiredWithoutReviewsNestedInput
 }
@@ -328,8 +379,12 @@ export type ReviewUncheckedUpdateInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
+  response?: Prisma.ReviewResponseUncheckedUpdateOneWithoutReviewNestedInput
 }
 
 export type ReviewCreateManyInput = {
@@ -338,6 +393,9 @@ export type ReviewCreateManyInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   customerId: string
   medicineId: string
 }
@@ -348,6 +406,9 @@ export type ReviewUpdateManyMutationInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ReviewUncheckedUpdateManyInput = {
@@ -356,6 +417,9 @@ export type ReviewUncheckedUpdateManyInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -381,6 +445,9 @@ export type ReviewCountOrderByAggregateInput = {
   comment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
 }
@@ -395,6 +462,9 @@ export type ReviewMaxOrderByAggregateInput = {
   comment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
 }
@@ -405,12 +475,20 @@ export type ReviewMinOrderByAggregateInput = {
   comment?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  rejectedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
 }
 
 export type ReviewSumOrderByAggregateInput = {
   rating?: Prisma.SortOrder
+}
+
+export type ReviewScalarRelationFilter = {
+  is?: Prisma.ReviewWhereInput
+  isNot?: Prisma.ReviewWhereInput
 }
 
 export type ReviewCreateNestedManyWithoutCustomerInput = {
@@ -497,12 +575,34 @@ export type ReviewUncheckedUpdateManyWithoutMedicineNestedInput = {
   deleteMany?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
 }
 
+export type EnumReviewStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ReviewStatus
+}
+
+export type ReviewCreateNestedOneWithoutResponseInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutResponseInput, Prisma.ReviewUncheckedCreateWithoutResponseInput>
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutResponseInput
+  connect?: Prisma.ReviewWhereUniqueInput
+}
+
+export type ReviewUpdateOneRequiredWithoutResponseNestedInput = {
+  create?: Prisma.XOR<Prisma.ReviewCreateWithoutResponseInput, Prisma.ReviewUncheckedCreateWithoutResponseInput>
+  connectOrCreate?: Prisma.ReviewCreateOrConnectWithoutResponseInput
+  upsert?: Prisma.ReviewUpsertWithoutResponseInput
+  connect?: Prisma.ReviewWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReviewUpdateToOneWithWhereWithoutResponseInput, Prisma.ReviewUpdateWithoutResponseInput>, Prisma.ReviewUncheckedUpdateWithoutResponseInput>
+}
+
 export type ReviewCreateWithoutCustomerInput = {
   id?: string
   rating: number
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
+  response?: Prisma.ReviewResponseCreateNestedOneWithoutReviewInput
   medicine: Prisma.MedicineCreateNestedOneWithoutReviewsInput
 }
 
@@ -512,7 +612,11 @@ export type ReviewUncheckedCreateWithoutCustomerInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   medicineId: string
+  response?: Prisma.ReviewResponseUncheckedCreateNestedOneWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutCustomerInput = {
@@ -550,6 +654,9 @@ export type ReviewScalarWhereInput = {
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Review"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Review"> | Date | string
+  status?: Prisma.EnumReviewStatusFilter<"Review"> | $Enums.ReviewStatus
+  rejectionReason?: Prisma.StringNullableFilter<"Review"> | string | null
+  rejectedAt?: Prisma.DateTimeNullableFilter<"Review"> | Date | string | null
   customerId?: Prisma.StringFilter<"Review"> | string
   medicineId?: Prisma.StringFilter<"Review"> | string
 }
@@ -560,6 +667,10 @@ export type ReviewCreateWithoutMedicineInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
+  response?: Prisma.ReviewResponseCreateNestedOneWithoutReviewInput
   customer: Prisma.UserCreateNestedOneWithoutReviewsInput
 }
 
@@ -569,7 +680,11 @@ export type ReviewUncheckedCreateWithoutMedicineInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   customerId: string
+  response?: Prisma.ReviewResponseUncheckedCreateNestedOneWithoutReviewInput
 }
 
 export type ReviewCreateOrConnectWithoutMedicineInput = {
@@ -598,12 +713,83 @@ export type ReviewUpdateManyWithWhereWithoutMedicineInput = {
   data: Prisma.XOR<Prisma.ReviewUpdateManyMutationInput, Prisma.ReviewUncheckedUpdateManyWithoutMedicineInput>
 }
 
+export type ReviewCreateWithoutResponseInput = {
+  id?: string
+  rating: number
+  comment?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
+  customer: Prisma.UserCreateNestedOneWithoutReviewsInput
+  medicine: Prisma.MedicineCreateNestedOneWithoutReviewsInput
+}
+
+export type ReviewUncheckedCreateWithoutResponseInput = {
+  id?: string
+  rating: number
+  comment?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
+  customerId: string
+  medicineId: string
+}
+
+export type ReviewCreateOrConnectWithoutResponseInput = {
+  where: Prisma.ReviewWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutResponseInput, Prisma.ReviewUncheckedCreateWithoutResponseInput>
+}
+
+export type ReviewUpsertWithoutResponseInput = {
+  update: Prisma.XOR<Prisma.ReviewUpdateWithoutResponseInput, Prisma.ReviewUncheckedUpdateWithoutResponseInput>
+  create: Prisma.XOR<Prisma.ReviewCreateWithoutResponseInput, Prisma.ReviewUncheckedCreateWithoutResponseInput>
+  where?: Prisma.ReviewWhereInput
+}
+
+export type ReviewUpdateToOneWithWhereWithoutResponseInput = {
+  where?: Prisma.ReviewWhereInput
+  data: Prisma.XOR<Prisma.ReviewUpdateWithoutResponseInput, Prisma.ReviewUncheckedUpdateWithoutResponseInput>
+}
+
+export type ReviewUpdateWithoutResponseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
+  medicine?: Prisma.MedicineUpdateOneRequiredWithoutReviewsNestedInput
+}
+
+export type ReviewUncheckedUpdateWithoutResponseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  medicineId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
 export type ReviewCreateManyCustomerInput = {
   id?: string
   rating: number
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   medicineId: string
 }
 
@@ -613,6 +799,10 @@ export type ReviewUpdateWithoutCustomerInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  response?: Prisma.ReviewResponseUpdateOneWithoutReviewNestedInput
   medicine?: Prisma.MedicineUpdateOneRequiredWithoutReviewsNestedInput
 }
 
@@ -622,7 +812,11 @@ export type ReviewUncheckedUpdateWithoutCustomerInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
+  response?: Prisma.ReviewResponseUncheckedUpdateOneWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateManyWithoutCustomerInput = {
@@ -631,6 +825,9 @@ export type ReviewUncheckedUpdateManyWithoutCustomerInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -640,6 +837,9 @@ export type ReviewCreateManyMedicineInput = {
   comment?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  status?: $Enums.ReviewStatus
+  rejectionReason?: string | null
+  rejectedAt?: Date | string | null
   customerId: string
 }
 
@@ -649,6 +849,10 @@ export type ReviewUpdateWithoutMedicineInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  response?: Prisma.ReviewResponseUpdateOneWithoutReviewNestedInput
   customer?: Prisma.UserUpdateOneRequiredWithoutReviewsNestedInput
 }
 
@@ -658,7 +862,11 @@ export type ReviewUncheckedUpdateWithoutMedicineInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  response?: Prisma.ReviewResponseUncheckedUpdateOneWithoutReviewNestedInput
 }
 
 export type ReviewUncheckedUpdateManyWithoutMedicineInput = {
@@ -667,6 +875,9 @@ export type ReviewUncheckedUpdateManyWithoutMedicineInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReviewStatusFieldUpdateOperationsInput | $Enums.ReviewStatus
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rejectedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -678,8 +889,12 @@ export type ReviewSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   comment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  status?: boolean
+  rejectionReason?: boolean
+  rejectedAt?: boolean
   customerId?: boolean
   medicineId?: boolean
+  response?: boolean | Prisma.Review$responseArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   medicine?: boolean | Prisma.MedicineDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["review"]>
@@ -690,6 +905,9 @@ export type ReviewSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   comment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  status?: boolean
+  rejectionReason?: boolean
+  rejectedAt?: boolean
   customerId?: boolean
   medicineId?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -702,6 +920,9 @@ export type ReviewSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   comment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  status?: boolean
+  rejectionReason?: boolean
+  rejectedAt?: boolean
   customerId?: boolean
   medicineId?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -714,12 +935,16 @@ export type ReviewSelectScalar = {
   comment?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  status?: boolean
+  rejectionReason?: boolean
+  rejectedAt?: boolean
   customerId?: boolean
   medicineId?: boolean
 }
 
-export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rating" | "comment" | "createdAt" | "updatedAt" | "customerId" | "medicineId", ExtArgs["result"]["review"]>
+export type ReviewOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "rating" | "comment" | "createdAt" | "updatedAt" | "status" | "rejectionReason" | "rejectedAt" | "customerId" | "medicineId", ExtArgs["result"]["review"]>
 export type ReviewInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  response?: boolean | Prisma.Review$responseArgs<ExtArgs>
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   medicine?: boolean | Prisma.MedicineDefaultArgs<ExtArgs>
 }
@@ -735,6 +960,7 @@ export type ReviewIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Review"
   objects: {
+    response: Prisma.$ReviewResponsePayload<ExtArgs> | null
     customer: Prisma.$UserPayload<ExtArgs>
     medicine: Prisma.$MedicinePayload<ExtArgs>
   }
@@ -744,6 +970,9 @@ export type $ReviewPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     comment: string | null
     createdAt: Date
     updatedAt: Date
+    status: $Enums.ReviewStatus
+    rejectionReason: string | null
+    rejectedAt: Date | null
     customerId: string
     medicineId: string
   }, ExtArgs["result"]["review"]>
@@ -1140,6 +1369,7 @@ readonly fields: ReviewFieldRefs;
  */
 export interface Prisma__ReviewClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  response<T extends Prisma.Review$responseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Review$responseArgs<ExtArgs>>): Prisma.Prisma__ReviewResponseClient<runtime.Types.Result.GetResult<Prisma.$ReviewResponsePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   medicine<T extends Prisma.MedicineDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MedicineDefaultArgs<ExtArgs>>): Prisma.Prisma__MedicineClient<runtime.Types.Result.GetResult<Prisma.$MedicinePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1176,6 +1406,9 @@ export interface ReviewFieldRefs {
   readonly comment: Prisma.FieldRef<"Review", 'String'>
   readonly createdAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Review", 'DateTime'>
+  readonly status: Prisma.FieldRef<"Review", 'ReviewStatus'>
+  readonly rejectionReason: Prisma.FieldRef<"Review", 'String'>
+  readonly rejectedAt: Prisma.FieldRef<"Review", 'DateTime'>
   readonly customerId: Prisma.FieldRef<"Review", 'String'>
   readonly medicineId: Prisma.FieldRef<"Review", 'String'>
 }
@@ -1576,6 +1809,25 @@ export type ReviewDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Reviews to delete.
    */
   limit?: number
+}
+
+/**
+ * Review.response
+ */
+export type Review$responseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewResponse
+   */
+  select?: Prisma.ReviewResponseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewResponse
+   */
+  omit?: Prisma.ReviewResponseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewResponseInclude<ExtArgs> | null
+  where?: Prisma.ReviewResponseWhereInput
 }
 
 /**
