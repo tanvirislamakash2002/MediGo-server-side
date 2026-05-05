@@ -735,7 +735,7 @@ const getAllReviewsForAdmin = async (
             whereConditions.push({ createdAt: dateCondition });
         }
 
-        // Search filter
+        // Search filter - removed storeName search (can't search by store name directly)
         if (search) {
             whereConditions.push({
                 OR: [
@@ -743,7 +743,7 @@ const getAllReviewsForAdmin = async (
                     { customer: { name: { contains: search, mode: "insensitive" } } },
                     { customer: { email: { contains: search, mode: "insensitive" } } },
                     { medicine: { name: { contains: search, mode: "insensitive" } } },
-                    { medicine: { seller: { storeName: { contains: search, mode: "insensitive" } } } }
+                    // Remove storeName search - User doesn't have storeName
                 ]
             });
         }
@@ -760,11 +760,11 @@ const getAllReviewsForAdmin = async (
             case "lowest":
                 orderBy = { rating: "asc" };
                 break;
-            default: // newest
+            default:
                 orderBy = { createdAt: "desc" };
         }
 
-        // Execute queries
+        // First, get reviews with basic info
         const [reviews, total] = await Promise.all([
             prisma.review.findMany({
                 where: { AND: whereConditions },
@@ -784,16 +784,11 @@ const getAllReviewsForAdmin = async (
                             imageUrl: true,
                             price: true,
                             sellerId: true,
-                            seller: {
+                            seller: {  // This is User model
                                 select: {
                                     id: true,
-                                    storeName: true,
-                                    user: {
-                                        select: {
-                                            name: true,
-                                            email: true,
-                                        }
-                                    }
+                                    name: true,
+                                    email: true,
                                 }
                             }
                         }
@@ -813,35 +808,53 @@ const getAllReviewsForAdmin = async (
             prisma.review.count({ where: { AND: whereConditions } })
         ]);
 
+        // Get seller info for all unique sellerIds from Seller model
+        const sellerIds = [...new Set(reviews.map(r => r.medicine.sellerId))];
+        const sellers = await prisma.seller.findMany({
+            where: { userId: { in: sellerIds } },
+            select: {
+                userId: true,
+                id: true,
+                storeName: true,
+            }
+        });
+
+        // Create a map for quick lookup
+        const sellerMap = new Map(sellers.map(s => [s.userId, s]));
+
         // Transform reviews for frontend
-        const transformedReviews = reviews.map(review => ({
-            id: review.id,
-            rating: review.rating,
-            comment: review.comment,
-            status: review.status,
-            rejectionReason: review.rejectionReason,
-            createdAt: review.createdAt,
-            updatedAt: review.updatedAt,
-            customer: {
-                id: review.customer.id,
-                name: review.customer.name,
-                email: review.customer.email,
-                image: review.customer.image,
-            },
-            medicine: {
-                id: review.medicine.id,
-                name: review.medicine.name,
-                imageUrl: review.medicine.imageUrl,
-                price: review.medicine.price,
-            },
-            seller: {
-                id: review.medicine.seller.id,
-                storeName: review.medicine.seller.storeName,
-                ownerName: (review.medicine.seller as any).user.name,
-                ownerEmail: (review.medicine.seller as any).user.email,
-            },
-            response: review.response,
-        }));
+        const transformedReviews = reviews.map(review => {
+            const sellerInfo = sellerMap.get(review.medicine.sellerId);
+
+            return {
+                id: review.id,
+                rating: review.rating,
+                comment: review.comment,
+                status: review.status,
+                rejectionReason: review.rejectionReason,
+                createdAt: review.createdAt,
+                updatedAt: review.updatedAt,
+                customer: {
+                    id: review.customer.id,
+                    name: review.customer.name,
+                    email: review.customer.email,
+                    image: review.customer.image,
+                },
+                medicine: {
+                    id: review.medicine.id,
+                    name: review.medicine.name,
+                    imageUrl: review.medicine.imageUrl,
+                    price: review.medicine.price,
+                },
+                seller: {
+                    id: review.medicine.seller.id,
+                    storeName: sellerInfo?.storeName || review.medicine.seller.name,
+                    ownerName: review.medicine.seller.name,
+                    ownerEmail: review.medicine.seller.email,
+                },
+                response: review.response,
+            };
+        });
 
         // Calculate summary stats
         const stats = await prisma.review.aggregate({
@@ -905,6 +918,53 @@ const getAllReviewsForAdmin = async (
     }
 };
 
+const getAdminReviewStats = async () => {
+    try {
+        const totalReviews = await prisma.review.count();
+        
+        const approvedCount = await prisma.review.count({
+            where: { status: "APPROVED" }
+        });
+        
+        const rejectedCount = await prisma.review.count({
+            where: { status: "REJECTED" }
+        });
+        
+        const averageRating = await prisma.review.aggregate({
+            _avg: { rating: true }
+        });
+        
+        const ratingDistribution = await prisma.review.groupBy({
+            by: ["rating"],
+            _count: { rating: true }
+        });
+        
+        const ratingBreakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        ratingDistribution.forEach(item => {
+            if (item.rating >= 1 && item.rating <= 5) {
+                ratingBreakdown[item.rating as keyof typeof ratingBreakdown] = item._count.rating;
+            }
+        });
+        
+        return {
+            success: true,
+            data: {
+                totalReviews,
+                approvedCount,
+                rejectedCount,
+                averageRating: averageRating._avg.rating || 0,
+                ratingDistribution: ratingBreakdown,
+            }
+        };
+    } catch (error) {
+        console.error("Get admin review stats error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch review statistics",
+        };
+    }
+};
+
 // Update review status (approve/reject)
 const updateReviewStatus = async (
     reviewId: string,
@@ -922,16 +982,12 @@ const updateReviewStatus = async (
                     select: {
                         id: true,
                         name: true,
+                        sellerId: true,
                         seller: {
                             select: {
                                 id: true,
-                                storeName: true,
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    }
-                                }
+                                name: true,
+                                email: true,
                             }
                         }
                     }
@@ -946,43 +1002,31 @@ const updateReviewStatus = async (
             };
         }
 
+        // Build update data
+        const updateData: any = {
+            status: status as ReviewStatus,
+        };
+
+        if (status === "REJECTED") {
+            updateData.rejectionReason = rejectionReason || null;
+            updateData.rejectedAt = new Date();  // ✅ Set rejectedAt when rejecting
+        } else {
+            updateData.rejectionReason = null;
+            updateData.rejectedAt = null;  // ✅ Clear rejectedAt when approving
+        }
+
         // Update review status
         const updatedReview = await prisma.review.update({
             where: { id: reviewId },
-            data: {
-                status: status as ReviewStatus,
-                ...(status === "REJECTED"
-                    ? { rejectionReason: rejectionReason || null }
-                    : { rejectionReason: null }
-                ),
-            },
-            include: {
-                customer: {
-                    select: {
-                        id: true,
-                        name: true,
-                        email: true,
-                    },
-                },
-                medicine: {
-                    select: {
-                        id: true,
-                        name: true,
-                        seller: {
-                            select: {
-                                id: true,
-                                storeName: true,
-                                user: {
-                                    select: {
-                                        name: true,
-                                        email: true,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
+            data: updateData,
+        });
+
+        // Get seller store info separately
+        const sellerInfo = await prisma.seller.findUnique({
+            where: { userId: existingReview.medicine.sellerId },
+            select: {
+                storeName: true,
+            }
         });
 
         return {
@@ -992,7 +1036,23 @@ const updateReviewStatus = async (
                 id: updatedReview.id,
                 status: updatedReview.status,
                 rejectionReason: updatedReview.rejectionReason,
+                rejectedAt: updatedReview.rejectedAt,
                 updatedAt: updatedReview.updatedAt,
+                customer: {
+                    id: existingReview.customer.id,
+                    name: existingReview.customer.name,
+                    email: existingReview.customer.email,
+                },
+                medicine: {
+                    id: existingReview.medicine.id,
+                    name: existingReview.medicine.name,
+                },
+                seller: {
+                    id: existingReview.medicine.seller.id,
+                    storeName: sellerInfo?.storeName || existingReview.medicine.seller.name,
+                    ownerName: existingReview.medicine.seller.name,
+                    ownerEmail: existingReview.medicine.seller.email,
+                },
             },
         };
     } catch (error) {
@@ -1013,18 +1073,17 @@ const bulkUpdateReviewStatus = async (
 ) => {
     try {
         // Build the update data object properly
-        const updateData: {
-            status: ReviewStatus;
-            rejectionReason?: string | null;
-        } = {
+        const updateData: any = {
             status: status as ReviewStatus,
         };
 
         // Only add rejectionReason if rejecting
         if (status === "REJECTED") {
             updateData.rejectionReason = rejectionReason || null;
+            updateData.rejectedAt = new Date();
         } else {
             updateData.rejectionReason = null;
+            updateData.rejectedAt = null;
         }
 
         const result = await prisma.$transaction(async (tx) => {
@@ -1032,7 +1091,7 @@ const bulkUpdateReviewStatus = async (
                 where: {
                     id: { in: reviewIds },
                 },
-                data: updateData,  // ✅ Pass the object directly, not with spread
+                data: updateData,
             });
 
             return updatedCount.count;
@@ -1069,6 +1128,7 @@ export const reviewService = {
     getSellerReviewStats,
     respondToReview,
     getAllReviewsForAdmin,
+    getAdminReviewStats,
     updateReviewStatus,
     bulkUpdateReviewStatus
 };

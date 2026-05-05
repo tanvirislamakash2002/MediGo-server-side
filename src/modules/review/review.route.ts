@@ -70,6 +70,11 @@ router.get(
     auth(Role.ADMIN),
     reviewController.getAllReviewsForAdmin
 );
+router.get(
+    "/admin/stats",  
+    auth(Role.ADMIN),
+    reviewController.getAdminReviewStats
+);
 router.patch(
     "/admin/reviews/:reviewId/status",
     auth(Role.ADMIN),

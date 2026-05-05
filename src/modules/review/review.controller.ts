@@ -358,6 +358,23 @@ const getAllReviewsForAdmin = async (req: Request, res: Response, next: NextFunc
     }
 };
 
+const getAdminReviewStats = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user || user.role !== "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Access denied. Admin only."
+            });
+        }
+
+        const result = await reviewService.getAdminReviewStats();
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Update review status (approve/reject)
 const updateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -464,6 +481,7 @@ export const reviewController = {
     getSellerReviewStats,
     respondToReview,
     getAllReviewsForAdmin,
+    getAdminReviewStats,
     updateReviewStatus,
     bulkUpdateReviewStatus
 };
