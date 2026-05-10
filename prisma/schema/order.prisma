@@ -9,7 +9,6 @@ enum OrderStatus {
 model Order {
   id              String      @id @default(uuid())
   totalAmount     Float
-  status          OrderStatus @default(PLACED)
   shippingAddress String
   phone           String
   createdAt       DateTime    @default(now())
@@ -17,15 +16,19 @@ model Order {
 
   customerId String
 
-  customer   User        @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
-  orderItems OrderItem[]
+  customer      User           @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  orderItems    OrderItem[]
+  prescriptions Prescription[]
+  @@map("orders")
 }
 
 model OrderItem {
   id        String   @id @default(uuid())
   quantity  Int
   price     Float
+  status    OrderStatus @default(PLACED)
   createdAt DateTime @default(now())
+  updatedAt DateTime    @updatedAt
 
   orderId    String
   medicineId String
@@ -36,4 +39,16 @@ model OrderItem {
   seller   User     @relation("SellerOrderItems", fields: [sellerId], references: [id], onDelete: Restrict)
 
   @@unique([orderId, medicineId])
+  @@map("order_items")
+}
+
+model Prescription {
+  id        String   @id @default(uuid())
+  imageUrl  String   
+  orderId   String   
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("prescriptions")
 }

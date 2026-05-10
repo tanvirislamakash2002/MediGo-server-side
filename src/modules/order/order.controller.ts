@@ -13,8 +13,16 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
-        const { items, shippingAddress, deliveryInstructions, promoCode, discountAmount, discountCode } = req.body;
-        
+        const {
+            items,
+            shippingAddress,
+            deliveryInstructions,
+            promoCode,
+            discountAmount,
+            discountCode,
+            prescriptionUrls
+        } = req.body;
+
         // Validate required fields
         if (!items || !Array.isArray(items) || items.length === 0) {
             return res.status(400).json({
@@ -22,21 +30,21 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
                 message: "Order items are required"
             });
         }
-        
+
         if (!shippingAddress) {
             return res.status(400).json({
                 success: false,
                 message: "Shipping address is required"
             });
         }
-        
+
         if (!shippingAddress.addressLine1 || !shippingAddress.city || !shippingAddress.postalCode) {
             return res.status(400).json({
                 success: false,
                 message: "Complete shipping address is required (addressLine1, city, postalCode)"
             });
         }
-        
+
         if (!shippingAddress.phone) {
             return res.status(400).json({
                 success: false,
@@ -51,11 +59,12 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             deliveryInstructions: deliveryInstructions || "",
             promoCode: promoCode || null,
             discountAmount: discountAmount || 0,
-            discountCode: discountCode || null
+            discountCode: discountCode || null,
+            prescriptionUrls: prescriptionUrls || []
         };
 
         const result = await orderService.createOrder(orderData);
-        
+
         if (result.success) {
             return res.status(201).json(result);
         } else {
@@ -171,7 +180,7 @@ const getOrderById = async (req: Request, res: Response, next: NextFunction) => 
         } else {
             // Add null check for message
             const errorMessage = result.message || "Unknown error occurred";
-            
+
             if (errorMessage.includes("Unauthorized")) {
                 return res.status(403).json(result);
             }
@@ -265,13 +274,12 @@ const getSellerOrders = async (req: Request, res: Response, next: NextFunction) 
     }
 };
 
-const updateOrderStatus = async (req: Request, res: Response, next: NextFunction) => {
+const updateOrderItemStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        const { orderId } = req.params;
+        const { orderItemId } = req.params;
         const { status } = req.body;
 
-        // Check authentication
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -279,7 +287,6 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        // Check role
         if (user.role !== "SELLER") {
             return res.status(403).json({
                 success: false,
@@ -287,15 +294,13 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        // Validate orderId
-        if (!orderId) {
+        if (!orderItemId) {
             return res.status(400).json({
                 success: false,
-                message: "Order ID is required"
+                message: "Order Item ID is required"
             });
         }
 
-        // Validate status
         if (!status) {
             return res.status(400).json({
                 success: false,
@@ -303,7 +308,6 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        // Validate status is valid enum value
         const validStatuses = ["PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
         if (!validStatuses.includes(status)) {
             return res.status(400).json({
@@ -312,18 +316,11 @@ const updateOrderStatus = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        const result = await orderService.updateOrderStatus(orderId as string, user.id, status as OrderStatus);
+        const result = await orderService.updateOrderItemStatus(orderItemId as string, user.id, status as OrderStatus);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
-            // Check for specific error types
-            if (result.message.includes("not found") || result.message.includes("permission")) {
-                return res.status(404).json(result);
-            }
-            if (result.message.includes("Cannot change")) {
-                return res.status(400).json(result);
-            }
             return res.status(400).json(result);
         }
     } catch (error) {
@@ -556,7 +553,7 @@ export const orderController = {
     getMyOrders,
     getOrderById,
     getSellerOrders,
-    updateOrderStatus,
+    updateOrderItemStatus,
     cancelOrder,
     getAllOrders,
     adminUpdateOrderStatus,

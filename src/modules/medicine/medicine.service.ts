@@ -184,6 +184,9 @@ const getMedicineById = async (medicineId: string, userId?: string) => {
                     }
                 },
                 reviews: {
+                    where: {
+                        status: "APPROVED"
+                    },
                     select: {
                         id: true,
                         rating: true,
@@ -195,6 +198,13 @@ const getMedicineById = async (medicineId: string, userId?: string) => {
                                 name: true,
                                 image: true
                             }
+                        },
+                        response: {
+                            select: {
+                                id: true,
+                                comment: true,
+                                createdAt: true,
+                            }
                         }
                     },
                     orderBy: {
@@ -204,14 +214,14 @@ const getMedicineById = async (medicineId: string, userId?: string) => {
                 }
             }
         });
-        
+
         if (!result) {
             return {
                 success: false,
                 message: "Medicine not found"
             };
         }
-        
+
         // Calculate average rating
         let averageRating = 0;
         let totalReviews = 0;
@@ -220,17 +230,17 @@ const getMedicineById = async (medicineId: string, userId?: string) => {
             const sum = result.reviews.reduce((acc, review) => acc + review.rating, 0);
             averageRating = sum / totalReviews;
         }
-        
+
         // Check user purchase and review status (if userId provided)
         let userHasPurchased = false;
         let userHasReviewed = false;
-        
+
         if (userId) {
             userHasPurchased = await reviewService.checkUserPurchased(userId, medicineId);
             const userReview = await reviewService.getUserReview(userId, medicineId);
             userHasReviewed = !!userReview;
         }
-        
+
         return {
             success: true,
             data: {
@@ -269,12 +279,12 @@ const getMyMedicine = async (
         const page = params?.page || 1;
         const limit = params?.limit || 10;
         const skip = (page - 1) * limit;
-        
+
         // Build where conditions
         const andConditions: Prisma.MedicineWhereInput[] = [
             { sellerId } // Always filter by seller
         ];
-        
+
         // Search by name or manufacturer
         if (params?.search) {
             andConditions.push({
@@ -285,12 +295,12 @@ const getMyMedicine = async (
                 ]
             });
         }
-        
+
         // Filter by category
         if (params?.categoryId) {
             andConditions.push({ categoryId: params.categoryId });
         }
-        
+
         // Filter by price range
         if (params?.minPrice !== undefined || params?.maxPrice !== undefined) {
             const priceCondition: Prisma.FloatFilter = {};
@@ -298,17 +308,17 @@ const getMyMedicine = async (
             if (params?.maxPrice !== undefined) priceCondition.lte = params.maxPrice;
             andConditions.push({ price: priceCondition });
         }
-        
+
         // Filter by stock availability
         if (params?.inStock !== undefined) {
             andConditions.push({ stock: params.inStock ? { gt: 0 } : 0 });
         }
-        
+
         // Filter by prescription requirement
         if (params?.requiresPrescription !== undefined) {
             andConditions.push({ requiresPrescription: params.requiresPrescription });
         }
-        
+
         // Build order by
         let orderBy: any = { createdAt: "desc" };
         if (params?.sortBy === "name" && params?.sortOrder) {
@@ -320,7 +330,7 @@ const getMyMedicine = async (
         } else if (params?.sortBy === "createdAt" && params?.sortOrder) {
             orderBy = { createdAt: params.sortOrder };
         }
-        
+
         // Execute queries
         const [medicines, total] = await Promise.all([
             prisma.medicine.findMany({
@@ -345,7 +355,7 @@ const getMyMedicine = async (
                 }
             })
         ]);
-        
+
         return {
             success: true,
             data: {
@@ -380,33 +390,33 @@ const deleteMedicine = async (medicineId: string, sellerId: string) => {
                 name: true
             }
         });
-        
+
         if (!medicineData) {
             return {
                 success: false,
                 message: "Medicine not found or you don't have permission to delete it"
             };
         }
-        
+
         // Check if medicine is in any orders
         const orderItems = await prisma.orderItem.findFirst({
             where: { medicineId }
         });
-        
+
         if (orderItems) {
             return {
                 success: false,
                 message: "Cannot delete medicine that has been ordered by customers"
             };
         }
-        
+
         // Delete the medicine
         await prisma.medicine.delete({
             where: {
                 id: medicineData.id
             }
         });
-        
+
         return {
             success: true,
             message: "Medicine deleted successfully",
@@ -425,8 +435,8 @@ const deleteMedicine = async (medicineId: string, sellerId: string) => {
 };
 
 const updateMedicine = async (
-    medicineId: string, 
-    sellerId: string, 
+    medicineId: string,
+    sellerId: string,
     data: Partial<Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">>
 ) => {
     try {
@@ -441,20 +451,20 @@ const updateMedicine = async (
                 name: true
             }
         });
-        
+
         if (!medicineData) {
             return {
                 success: false,
                 message: "Medicine not found or you don't have permission to update it"
             };
         }
-        
+
         // If categoryId is being updated, verify the new category exists
         if (data.categoryId) {
             const category = await prisma.category.findUnique({
                 where: { id: data.categoryId }
             });
-            
+
             if (!category) {
                 return {
                     success: false,
@@ -462,7 +472,7 @@ const updateMedicine = async (
                 };
             }
         }
-        
+
         // If price is being updated, ensure it's positive
         if (data.price !== undefined && data.price < 0) {
             return {
@@ -470,7 +480,7 @@ const updateMedicine = async (
                 message: "Price cannot be negative"
             };
         }
-        
+
         // If stock is being updated, ensure it's not negative
         if (data.stock !== undefined && data.stock < 0) {
             return {
@@ -478,7 +488,7 @@ const updateMedicine = async (
                 message: "Stock cannot be negative"
             };
         }
-        
+
         // Update the medicine
         const updatedMedicine = await prisma.medicine.update({
             where: {
@@ -494,7 +504,7 @@ const updateMedicine = async (
                 }
             }
         });
-        
+
         return {
             success: true,
             message: "Medicine updated successfully",

@@ -4,15 +4,985 @@ import {
   auth,
   prisma,
   prismaNamespace_exports
-} from "./chunk-V527RNGG.js";
+} from "./chunk-PFSYZAVE.js";
 
 // src/app.ts
 import { toNodeHandler } from "better-auth/node";
-import express11 from "express";
+import express13 from "express";
 import cors from "cors";
 
 // src/modules/medicine/medicine.route.ts
 import express from "express";
+
+// src/modules/review/review.service.ts
+var createReview = async (data) => {
+  try {
+    const existingReview = await prisma.review.findUnique({
+      where: {
+        customerId_medicineId: {
+          customerId: data.customerId,
+          medicineId: data.medicineId
+        }
+      }
+    });
+    if (existingReview) {
+      return {
+        success: false,
+        message: "You have already reviewed this medicine"
+      };
+    }
+    const hasPurchased = await prisma.orderItem.findFirst({
+      where: {
+        medicineId: data.medicineId,
+        order: {
+          customerId: data.customerId,
+          status: "DELIVERED"
+        }
+      }
+    });
+    if (!hasPurchased) {
+      return {
+        success: false,
+        message: "You can only review medicines you have purchased and received"
+      };
+    }
+    const review = await prisma.review.create({
+      data: {
+        customerId: data.customerId,
+        medicineId: data.medicineId,
+        rating: data.rating,
+        comment: data.comment
+      },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            image: true
+          }
+        }
+      }
+    });
+    return {
+      success: true,
+      message: "Review submitted successfully",
+      data: review
+    };
+  } catch (error) {
+    console.error("Create review error:", error);
+    return {
+      success: false,
+      message: "Failed to submit review"
+    };
+  }
+};
+var getMyReviews = async (customerId, page = 1, limit = 10) => {
+  try {
+    const skip = (page - 1) * limit;
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        where: { customerId },
+        include: {
+          medicine: {
+            select: {
+              id: true,
+              name: true,
+              imageUrl: true,
+              manufacturer: true
+            }
+          },
+          response: {
+            select: {
+              id: true,
+              comment: true,
+              createdAt: true
+            }
+          }
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit
+      }),
+      prisma.review.count({ where: { customerId } })
+    ]);
+    const transformedReviews = reviews.map((review) => ({
+      id: review.id,
+      medicineId: review.medicineId,
+      medicineName: review.medicine.name,
+      medicineImage: review.medicine.imageUrl,
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.createdAt,
+      updatedAt: review.updatedAt,
+      response: review.response ? {
+        id: review.response.id,
+        comment: review.response.comment,
+        createdAt: review.response.createdAt
+      } : null
+    }));
+    return {
+      success: true,
+      data: {
+        reviews: transformedReviews,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Get my reviews error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch reviews"
+    };
+  }
+};
+var updateReview = async (reviewId, customerId, rating, comment) => {
+  try {
+    const existingReview = await prisma.review.findFirst({
+      where: {
+        id: reviewId,
+        customerId
+      }
+    });
+    if (!existingReview) {
+      return {
+        success: false,
+        message: "Review not found or you don't have permission to update it"
+      };
+    }
+    const updatedReview = await prisma.review.update({
+      where: { id: reviewId },
+      data: {
+        rating,
+        comment
+      },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            image: true
+          }
+        },
+        medicine: {
+          select: {
+            id: true,
+            name: true,
+            imageUrl: true
+          }
+        }
+      }
+    });
+    return {
+      success: true,
+      message: "Review updated successfully",
+      data: updatedReview
+    };
+  } catch (error) {
+    console.error("Update review error:", error);
+    return {
+      success: false,
+      message: "Failed to update review"
+    };
+  }
+};
+var deleteReview = async (reviewId, customerId) => {
+  try {
+    const review = await prisma.review.findFirst({
+      where: {
+        id: reviewId,
+        customerId
+      }
+    });
+    if (!review) {
+      return {
+        success: false,
+        message: "Review not found or you don't have permission to delete it"
+      };
+    }
+    await prisma.review.delete({
+      where: { id: reviewId }
+    });
+    return {
+      success: true,
+      message: "Review deleted successfully"
+    };
+  } catch (error) {
+    console.error("Delete review error:", error);
+    return {
+      success: false,
+      message: "Failed to delete review"
+    };
+  }
+};
+var getMedicineReviews = async (medicineId, page = 1, limit = 10) => {
+  try {
+    const skip = (page - 1) * limit;
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        where: { medicineId },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              image: true
+            }
+          }
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit
+      }),
+      prisma.review.count({ where: { medicineId } })
+    ]);
+    return {
+      success: true,
+      data: {
+        reviews,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Get medicine reviews error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch reviews"
+    };
+  }
+};
+var getMedicineRating = async (medicineId) => {
+  try {
+    const result = await prisma.review.aggregate({
+      where: { medicineId },
+      _avg: { rating: true },
+      _count: { rating: true }
+    });
+    return {
+      success: true,
+      data: {
+        averageRating: result._avg.rating || 0,
+        totalReviews: result._count.rating
+      }
+    };
+  } catch (error) {
+    console.error("Get medicine rating error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch rating"
+    };
+  }
+};
+var checkUserPurchased = async (userId, medicineId) => {
+  try {
+    const orderItem = await prisma.orderItem.findFirst({
+      where: {
+        medicineId,
+        order: {
+          customerId: userId,
+          status: "DELIVERED"
+        }
+      }
+    });
+    return !!orderItem;
+  } catch (error) {
+    console.error("Check user purchased error:", error);
+    return false;
+  }
+};
+var getUserReview = async (userId, medicineId) => {
+  try {
+    const review = await prisma.review.findFirst({
+      where: {
+        customerId: userId,
+        medicineId
+      }
+    });
+    return review;
+  } catch (error) {
+    console.error("Get user review error:", error);
+    return null;
+  }
+};
+var getRecentMedicineReviews = async (medicineId, limit = 5) => {
+  try {
+    const reviews = await prisma.review.findMany({
+      where: { medicineId },
+      include: {
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            image: true
+          }
+        }
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit
+    });
+    return reviews;
+  } catch (error) {
+    console.error("Get recent medicine reviews error:", error);
+    return [];
+  }
+};
+var getUserReviewsForOrder = async (customerId, medicineIds) => {
+  try {
+    const reviews = await prisma.review.findMany({
+      where: {
+        customerId,
+        medicineId: {
+          in: medicineIds
+        }
+      },
+      select: {
+        medicineId: true,
+        rating: true,
+        comment: true,
+        createdAt: true
+      }
+    });
+    const reviewsMap = {};
+    reviews.forEach((review) => {
+      reviewsMap[review.medicineId] = review;
+    });
+    return {
+      success: true,
+      data: reviewsMap
+    };
+  } catch (error) {
+    console.error("Get user reviews for order error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch reviews"
+    };
+  }
+};
+var getSellerReviews = async (sellerId, page = 1, limit = 10, rating, productId, dateRange = 30, responded, search, sort = "newest") => {
+  try {
+    const skip = (page - 1) * limit;
+    const whereConditions = [
+      { medicine: { sellerId } }
+    ];
+    if (rating) {
+      whereConditions.push({ rating });
+    }
+    if (productId) {
+      whereConditions.push({ medicineId: productId });
+    }
+    if (dateRange !== 365 && dateRange !== void 0) {
+      const fromDate = /* @__PURE__ */ new Date();
+      fromDate.setDate(fromDate.getDate() - dateRange);
+      whereConditions.push({ createdAt: { gte: fromDate } });
+    }
+    if (responded !== void 0) {
+      if (responded) {
+        whereConditions.push({ response: { isNot: null } });
+      } else {
+        whereConditions.push({ response: null });
+      }
+    }
+    if (search) {
+      whereConditions.push({
+        OR: [
+          { medicine: { name: { contains: search, mode: "insensitive" } } },
+          { customer: { name: { contains: search, mode: "insensitive" } } },
+          { comment: { contains: search, mode: "insensitive" } }
+        ]
+      });
+    }
+    let orderBy = {};
+    switch (sort) {
+      case "oldest":
+        orderBy = { createdAt: "asc" };
+        break;
+      case "highest":
+        orderBy = { rating: "desc" };
+        break;
+      case "lowest":
+        orderBy = { rating: "asc" };
+        break;
+      default:
+        orderBy = { createdAt: "desc" };
+    }
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        where: { AND: whereConditions },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true
+            }
+          },
+          medicine: {
+            select: {
+              id: true,
+              name: true,
+              imageUrl: true,
+              price: true,
+              stock: true,
+              manufacturer: true,
+              requiresPrescription: true
+            }
+          },
+          response: {
+            select: {
+              id: true,
+              comment: true,
+              createdAt: true,
+              updatedAt: true
+            }
+          }
+        },
+        orderBy,
+        skip,
+        take: limit
+      }),
+      prisma.review.count({
+        where: { AND: whereConditions }
+      })
+    ]);
+    const transformedReviews = reviews.map((review) => ({
+      id: review.id,
+      rating: review.rating,
+      comment: review.comment,
+      createdAt: review.createdAt,
+      customer: {
+        id: review.customer.id,
+        name: review.customer.name,
+        image: review.customer.image
+      },
+      medicine: {
+        id: review.medicine.id,
+        name: review.medicine.name,
+        imageUrl: review.medicine.imageUrl
+      },
+      response: review.response ? {
+        id: review.response.id,
+        comment: review.response.comment,
+        createdAt: review.response.createdAt
+      } : null
+    }));
+    return {
+      success: true,
+      data: {
+        reviews: transformedReviews,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Get seller reviews error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch reviews"
+    };
+  }
+};
+var getSellerReviewStats = async (sellerId) => {
+  try {
+    const reviews = await prisma.review.findMany({
+      where: {
+        medicine: { sellerId }
+      },
+      select: {
+        rating: true,
+        response: true,
+        createdAt: true
+      }
+    });
+    const totalReviews = reviews.length;
+    if (totalReviews === 0) {
+      return {
+        success: true,
+        data: {
+          averageRating: 0,
+          totalReviews: 0,
+          respondedCount: 0,
+          responseRate: 0,
+          averageResponseTime: 0,
+          lowRatingCount: 0,
+          ratingCounts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }
+        }
+      };
+    }
+    const sumRatings = reviews.reduce((acc, review) => acc + review.rating, 0);
+    const averageRating = sumRatings / totalReviews;
+    const respondedCount = reviews.filter((review) => review.response !== null).length;
+    const responseRate = respondedCount / totalReviews * 100;
+    const respondedReviews = reviews.filter((review) => review.response !== null);
+    let averageResponseTime = 0;
+    if (respondedReviews.length > 0) {
+      const totalResponseTime = respondedReviews.reduce((acc, review) => {
+        const responseTime = review.response.createdAt.getTime() - review.createdAt.getTime();
+        return acc + responseTime;
+      }, 0);
+      averageResponseTime = Math.round(totalResponseTime / respondedReviews.length / (1e3 * 60 * 60));
+    }
+    const lowRatingCount = reviews.filter((review) => review.rating <= 2).length;
+    const ratingCounts = {
+      5: reviews.filter((review) => review.rating === 5).length,
+      4: reviews.filter((review) => review.rating === 4).length,
+      3: reviews.filter((review) => review.rating === 3).length,
+      2: reviews.filter((review) => review.rating === 2).length,
+      1: reviews.filter((review) => review.rating === 1).length
+    };
+    return {
+      success: true,
+      data: {
+        averageRating: parseFloat(averageRating.toFixed(1)),
+        totalReviews,
+        respondedCount,
+        responseRate: Math.round(responseRate),
+        averageResponseTime,
+        lowRatingCount,
+        ratingCounts
+      }
+    };
+  } catch (error) {
+    console.error("Get seller review stats error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch review statistics"
+    };
+  }
+};
+var respondToReview = async (reviewId, sellerId, responseText) => {
+  try {
+    const review = await prisma.review.findFirst({
+      where: {
+        id: reviewId,
+        medicine: { sellerId }
+      },
+      include: {
+        medicine: {
+          select: { name: true }
+        }
+      }
+    });
+    if (!review) {
+      return {
+        success: false,
+        message: "Review not found or you don't have permission to respond to it"
+      };
+    }
+    const existingResponse = await prisma.reviewResponse.findUnique({
+      where: { reviewId }
+    });
+    let response;
+    if (existingResponse) {
+      response = await prisma.reviewResponse.update({
+        where: { reviewId },
+        data: {
+          comment: responseText,
+          updatedAt: /* @__PURE__ */ new Date()
+        }
+      });
+    } else {
+      response = await prisma.reviewResponse.create({
+        data: {
+          reviewId,
+          comment: responseText
+        }
+      });
+    }
+    return {
+      success: true,
+      message: existingResponse ? "Response updated successfully" : "Response added successfully",
+      data: {
+        id: response.id,
+        comment: response.comment,
+        createdAt: response.createdAt,
+        updatedAt: response.updatedAt
+      }
+    };
+  } catch (error) {
+    console.error("Respond to review error:", error);
+    return {
+      success: false,
+      message: "Failed to submit response"
+    };
+  }
+};
+var getAllReviewsForAdmin = async (page = 1, limit = 20, status, rating, search, sellerId, fromDate, toDate, sort = "newest") => {
+  try {
+    const skip = (page - 1) * limit;
+    const whereConditions = [];
+    if (status && status !== "all") {
+      whereConditions.push({ status });
+    }
+    if (rating) {
+      whereConditions.push({ rating });
+    }
+    if (sellerId) {
+      whereConditions.push({ medicine: { sellerId } });
+    }
+    if (fromDate || toDate) {
+      const dateCondition = {};
+      if (fromDate) dateCondition.gte = fromDate;
+      if (toDate) dateCondition.lte = toDate;
+      whereConditions.push({ createdAt: dateCondition });
+    }
+    if (search) {
+      whereConditions.push({
+        OR: [
+          { comment: { contains: search, mode: "insensitive" } },
+          { customer: { name: { contains: search, mode: "insensitive" } } },
+          { customer: { email: { contains: search, mode: "insensitive" } } },
+          { medicine: { name: { contains: search, mode: "insensitive" } } }
+          // Remove storeName search - User doesn't have storeName
+        ]
+      });
+    }
+    let orderBy = {};
+    switch (sort) {
+      case "oldest":
+        orderBy = { createdAt: "asc" };
+        break;
+      case "highest":
+        orderBy = { rating: "desc" };
+        break;
+      case "lowest":
+        orderBy = { rating: "asc" };
+        break;
+      default:
+        orderBy = { createdAt: "desc" };
+    }
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        where: { AND: whereConditions },
+        include: {
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true
+            }
+          },
+          medicine: {
+            select: {
+              id: true,
+              name: true,
+              imageUrl: true,
+              price: true,
+              sellerId: true,
+              seller: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true
+                }
+              }
+            }
+          },
+          response: {
+            select: {
+              id: true,
+              comment: true,
+              createdAt: true
+            }
+          }
+        },
+        orderBy,
+        skip,
+        take: limit
+      }),
+      prisma.review.count({ where: { AND: whereConditions } })
+    ]);
+    const sellerIds = [...new Set(reviews.map((r) => r.medicine.sellerId))];
+    const sellers = await prisma.seller.findMany({
+      where: { userId: { in: sellerIds } },
+      select: {
+        userId: true,
+        id: true,
+        storeName: true
+      }
+    });
+    const sellerMap = new Map(sellers.map((s) => [s.userId, s]));
+    const transformedReviews = reviews.map((review) => {
+      const sellerInfo = sellerMap.get(review.medicine.sellerId);
+      return {
+        id: review.id,
+        rating: review.rating,
+        comment: review.comment,
+        status: review.status,
+        suspendReason: review.suspendReason,
+        createdAt: review.createdAt,
+        updatedAt: review.updatedAt,
+        customer: {
+          id: review.customer.id,
+          name: review.customer.name,
+          email: review.customer.email,
+          image: review.customer.image
+        },
+        medicine: {
+          id: review.medicine.id,
+          name: review.medicine.name,
+          imageUrl: review.medicine.imageUrl,
+          price: review.medicine.price
+        },
+        seller: {
+          id: review.medicine.seller.id,
+          storeName: sellerInfo?.storeName || review.medicine.seller.name,
+          ownerName: review.medicine.seller.name,
+          ownerEmail: review.medicine.seller.email
+        },
+        response: review.response
+      };
+    });
+    const stats = await prisma.review.aggregate({
+      _count: { id: true },
+      _avg: { rating: true }
+    });
+    const statusCounts = await prisma.review.groupBy({
+      by: ["status"],
+      _count: { status: true }
+    });
+    const ratingDistribution = await prisma.review.groupBy({
+      by: ["rating"],
+      _count: { rating: true }
+    });
+    const statusBreakdown = {
+      APPROVED: 0,
+      SUSPENDED: 0
+    };
+    statusCounts.forEach((item) => {
+      if (item.status === "APPROVED") statusBreakdown.APPROVED = item._count.status;
+      if (item.status === "SUSPENDED") statusBreakdown.SUSPENDED = item._count.status;
+    });
+    const ratingBreakdown = {
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0
+    };
+    ratingDistribution.forEach((item) => {
+      if (item.rating >= 1 && item.rating <= 5) {
+        ratingBreakdown[item.rating] = item._count.rating;
+      }
+    });
+    return {
+      success: true,
+      data: {
+        reviews: transformedReviews,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        },
+        stats: {
+          totalReviews: stats._count.id,
+          averageRating: stats._avg.rating || 0,
+          approvedCount: statusBreakdown.APPROVED,
+          suspendedCount: statusBreakdown.SUSPENDED,
+          ratingDistribution: ratingBreakdown
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Get all reviews for admin error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch reviews"
+    };
+  }
+};
+var getAdminReviewStats = async () => {
+  try {
+    const totalReviews = await prisma.review.count();
+    const approvedCount = await prisma.review.count({
+      where: { status: "APPROVED" }
+    });
+    const suspendedCount = await prisma.review.count({
+      where: { status: "SUSPENDED" }
+    });
+    const averageRating = await prisma.review.aggregate({
+      _avg: { rating: true }
+    });
+    const ratingDistribution = await prisma.review.groupBy({
+      by: ["rating"],
+      _count: { rating: true }
+    });
+    const ratingBreakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    ratingDistribution.forEach((item) => {
+      if (item.rating >= 1 && item.rating <= 5) {
+        ratingBreakdown[item.rating] = item._count.rating;
+      }
+    });
+    return {
+      success: true,
+      data: {
+        totalReviews,
+        approvedCount,
+        suspendedCount,
+        averageRating: averageRating._avg.rating || 0,
+        ratingDistribution: ratingBreakdown
+      }
+    };
+  } catch (error) {
+    console.error("Get admin review stats error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch review statistics"
+    };
+  }
+};
+var updateReviewStatus = async (reviewId, status, suspendReason, adminId) => {
+  try {
+    const existingReview = await prisma.review.findUnique({
+      where: { id: reviewId },
+      include: {
+        customer: true,
+        medicine: {
+          select: {
+            id: true,
+            name: true,
+            sellerId: true,
+            seller: {
+              select: {
+                id: true,
+                name: true,
+                email: true
+              }
+            }
+          }
+        }
+      }
+    });
+    if (!existingReview) {
+      return {
+        success: false,
+        message: "Review not found"
+      };
+    }
+    const updateData = {
+      status
+    };
+    if (status === "SUSPENDED") {
+      updateData.suspendReason = suspendReason || null;
+      updateData.suspendedAt = /* @__PURE__ */ new Date();
+    } else {
+      updateData.suspendReason = null;
+      updateData.suspendedAt = null;
+    }
+    const updatedReview = await prisma.review.update({
+      where: { id: reviewId },
+      data: updateData
+    });
+    const sellerInfo = await prisma.seller.findUnique({
+      where: { userId: existingReview.medicine.sellerId },
+      select: {
+        storeName: true
+      }
+    });
+    return {
+      success: true,
+      message: `Review ${status === "APPROVED" ? "approved" : "suspended"} successfully`,
+      data: {
+        id: updatedReview.id,
+        status: updatedReview.status,
+        suspendReason: updatedReview.suspendReason,
+        suspendedAt: updatedReview.suspendedAt,
+        updatedAt: updatedReview.updatedAt,
+        customer: {
+          id: existingReview.customer.id,
+          name: existingReview.customer.name,
+          email: existingReview.customer.email
+        },
+        medicine: {
+          id: existingReview.medicine.id,
+          name: existingReview.medicine.name
+        },
+        seller: {
+          id: existingReview.medicine.seller.id,
+          storeName: sellerInfo?.storeName || existingReview.medicine.seller.name,
+          ownerName: existingReview.medicine.seller.name,
+          ownerEmail: existingReview.medicine.seller.email
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Update review status error:", error);
+    return {
+      success: false,
+      message: "Failed to update review status"
+    };
+  }
+};
+var bulkUpdateReviewStatus = async (reviewIds, status, suspendReason, adminId) => {
+  try {
+    const updateData = {
+      status
+    };
+    if (status === "SUSPENDED") {
+      updateData.suspendReason = suspendReason || null;
+      updateData.suspendedAt = /* @__PURE__ */ new Date();
+    } else {
+      updateData.suspendReason = null;
+      updateData.suspendedAt = null;
+    }
+    const result = await prisma.$transaction(async (tx) => {
+      const updatedCount = await tx.review.updateMany({
+        where: {
+          id: { in: reviewIds }
+        },
+        data: updateData
+      });
+      return updatedCount.count;
+    });
+    return {
+      success: true,
+      message: `${result} review(s) ${status === "APPROVED" ? "approved" : "suspended"} successfully`,
+      data: {
+        updatedCount: result
+      }
+    };
+  } catch (error) {
+    console.error("Bulk update review status error:", error);
+    return {
+      success: false,
+      message: "Failed to update review statuses"
+    };
+  }
+};
+var reviewService = {
+  createReview,
+  getMyReviews,
+  updateReview,
+  deleteReview,
+  getMedicineReviews,
+  getMedicineRating,
+  checkUserPurchased,
+  getUserReview,
+  getRecentMedicineReviews,
+  getUserReviewsForOrder,
+  getSellerReviews,
+  getSellerReviewStats,
+  respondToReview,
+  getAllReviewsForAdmin,
+  getAdminReviewStats,
+  updateReviewStatus,
+  bulkUpdateReviewStatus
+};
 
 // src/modules/medicine/medicine.service.ts
 var createMedicine = async (data, userId) => {
@@ -136,7 +1106,7 @@ var getAllMedicine = async ({
     }
   };
 };
-var getMedicineById = async (medicineId) => {
+var getMedicineById = async (medicineId, userId) => {
   try {
     const result = await prisma.medicine.findUnique({
       where: {
@@ -157,6 +1127,9 @@ var getMedicineById = async (medicineId) => {
           }
         },
         reviews: {
+          where: {
+            status: "APPROVED"
+          },
           select: {
             id: true,
             rating: true,
@@ -165,7 +1138,15 @@ var getMedicineById = async (medicineId) => {
             customer: {
               select: {
                 id: true,
-                name: true
+                name: true,
+                image: true
+              }
+            },
+            response: {
+              select: {
+                id: true,
+                comment: true,
+                createdAt: true
               }
             }
           },
@@ -189,12 +1170,21 @@ var getMedicineById = async (medicineId) => {
       const sum = result.reviews.reduce((acc, review) => acc + review.rating, 0);
       averageRating = sum / totalReviews;
     }
+    let userHasPurchased = false;
+    let userHasReviewed = false;
+    if (userId) {
+      userHasPurchased = await reviewService.checkUserPurchased(userId, medicineId);
+      const userReview = await reviewService.getUserReview(userId, medicineId);
+      userHasReviewed = !!userReview;
+    }
     return {
       success: true,
       data: {
         ...result,
         averageRating,
-        totalReviews
+        totalReviews,
+        userHasPurchased,
+        userHasReviewed
       }
     };
   } catch (error) {
@@ -515,13 +1505,14 @@ var getAllMedicine2 = async (req, res, next) => {
 var getMedicineById2 = async (req, res, next) => {
   try {
     const { medicineId } = req.params;
+    const user = req.user;
     if (!medicineId) {
       return res.status(400).json({
         success: false,
         message: "Medicine ID is required"
       });
     }
-    const result = await medicineService.getMedicineById(medicineId);
+    const result = await medicineService.getMedicineById(medicineId, user?.id);
     if (result.success) {
       return res.status(200).json(result);
     } else {
@@ -675,7 +1666,7 @@ var medicineController = {
 var betterAuth;
 var loadAuth = async () => {
   if (!betterAuth) {
-    const authModule = await import("./auth-RZLM32DL.js");
+    const authModule = await import("./auth-WUWLAFD2.js");
     betterAuth = await authModule.auth;
   }
   return betterAuth;
@@ -714,6 +1705,37 @@ var auth2 = (...roles) => {
 };
 var auth_default = auth2;
 
+// src/middlewares/optionalAuth.ts
+var betterAuth2;
+var loadAuth2 = async () => {
+  if (!betterAuth2) {
+    const authModule = await import("./auth-WUWLAFD2.js");
+    betterAuth2 = await authModule.auth;
+  }
+  return betterAuth2;
+};
+var optionalAuth = async (req, res, next) => {
+  try {
+    const authInstance = await loadAuth2();
+    const session = await authInstance.api.getSession({
+      headers: req.headers
+    });
+    if (session && session.user) {
+      req.user = {
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.name,
+        role: session.user.role,
+        emailVerified: session.user.emailVerified
+      };
+    }
+    next();
+  } catch (error) {
+    next();
+  }
+};
+var optionalAuth_default = optionalAuth;
+
 // src/modules/medicine/medicine.route.ts
 var router = express.Router();
 router.get(
@@ -735,6 +1757,7 @@ router.get(
 );
 router.get(
   "/:medicineId",
+  optionalAuth_default,
   medicineController.getMedicineById
 );
 router.post(
@@ -976,7 +1999,7 @@ import express3 from "express";
 // src/modules/order/order.service.ts
 var createOrder = async (data) => {
   try {
-    const { customerId, shippingAddress, deliveryInstructions, items, promoCode, discountAmount, discountCode } = data;
+    const { customerId, shippingAddress, deliveryInstructions, items, promoCode, discountAmount, discountCode, prescriptionUrls } = data;
     if (!customerId) {
       return {
         success: false,
@@ -1055,6 +2078,10 @@ var createOrder = async (data) => {
         if (finalTotalAmount < 0) finalTotalAmount = 0;
       }
       const shippingAddressString = `${shippingAddress.addressLine1}${shippingAddress.addressLine2 ? ", " + shippingAddress.addressLine2 : ""}, ${shippingAddress.city}, ${shippingAddress.postalCode}`;
+      let prescriptionData = null;
+      if (prescriptionUrls && prescriptionUrls.length > 0) {
+        prescriptionData = prescriptionUrls;
+      }
       const order = await tx.order.create({
         data: {
           customerId,
@@ -1082,6 +2109,14 @@ var createOrder = async (data) => {
           }
         }
       });
+      if (prescriptionUrls && prescriptionUrls.length > 0) {
+        await tx.prescription.createMany({
+          data: prescriptionUrls.map((url) => ({
+            imageUrl: url,
+            orderId: order.id
+          }))
+        });
+      }
       const cartItemIds = items.map((item) => item.cartItemId).filter((id) => id !== void 0 && id !== "");
       if (cartItemIds.length > 0) {
         await tx.cartItem.deleteMany({
@@ -1096,6 +2131,8 @@ var createOrder = async (data) => {
         success: true,
         data: order
       };
+    }, {
+      timeout: 15e3
     });
     return result;
   } catch (error) {
@@ -1286,6 +2323,13 @@ var getOrderById = async (orderId, customerId, sellerId) => {
             email: true,
             phone: true,
             address: true
+          }
+        },
+        prescriptions: {
+          select: {
+            id: true,
+            imageUrl: true,
+            createdAt: true
           }
         }
       }
@@ -1814,9 +2858,6 @@ var adminUpdateOrderStatus = async (orderId, status, reason, adminId) => {
           });
         }
       }
-      if (status === "DELIVERED" && order.status !== "SHIPPED") {
-        console.log(`Warning: Order ${orderId} marked as delivered without being shipped first`);
-      }
       const updatedOrder = await tx.order.update({
         where: { id: orderId },
         data: { status },
@@ -1884,7 +2925,15 @@ var createOrder2 = async (req, res, next) => {
         message: "Unauthorized"
       });
     }
-    const { items, shippingAddress, deliveryInstructions, promoCode, discountAmount, discountCode } = req.body;
+    const {
+      items,
+      shippingAddress,
+      deliveryInstructions,
+      promoCode,
+      discountAmount,
+      discountCode,
+      prescriptionUrls
+    } = req.body;
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         success: false,
@@ -1916,7 +2965,8 @@ var createOrder2 = async (req, res, next) => {
       deliveryInstructions: deliveryInstructions || "",
       promoCode: promoCode || null,
       discountAmount: discountAmount || 0,
-      discountCode: discountCode || null
+      discountCode: discountCode || null,
+      prescriptionUrls: prescriptionUrls || []
     };
     const result = await orderService.createOrder(orderData);
     if (result.success) {
@@ -5441,7 +6491,34 @@ var uploadDocument2 = async (req, res, next) => {
     next(error);
   }
 };
+var uploadPrescription = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const file = req.file;
+    if (!file) {
+      return res.status(400).json({
+        success: false,
+        message: "No file uploaded"
+      });
+    }
+    const imageUrl = await uploadService.uploadToImgbb(file.buffer, file.originalname);
+    return res.status(200).json({
+      success: true,
+      message: "Prescription uploaded successfully",
+      data: { url: imageUrl }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 var uploadMiddleware = upload.single("avatar");
+var productImageMiddleware = upload.single("file");
 var documentUploadMiddleware = documentUpload.single("file");
 var uploadController = {
   uploadTempAvatar,
@@ -5449,7 +6526,8 @@ var uploadController = {
   removeAvatar: removeAvatar3,
   uploadStoreLogo: uploadStoreLogo2,
   uploadProductImage: uploadProductImage2,
-  uploadDocument: uploadDocument2
+  uploadDocument: uploadDocument2,
+  uploadPrescription
 };
 
 // src/modules/profile/admin/admin-profile.controller.ts
@@ -7028,73 +8106,6 @@ var getWishlist = async (userId) => {
     };
   }
 };
-var getReviews = async (userId, page = 1, limit = 10) => {
-  try {
-    const skip = (page - 1) * limit;
-    const [reviews, total] = await Promise.all([
-      prisma.review.findMany({
-        where: { customerId: userId },
-        include: {
-          medicine: {
-            include: {
-              category: true
-            }
-          }
-        },
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit
-      }),
-      prisma.review.count({
-        where: { customerId: userId }
-      })
-    ]);
-    return {
-      success: true,
-      data: {
-        reviews,
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.ceil(total / limit)
-        }
-      }
-    };
-  } catch (error) {
-    console.error("Get reviews error:", error);
-    return {
-      success: false,
-      message: "Failed to fetch reviews"
-    };
-  }
-};
-var deleteReview = async (reviewId, userId) => {
-  try {
-    const review = await prisma.review.findFirst({
-      where: { id: reviewId, customerId: userId }
-    });
-    if (!review) {
-      return {
-        success: false,
-        message: "Review not found"
-      };
-    }
-    await prisma.review.delete({
-      where: { id: reviewId }
-    });
-    return {
-      success: true,
-      data: { message: "Review deleted successfully" }
-    };
-  } catch (error) {
-    console.error("Delete review error:", error);
-    return {
-      success: false,
-      message: "Failed to delete review"
-    };
-  }
-};
 var getActiveSessions5 = async (userId) => {
   try {
     const sessions = await prisma.session.findMany({
@@ -7242,8 +8253,6 @@ var customerProfileService = {
   setDefaultAddress,
   getOrders,
   getWishlist,
-  getReviews,
-  deleteReview,
   getActiveSessions: getActiveSessions5,
   terminateSession: terminateSession5,
   logoutOtherSessions: logoutOtherSessions5,
@@ -7422,39 +8431,6 @@ var getWishlist2 = async (req, res, next) => {
     next(error);
   }
 };
-var getReviews2 = async (req, res, next) => {
-  try {
-    const user = req.user;
-    if (!user) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
-    }
-    const page = req.query.page ? parseInt(req.query.page) : 1;
-    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
-    const result = await customerProfileService.getReviews(user.id, page, limit);
-    res.status(200).json(result);
-  } catch (error) {
-    next(error);
-  }
-};
-var deleteReview2 = async (req, res, next) => {
-  try {
-    const user = req.user;
-    const { reviewId } = req.params;
-    if (!user) {
-      return res.status(401).json({ success: false, message: "Unauthorized" });
-    }
-    if (!reviewId || typeof reviewId !== "string") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid review ID"
-      });
-    }
-    const result = await customerProfileService.deleteReview(reviewId, user.id);
-    res.status(200).json(result);
-  } catch (error) {
-    next(error);
-  }
-};
 var getActiveSessions6 = async (req, res, next) => {
   try {
     const user = req.user;
@@ -7538,8 +8514,6 @@ var customerProfileController = {
   setDefaultAddress: setDefaultAddress2,
   getOrders: getOrders2,
   getWishlist: getWishlist2,
-  getReviews: getReviews2,
-  deleteReview: deleteReview2,
   getActiveSessions: getActiveSessions6,
   terminateSession: terminateSession6,
   logoutOtherSessions: logoutOtherSessions6,
@@ -7561,8 +8535,6 @@ router9.delete("/addresses/:addressId", customerProfileController.deleteAddress)
 router9.patch("/addresses/:addressId/default", customerProfileController.setDefaultAddress);
 router9.get("/orders", customerProfileController.getOrders);
 router9.get("/wishlist", customerProfileController.getWishlist);
-router9.get("/reviews", customerProfileController.getReviews);
-router9.delete("/reviews/:reviewId", customerProfileController.deleteReview);
 router9.get("/sessions", customerProfileController.getActiveSessions);
 router9.delete("/sessions/:sessionId", customerProfileController.terminateSession);
 router9.post("/sessions/logout-all", customerProfileController.logoutOtherSessions);
@@ -7598,7 +8570,7 @@ router10.post(
 router10.post(
   "/product-image/:medicineId",
   auth_default(Role.SELLER),
-  uploadMiddleware,
+  productImageMiddleware,
   uploadController.uploadProductImage
 );
 router10.post(
@@ -7607,10 +8579,801 @@ router10.post(
   documentUploadMiddleware,
   uploadController.uploadDocument
 );
+router10.post(
+  "/prescription",
+  auth_default(Role.CUSTOMER),
+  documentUploadMiddleware,
+  uploadController.uploadPrescription
+);
 var uploadRouter = router10;
 
+// src/modules/review/review.route.ts
+import express11 from "express";
+
+// src/modules/review/review.controller.ts
+var createReview2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const { medicineId, rating, comment } = req.body;
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    if (!rating || rating < 1 || rating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Rating must be between 1 and 5"
+      });
+    }
+    const result = await reviewService.createReview({
+      customerId: user.id,
+      medicineId,
+      rating,
+      comment: comment || ""
+    });
+    if (result.success) {
+      return res.status(201).json(result);
+    } else {
+      return res.status(400).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var getMyReviews2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const result = await reviewService.getMyReviews(user.id, page, limit);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var updateReview2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { reviewId } = req.params;
+    const { rating, comment } = req.body;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (!reviewId) {
+      return res.status(400).json({
+        success: false,
+        message: "Review ID is required"
+      });
+    }
+    if (!rating || rating < 1 || rating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: "Rating must be between 1 and 5"
+      });
+    }
+    if (!comment || comment.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Comment is required"
+      });
+    }
+    const result = await reviewService.updateReview(reviewId, user.id, rating, comment);
+    if (result.success) {
+      return res.status(200).json(result);
+    } else {
+      return res.status(400).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var deleteReview2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { reviewId } = req.params;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (!reviewId) {
+      return res.status(400).json({
+        success: false,
+        message: "Review ID is required"
+      });
+    }
+    const result = await reviewService.deleteReview(reviewId, user.id);
+    if (result.success) {
+      return res.status(200).json(result);
+    } else {
+      return res.status(404).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var getMedicineReviews2 = async (req, res, next) => {
+  try {
+    const { medicineId } = req.params;
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    const result = await reviewService.getMedicineReviews(medicineId, page, limit);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var getMedicineRating2 = async (req, res, next) => {
+  try {
+    const { medicineId } = req.params;
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    const result = await reviewService.getMedicineRating(medicineId);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var getUserReviewsForOrder2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const { medicineIds } = req.body;
+    if (!medicineIds || !Array.isArray(medicineIds)) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine IDs are required"
+      });
+    }
+    const result = await reviewService.getUserReviewsForOrder(user.id, medicineIds);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var getSellerReviews2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (user.role !== "SELLER") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Seller only."
+      });
+    }
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const rating = req.query.rating ? parseInt(req.query.rating) : void 0;
+    const productId = req.query.productId;
+    const dateRange = req.query.dateRange ? parseInt(req.query.dateRange) : 30;
+    const responded = req.query.responded === "true" ? true : req.query.responded === "false" ? false : void 0;
+    const search = req.query.search;
+    const sort = req.query.sort || "newest";
+    const result = await reviewService.getSellerReviews(
+      user.id,
+      page,
+      limit,
+      rating,
+      productId,
+      dateRange,
+      responded,
+      search,
+      sort
+    );
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var getSellerReviewStats2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (user.role !== "SELLER") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Seller only."
+      });
+    }
+    const result = await reviewService.getSellerReviewStats(user.id);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var respondToReview2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { reviewId } = req.params;
+    const { response } = req.body;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (user.role !== "SELLER") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Seller only."
+      });
+    }
+    if (!reviewId) {
+      return res.status(400).json({
+        success: false,
+        message: "Review ID is required"
+      });
+    }
+    if (!response || response.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "Response text is required"
+      });
+    }
+    const result = await reviewService.respondToReview(reviewId, user.id, response);
+    if (result.success) {
+      res.status(200).json(result);
+    } else {
+      res.status(400).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var getAllReviewsForAdmin2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user || user.role !== "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only."
+      });
+    }
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 20;
+    const status = req.query.status;
+    const rating = req.query.rating ? parseInt(req.query.rating) : void 0;
+    const search = req.query.search;
+    const sellerId = req.query.sellerId;
+    const fromDate = req.query.fromDate ? new Date(req.query.fromDate) : void 0;
+    const toDate = req.query.toDate ? new Date(req.query.toDate) : void 0;
+    const sort = req.query.sort || "newest";
+    const result = await reviewService.getAllReviewsForAdmin(
+      page,
+      limit,
+      status,
+      rating,
+      search,
+      sellerId,
+      fromDate,
+      toDate,
+      sort
+    );
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var getAdminReviewStats2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user || user.role !== "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only."
+      });
+    }
+    const result = await reviewService.getAdminReviewStats();
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var updateReviewStatus2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { reviewId } = req.params;
+    const { status, suspendReason } = req.body;
+    if (!user || user.role !== "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only."
+      });
+    }
+    if (!reviewId) {
+      return res.status(400).json({
+        success: false,
+        message: "Review ID is required"
+      });
+    }
+    if (!status || !["APPROVED", "SUSPENDED"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid status (APPROVED or SUSPENDED) is required"
+      });
+    }
+    if (status === "SUSPENDED" && !suspendReason) {
+      return res.status(400).json({
+        success: false,
+        message: "Suspend reason is required when suspending a review"
+      });
+    }
+    const result = await reviewService.updateReviewStatus(
+      reviewId,
+      status,
+      suspendReason,
+      user.id
+    );
+    if (result.success) {
+      res.status(200).json(result);
+    } else {
+      res.status(400).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var bulkUpdateReviewStatus2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { reviewIds, status, suspendReason } = req.body;
+    if (!user || user.role !== "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Access denied. Admin only."
+      });
+    }
+    if (!reviewIds || !Array.isArray(reviewIds) || reviewIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Review IDs array is required"
+      });
+    }
+    if (!status || !["APPROVED", "SUSPENDED"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid status (APPROVED or SUSPENDED) is required"
+      });
+    }
+    const result = await reviewService.bulkUpdateReviewStatus(
+      reviewIds,
+      status,
+      suspendReason,
+      user.id
+    );
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var reviewController = {
+  createReview: createReview2,
+  getMyReviews: getMyReviews2,
+  updateReview: updateReview2,
+  deleteReview: deleteReview2,
+  getMedicineReviews: getMedicineReviews2,
+  getMedicineRating: getMedicineRating2,
+  getUserReviewsForOrder: getUserReviewsForOrder2,
+  getSellerReviews: getSellerReviews2,
+  getSellerReviewStats: getSellerReviewStats2,
+  respondToReview: respondToReview2,
+  getAllReviewsForAdmin: getAllReviewsForAdmin2,
+  getAdminReviewStats: getAdminReviewStats2,
+  updateReviewStatus: updateReviewStatus2,
+  bulkUpdateReviewStatus: bulkUpdateReviewStatus2
+};
+
+// src/modules/review/review.route.ts
+var router11 = express11.Router();
+router11.get(
+  "/medicine/:medicineId",
+  reviewController.getMedicineReviews
+);
+router11.get(
+  "/medicine/:medicineId/rating",
+  reviewController.getMedicineRating
+);
+router11.post(
+  "/",
+  auth_default(Role.CUSTOMER),
+  reviewController.createReview
+);
+router11.get(
+  "/my-reviews",
+  auth_default(Role.CUSTOMER),
+  reviewController.getMyReviews
+);
+router11.post(
+  "/user/order",
+  auth_default(Role.CUSTOMER),
+  reviewController.getUserReviewsForOrder
+);
+router11.patch(
+  "/:reviewId",
+  auth_default(Role.CUSTOMER),
+  reviewController.updateReview
+);
+router11.delete(
+  "/:reviewId",
+  auth_default(Role.CUSTOMER),
+  reviewController.deleteReview
+);
+router11.get(
+  "/seller",
+  auth_default(Role.SELLER),
+  reviewController.getSellerReviews
+);
+router11.get(
+  "/seller/stats",
+  auth_default(Role.SELLER),
+  reviewController.getSellerReviewStats
+);
+router11.post(
+  "/:reviewId/respond",
+  auth_default(Role.SELLER),
+  reviewController.respondToReview
+);
+router11.get(
+  "/admin/reviews",
+  auth_default(Role.ADMIN),
+  reviewController.getAllReviewsForAdmin
+);
+router11.get(
+  "/admin/stats",
+  auth_default(Role.ADMIN),
+  reviewController.getAdminReviewStats
+);
+router11.patch(
+  "/admin/reviews/:reviewId/status",
+  auth_default(Role.ADMIN),
+  reviewController.updateReviewStatus
+);
+router11.patch(
+  "/admin/reviews/bulk",
+  auth_default(Role.ADMIN),
+  reviewController.bulkUpdateReviewStatus
+);
+var reviewRouter = router11;
+
+// src/modules/wishlist/wishlist.route.ts
+import express12 from "express";
+
+// src/modules/wishlist/wishlist.service.ts
+var addToWishlist = async (userId, medicineId) => {
+  try {
+    const medicine = await prisma.medicine.findUnique({
+      where: { id: medicineId }
+    });
+    if (!medicine) {
+      return {
+        success: false,
+        message: "Medicine not found"
+      };
+    }
+    const existing = await prisma.wishlist.findUnique({
+      where: {
+        userId_medicineId: {
+          userId,
+          medicineId
+        }
+      }
+    });
+    if (existing) {
+      return {
+        success: false,
+        message: "Item already in wishlist"
+      };
+    }
+    const wishlistItem = await prisma.wishlist.create({
+      data: {
+        userId,
+        medicineId
+      },
+      include: {
+        medicine: {
+          select: {
+            id: true,
+            name: true,
+            price: true,
+            imageUrl: true,
+            stock: true,
+            manufacturer: true,
+            requiresPrescription: true
+          }
+        }
+      }
+    });
+    return {
+      success: true,
+      message: "Added to wishlist",
+      data: wishlistItem
+    };
+  } catch (error) {
+    console.error("Add to wishlist error:", error);
+    return {
+      success: false,
+      message: "Failed to add to wishlist"
+    };
+  }
+};
+var removeFromWishlist = async (userId, medicineId) => {
+  try {
+    const wishlistItem = await prisma.wishlist.findUnique({
+      where: {
+        userId_medicineId: {
+          userId,
+          medicineId
+        }
+      }
+    });
+    if (!wishlistItem) {
+      return {
+        success: false,
+        message: "Item not found in wishlist"
+      };
+    }
+    await prisma.wishlist.delete({
+      where: {
+        userId_medicineId: {
+          userId,
+          medicineId
+        }
+      }
+    });
+    return {
+      success: true,
+      message: "Removed from wishlist"
+    };
+  } catch (error) {
+    console.error("Remove from wishlist error:", error);
+    return {
+      success: false,
+      message: "Failed to remove from wishlist"
+    };
+  }
+};
+var getWishlist3 = async (userId, page = 1, limit = 10) => {
+  try {
+    const skip = (page - 1) * limit;
+    const [wishlistItems, total] = await Promise.all([
+      prisma.wishlist.findMany({
+        where: { userId },
+        include: {
+          medicine: {
+            select: {
+              id: true,
+              name: true,
+              price: true,
+              imageUrl: true,
+              stock: true,
+              manufacturer: true,
+              requiresPrescription: true,
+              category: {
+                select: {
+                  id: true,
+                  name: true
+                }
+              }
+            }
+          }
+        },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit
+      }),
+      prisma.wishlist.count({ where: { userId } })
+    ]);
+    const items = wishlistItems.map((item) => ({
+      id: item.id,
+      medicineId: item.medicineId,
+      medicine: item.medicine,
+      addedAt: item.createdAt
+    }));
+    return {
+      success: true,
+      data: {
+        items,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      }
+    };
+  } catch (error) {
+    console.error("Get wishlist error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch wishlist"
+    };
+  }
+};
+var checkInWishlist = async (userId, medicineId) => {
+  try {
+    const wishlistItem = await prisma.wishlist.findUnique({
+      where: {
+        userId_medicineId: {
+          userId,
+          medicineId
+        }
+      }
+    });
+    return {
+      success: true,
+      data: {
+        inWishlist: !!wishlistItem,
+        wishlistId: wishlistItem?.id
+      }
+    };
+  } catch (error) {
+    console.error("Check in wishlist error:", error);
+    return {
+      success: false,
+      message: "Failed to check wishlist status"
+    };
+  }
+};
+var wishlistService = {
+  addToWishlist,
+  removeFromWishlist,
+  getWishlist: getWishlist3,
+  checkInWishlist
+};
+
+// src/modules/wishlist/wishlist.controller.ts
+var addToWishlist2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const { medicineId } = req.body;
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    const result = await wishlistService.addToWishlist(user.id, medicineId);
+    if (result.success) {
+      return res.status(200).json(result);
+    } else {
+      return res.status(400).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var removeFromWishlist2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { medicineId } = req.params;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    const result = await wishlistService.removeFromWishlist(user.id, medicineId);
+    if (result.success) {
+      return res.status(200).json(result);
+    } else {
+      return res.status(404).json(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+var getWishlist4 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    const page = req.query.page ? parseInt(req.query.page) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+    const result = await wishlistService.getWishlist(user.id, page, limit);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var checkInWishlist2 = async (req, res, next) => {
+  try {
+    const user = req.user;
+    const { medicineId } = req.params;
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+      });
+    }
+    if (!medicineId) {
+      return res.status(400).json({
+        success: false,
+        message: "Medicine ID is required"
+      });
+    }
+    const result = await wishlistService.checkInWishlist(user.id, medicineId);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+};
+var wishlistController = {
+  addToWishlist: addToWishlist2,
+  removeFromWishlist: removeFromWishlist2,
+  getWishlist: getWishlist4,
+  checkInWishlist: checkInWishlist2
+};
+
+// src/modules/wishlist/wishlist.route.ts
+var router12 = express12.Router();
+router12.use(auth_default(Role.CUSTOMER));
+router12.post("/", wishlistController.addToWishlist);
+router12.delete("/:medicineId", wishlistController.removeFromWishlist);
+router12.get("/", wishlistController.getWishlist);
+router12.get("/check/:medicineId", wishlistController.checkInWishlist);
+var wishlistRouter = router12;
+
 // src/app.ts
-var app = express11();
+var app = express13();
 var allowedOrigins = [
   process.env.APP_URL || "http://localhost:3000",
   process.env.PROD_APP_URL
@@ -7634,7 +9397,7 @@ app.use(
     exposedHeaders: ["Set-Cookie"]
   })
 );
-app.use(express11.json());
+app.use(express13.json());
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use("/api/v1/upload", uploadRouter);
 app.use("/api/v1/admin/users", userRouter);
@@ -7643,6 +9406,8 @@ app.use("/api/v1/category", categoryRouter);
 app.use("/api/v1/medicine", medicineRouter);
 app.use("/api/v1/cart", cartRouter);
 app.use("/api/v1/order", orderRouter);
+app.use("/api/v1/reviews", reviewRouter);
+app.use("/api/v1/wishlist", wishlistRouter);
 app.use("/api/v1/admin/profile", adminProfileRouter);
 app.use("/api/v1/seller/profile", sellerProfileRouter);
 app.use("/api/v1/customer/profile", customerProfileRouter);

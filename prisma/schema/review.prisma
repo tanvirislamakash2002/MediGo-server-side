@@ -1,6 +1,6 @@
 enum ReviewStatus {
   APPROVED
-  REJECTED
+  SUSPENDED
 }
 
 model Review {
@@ -10,8 +10,9 @@ model Review {
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
   status          ReviewStatus @default(APPROVED)
-  rejectionReason String?      @db.Text
-  rejectedAt   DateTime?
+  suspendReason String?      @db.Text
+  suspendedAt   DateTime?
+  suspendedBy   String?
 
   customerId String
   medicineId String

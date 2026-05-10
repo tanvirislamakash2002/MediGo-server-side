@@ -92,6 +92,13 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
                             imageUrl: true,
                             manufacturer: true
                         }
+                    },
+                    response: {
+                        select: {
+                            id: true,
+                            comment: true,
+                            createdAt: true,
+                        }
                     }
                 },
                 orderBy: { createdAt: "desc" },
@@ -108,7 +115,12 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
             rating: review.rating,
             comment: review.comment,
             createdAt: review.createdAt,
-            updatedAt: review.updatedAt
+            updatedAt: review.updatedAt,
+            response: review.response ? {
+                id: review.response.id,
+                comment: review.response.comment,
+                createdAt: review.response.createdAt,
+            } : null,
         }));
         return {
             success: true,
@@ -784,7 +796,7 @@ const getAllReviewsForAdmin = async (
                             imageUrl: true,
                             price: true,
                             sellerId: true,
-                            seller: {  // This is User model
+                            seller: { 
                                 select: {
                                     id: true,
                                     name: true,
@@ -831,7 +843,7 @@ const getAllReviewsForAdmin = async (
                 rating: review.rating,
                 comment: review.comment,
                 status: review.status,
-                rejectionReason: review.rejectionReason,
+                suspendReason: review.suspendReason,
                 createdAt: review.createdAt,
                 updatedAt: review.updatedAt,
                 customer: {
@@ -874,11 +886,11 @@ const getAllReviewsForAdmin = async (
 
         const statusBreakdown = {
             APPROVED: 0,
-            REJECTED: 0,
+            SUSPENDED: 0,
         };
         statusCounts.forEach(item => {
             if (item.status === "APPROVED") statusBreakdown.APPROVED = item._count.status;
-            if (item.status === "REJECTED") statusBreakdown.REJECTED = item._count.status;
+            if (item.status === "SUSPENDED") statusBreakdown.SUSPENDED = item._count.status;
         });
 
         const ratingBreakdown = {
@@ -904,7 +916,7 @@ const getAllReviewsForAdmin = async (
                     totalReviews: stats._count.id,
                     averageRating: stats._avg.rating || 0,
                     approvedCount: statusBreakdown.APPROVED,
-                    rejectedCount: statusBreakdown.REJECTED,
+                    suspendedCount: statusBreakdown.SUSPENDED,
                     ratingDistribution: ratingBreakdown,
                 },
             },
@@ -921,37 +933,37 @@ const getAllReviewsForAdmin = async (
 const getAdminReviewStats = async () => {
     try {
         const totalReviews = await prisma.review.count();
-        
+
         const approvedCount = await prisma.review.count({
             where: { status: "APPROVED" }
         });
-        
-        const rejectedCount = await prisma.review.count({
-            where: { status: "REJECTED" }
+
+        const suspendedCount = await prisma.review.count({
+            where: { status: "SUSPENDED" }
         });
-        
+
         const averageRating = await prisma.review.aggregate({
             _avg: { rating: true }
         });
-        
+
         const ratingDistribution = await prisma.review.groupBy({
             by: ["rating"],
             _count: { rating: true }
         });
-        
+
         const ratingBreakdown = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
         ratingDistribution.forEach(item => {
             if (item.rating >= 1 && item.rating <= 5) {
                 ratingBreakdown[item.rating as keyof typeof ratingBreakdown] = item._count.rating;
             }
         });
-        
+
         return {
             success: true,
             data: {
                 totalReviews,
                 approvedCount,
-                rejectedCount,
+                suspendedCount,
                 averageRating: averageRating._avg.rating || 0,
                 ratingDistribution: ratingBreakdown,
             }
@@ -965,11 +977,11 @@ const getAdminReviewStats = async () => {
     }
 };
 
-// Update review status (approve/reject)
+// Update review status (approve/suspend)
 const updateReviewStatus = async (
     reviewId: string,
     status: string,
-    rejectionReason?: string,
+    suspendReason?: string,
     adminId?: string
 ) => {
     try {
@@ -1007,12 +1019,12 @@ const updateReviewStatus = async (
             status: status as ReviewStatus,
         };
 
-        if (status === "REJECTED") {
-            updateData.rejectionReason = rejectionReason || null;
-            updateData.rejectedAt = new Date();  // ✅ Set rejectedAt when rejecting
+        if (status === "SUSPENDED") {
+            updateData.suspendReason = suspendReason || null;
+            updateData.suspendedAt = new Date();  
         } else {
-            updateData.rejectionReason = null;
-            updateData.rejectedAt = null;  // ✅ Clear rejectedAt when approving
+            updateData.suspendReason = null;
+            updateData.suspendedAt = null;  
         }
 
         // Update review status
@@ -1031,12 +1043,12 @@ const updateReviewStatus = async (
 
         return {
             success: true,
-            message: `Review ${status === "APPROVED" ? "approved" : "rejected"} successfully`,
+            message: `Review ${status === "APPROVED" ? "approved" : "suspended"} successfully`,
             data: {
                 id: updatedReview.id,
                 status: updatedReview.status,
-                rejectionReason: updatedReview.rejectionReason,
-                rejectedAt: updatedReview.rejectedAt,
+                suspendReason: updatedReview.suspendReason,
+                suspendedAt: updatedReview.suspendedAt,
                 updatedAt: updatedReview.updatedAt,
                 customer: {
                     id: existingReview.customer.id,
@@ -1068,7 +1080,7 @@ const updateReviewStatus = async (
 const bulkUpdateReviewStatus = async (
     reviewIds: string[],
     status: string,
-    rejectionReason?: string,
+    suspendReason?: string,
     adminId?: string
 ) => {
     try {
@@ -1077,13 +1089,13 @@ const bulkUpdateReviewStatus = async (
             status: status as ReviewStatus,
         };
 
-        // Only add rejectionReason if rejecting
-        if (status === "REJECTED") {
-            updateData.rejectionReason = rejectionReason || null;
-            updateData.rejectedAt = new Date();
+        // Only add suspendReason if suspending
+        if (status === "SUSPENDED") {
+            updateData.suspendReason = suspendReason || null;
+            updateData.suspendedAt = new Date();
         } else {
-            updateData.rejectionReason = null;
-            updateData.rejectedAt = null;
+            updateData.suspendReason = null;
+            updateData.suspendedAt = null;
         }
 
         const result = await prisma.$transaction(async (tx) => {
@@ -1099,7 +1111,7 @@ const bulkUpdateReviewStatus = async (
 
         return {
             success: true,
-            message: `${result} review(s) ${status === "APPROVED" ? "approved" : "rejected"} successfully`,
+            message: `${result} review(s) ${status === "APPROVED" ? "approved" : "suspended"} successfully`,
             data: {
                 updatedCount: result,
             },

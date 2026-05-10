@@ -375,12 +375,12 @@ const getAdminReviewStats = async (req: Request, res: Response, next: NextFuncti
     }
 };
 
-// Update review status (approve/reject)
+// Update review status (approve/suspend)
 const updateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { reviewId } = req.params;
-        const { status, rejectionReason } = req.body;
+        const { status, suspendReason } = req.body;
 
         if (!user || user.role !== "ADMIN") {
             return res.status(403).json({
@@ -396,25 +396,25 @@ const updateReviewStatus = async (req: Request, res: Response, next: NextFunctio
             });
         }
 
-        if (!status || !["APPROVED", "REJECTED"].includes(status)) {
+        if (!status || !["APPROVED", "SUSPENDED"].includes(status)) {
             return res.status(400).json({
                 success: false,
-                message: "Valid status (APPROVED or REJECTED) is required"
+                message: "Valid status (APPROVED or SUSPENDED) is required"
             });
         }
 
-        // If rejecting, rejection reason is recommended but not required
-        if (status === "REJECTED" && !rejectionReason) {
+        // If suspending, suspend reason is recommended but not required
+        if (status === "SUSPENDED" && !suspendReason) {
             return res.status(400).json({
                 success: false,
-                message: "Rejection reason is required when rejecting a review"
+                message: "Suspend reason is required when suspending a review"
             });
         }
 
         const result = await reviewService.updateReviewStatus(
             reviewId as string,
             status,
-            rejectionReason,
+            suspendReason,
             user.id
         );
 
@@ -432,7 +432,7 @@ const updateReviewStatus = async (req: Request, res: Response, next: NextFunctio
 const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        const { reviewIds, status, rejectionReason } = req.body;
+        const { reviewIds, status, suspendReason } = req.body;
 
         if (!user || user.role !== "ADMIN") {
             return res.status(403).json({
@@ -448,17 +448,17 @@ const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFun
             });
         }
 
-        if (!status || !["APPROVED", "REJECTED"].includes(status)) {
+        if (!status || !["APPROVED", "SUSPENDED"].includes(status)) {
             return res.status(400).json({
                 success: false,
-                message: "Valid status (APPROVED or REJECTED) is required"
+                message: "Valid status (APPROVED or SUSPENDED) is required"
             });
         }
 
         const result = await reviewService.bulkUpdateReviewStatus(
             reviewIds,
             status,
-            rejectionReason,
+            suspendReason,
             user.id
         );
 

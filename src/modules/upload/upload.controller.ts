@@ -252,10 +252,42 @@ const uploadDocument = async (req: Request, res: Response, next: NextFunction) =
     }
 }
 
+const uploadPrescription = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        const file = (req as any).file;
+        if (!file) {
+            return res.status(400).json({
+                success: false,
+                message: "No file uploaded"
+            });
+        }
+
+        // Upload to ImgBB and return URL
+        const imageUrl = await uploadService.uploadToImgbb(file.buffer, file.originalname);
+
+        return res.status(200).json({
+            success: true,
+            message: "Prescription uploaded successfully",
+            data: { url: imageUrl }
+        });
+    } catch (error) {
+        next(error);
+
+    }
+};
+
 
 // Export multer middleware
 export const uploadMiddleware = upload.single("avatar");
-export const productImageMiddleware  = upload.single("file");
+export const productImageMiddleware = upload.single("file");
 export const documentUploadMiddleware = documentUpload.single("file");
 
 export const uploadController = {
@@ -265,4 +297,5 @@ export const uploadController = {
     uploadStoreLogo,
     uploadProductImage,
     uploadDocument,
+    uploadPrescription
 }

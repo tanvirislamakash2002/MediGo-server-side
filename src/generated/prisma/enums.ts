@@ -31,7 +31,7 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
 export const ReviewStatus = {
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  SUSPENDED: 'SUSPENDED'
 } as const
 
 export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]

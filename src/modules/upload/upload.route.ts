@@ -46,4 +46,11 @@ router.post(
     uploadController.uploadDocument
 );
 
+router.post(
+    "/prescription",
+    auth(Role.CUSTOMER),  
+    documentUploadMiddleware,      
+    uploadController.uploadPrescription
+);
+
 export const uploadRouter: Router = router;

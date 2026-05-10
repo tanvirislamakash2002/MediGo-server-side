@@ -62,6 +62,7 @@ export const ModelName = {
   Medicine: 'Medicine',
   Order: 'Order',
   OrderItem: 'OrderItem',
+  Prescription: 'Prescription',
   Review: 'Review',
   ReviewResponse: 'ReviewResponse',
   Seller: 'Seller',
@@ -220,7 +221,6 @@ export type MedicineScalarFieldEnum = (typeof MedicineScalarFieldEnum)[keyof typ
 export const OrderScalarFieldEnum = {
   id: 'id',
   totalAmount: 'totalAmount',
-  status: 'status',
   shippingAddress: 'shippingAddress',
   phone: 'phone',
   createdAt: 'createdAt',
@@ -235,13 +235,26 @@ export const OrderItemScalarFieldEnum = {
   id: 'id',
   quantity: 'quantity',
   price: 'price',
+  status: 'status',
   createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
   orderId: 'orderId',
   medicineId: 'medicineId',
   sellerId: 'sellerId'
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const PrescriptionScalarFieldEnum = {
+  id: 'id',
+  imageUrl: 'imageUrl',
+  orderId: 'orderId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrescriptionScalarFieldEnum = (typeof PrescriptionScalarFieldEnum)[keyof typeof PrescriptionScalarFieldEnum]
 
 
 export const ReviewScalarFieldEnum = {
@@ -251,8 +264,9 @@ export const ReviewScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   status: 'status',
-  rejectionReason: 'rejectionReason',
-  rejectedAt: 'rejectedAt',
+  suspendReason: 'suspendReason',
+  suspendedAt: 'suspendedAt',
+  suspendedBy: 'suspendedBy',
   customerId: 'customerId',
   medicineId: 'medicineId'
 } as const

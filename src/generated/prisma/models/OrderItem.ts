@@ -40,7 +40,9 @@ export type OrderItemMinAggregateOutputType = {
   id: string | null
   quantity: number | null
   price: number | null
+  status: $Enums.OrderStatus | null
   createdAt: Date | null
+  updatedAt: Date | null
   orderId: string | null
   medicineId: string | null
   sellerId: string | null
@@ -50,7 +52,9 @@ export type OrderItemMaxAggregateOutputType = {
   id: string | null
   quantity: number | null
   price: number | null
+  status: $Enums.OrderStatus | null
   createdAt: Date | null
+  updatedAt: Date | null
   orderId: string | null
   medicineId: string | null
   sellerId: string | null
@@ -60,7 +64,9 @@ export type OrderItemCountAggregateOutputType = {
   id: number
   quantity: number
   price: number
+  status: number
   createdAt: number
+  updatedAt: number
   orderId: number
   medicineId: number
   sellerId: number
@@ -82,7 +88,9 @@ export type OrderItemMinAggregateInputType = {
   id?: true
   quantity?: true
   price?: true
+  status?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
   medicineId?: true
   sellerId?: true
@@ -92,7 +100,9 @@ export type OrderItemMaxAggregateInputType = {
   id?: true
   quantity?: true
   price?: true
+  status?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
   medicineId?: true
   sellerId?: true
@@ -102,7 +112,9 @@ export type OrderItemCountAggregateInputType = {
   id?: true
   quantity?: true
   price?: true
+  status?: true
   createdAt?: true
+  updatedAt?: true
   orderId?: true
   medicineId?: true
   sellerId?: true
@@ -199,7 +211,9 @@ export type OrderItemGroupByOutputType = {
   id: string
   quantity: number
   price: number
+  status: $Enums.OrderStatus
   createdAt: Date
+  updatedAt: Date
   orderId: string
   medicineId: string
   sellerId: string
@@ -232,7 +246,9 @@ export type OrderItemWhereInput = {
   id?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   price?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.EnumOrderStatusFilter<"OrderItem"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   medicineId?: Prisma.StringFilter<"OrderItem"> | string
   sellerId?: Prisma.StringFilter<"OrderItem"> | string
@@ -245,7 +261,9 @@ export type OrderItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -262,7 +280,9 @@ export type OrderItemWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.OrderItemWhereInput | Prisma.OrderItemWhereInput[]
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   price?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.EnumOrderStatusFilter<"OrderItem"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   medicineId?: Prisma.StringFilter<"OrderItem"> | string
   sellerId?: Prisma.StringFilter<"OrderItem"> | string
@@ -275,7 +295,9 @@ export type OrderItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -293,7 +315,9 @@ export type OrderItemScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   quantity?: Prisma.IntWithAggregatesFilter<"OrderItem"> | number
   price?: Prisma.FloatWithAggregatesFilter<"OrderItem"> | number
+  status?: Prisma.EnumOrderStatusWithAggregatesFilter<"OrderItem"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   medicineId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
   sellerId?: Prisma.StringWithAggregatesFilter<"OrderItem"> | string
@@ -303,7 +327,9 @@ export type OrderItemCreateInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutOrderItemsInput
   medicine: Prisma.MedicineCreateNestedOneWithoutOrderItemsInput
   seller: Prisma.UserCreateNestedOneWithoutOrderItemsInput
@@ -313,7 +339,9 @@ export type OrderItemUncheckedCreateInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   medicineId: string
   sellerId: string
@@ -323,7 +351,9 @@ export type OrderItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutOrderItemsNestedInput
   medicine?: Prisma.MedicineUpdateOneRequiredWithoutOrderItemsNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrderItemsNestedInput
@@ -333,7 +363,9 @@ export type OrderItemUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -343,7 +375,9 @@ export type OrderItemCreateManyInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   medicineId: string
   sellerId: string
@@ -353,14 +387,18 @@ export type OrderItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type OrderItemUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -385,7 +423,9 @@ export type OrderItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -400,7 +440,9 @@ export type OrderItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -410,7 +452,9 @@ export type OrderItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   price?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   medicineId?: Prisma.SortOrder
   sellerId?: Prisma.SortOrder
@@ -547,11 +591,17 @@ export type OrderItemUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.OrderItemScalarWhereInput | Prisma.OrderItemScalarWhereInput[]
 }
 
+export type EnumOrderStatusFieldUpdateOperationsInput = {
+  set?: $Enums.OrderStatus
+}
+
 export type OrderItemCreateWithoutSellerInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutOrderItemsInput
   medicine: Prisma.MedicineCreateNestedOneWithoutOrderItemsInput
 }
@@ -560,7 +610,9 @@ export type OrderItemUncheckedCreateWithoutSellerInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   medicineId: string
 }
@@ -598,7 +650,9 @@ export type OrderItemScalarWhereInput = {
   id?: Prisma.StringFilter<"OrderItem"> | string
   quantity?: Prisma.IntFilter<"OrderItem"> | number
   price?: Prisma.FloatFilter<"OrderItem"> | number
+  status?: Prisma.EnumOrderStatusFilter<"OrderItem"> | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"OrderItem"> | Date | string
   orderId?: Prisma.StringFilter<"OrderItem"> | string
   medicineId?: Prisma.StringFilter<"OrderItem"> | string
   sellerId?: Prisma.StringFilter<"OrderItem"> | string
@@ -608,7 +662,9 @@ export type OrderItemCreateWithoutMedicineInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   order: Prisma.OrderCreateNestedOneWithoutOrderItemsInput
   seller: Prisma.UserCreateNestedOneWithoutOrderItemsInput
 }
@@ -617,7 +673,9 @@ export type OrderItemUncheckedCreateWithoutMedicineInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   sellerId: string
 }
@@ -652,7 +710,9 @@ export type OrderItemCreateWithoutOrderInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   medicine: Prisma.MedicineCreateNestedOneWithoutOrderItemsInput
   seller: Prisma.UserCreateNestedOneWithoutOrderItemsInput
 }
@@ -661,7 +721,9 @@ export type OrderItemUncheckedCreateWithoutOrderInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   medicineId: string
   sellerId: string
 }
@@ -696,7 +758,9 @@ export type OrderItemCreateManySellerInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   medicineId: string
 }
@@ -705,7 +769,9 @@ export type OrderItemUpdateWithoutSellerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutOrderItemsNestedInput
   medicine?: Prisma.MedicineUpdateOneRequiredWithoutOrderItemsNestedInput
 }
@@ -714,7 +780,9 @@ export type OrderItemUncheckedUpdateWithoutSellerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -723,7 +791,9 @@ export type OrderItemUncheckedUpdateManyWithoutSellerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -732,7 +802,9 @@ export type OrderItemCreateManyMedicineInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   orderId: string
   sellerId: string
 }
@@ -741,7 +813,9 @@ export type OrderItemUpdateWithoutMedicineInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   order?: Prisma.OrderUpdateOneRequiredWithoutOrderItemsNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrderItemsNestedInput
 }
@@ -750,7 +824,9 @@ export type OrderItemUncheckedUpdateWithoutMedicineInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -759,7 +835,9 @@ export type OrderItemUncheckedUpdateManyWithoutMedicineInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -768,7 +846,9 @@ export type OrderItemCreateManyOrderInput = {
   id?: string
   quantity: number
   price: number
+  status?: $Enums.OrderStatus
   createdAt?: Date | string
+  updatedAt?: Date | string
   medicineId: string
   sellerId: string
 }
@@ -777,7 +857,9 @@ export type OrderItemUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   medicine?: Prisma.MedicineUpdateOneRequiredWithoutOrderItemsNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutOrderItemsNestedInput
 }
@@ -786,7 +868,9 @@ export type OrderItemUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -795,7 +879,9 @@ export type OrderItemUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   price?: Prisma.FloatFieldUpdateOperationsInput | number
+  status?: Prisma.EnumOrderStatusFieldUpdateOperationsInput | $Enums.OrderStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   medicineId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -806,7 +892,9 @@ export type OrderItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   quantity?: boolean
   price?: boolean
+  status?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
   medicineId?: boolean
   sellerId?: boolean
@@ -819,7 +907,9 @@ export type OrderItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   quantity?: boolean
   price?: boolean
+  status?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
   medicineId?: boolean
   sellerId?: boolean
@@ -832,7 +922,9 @@ export type OrderItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   quantity?: boolean
   price?: boolean
+  status?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
   medicineId?: boolean
   sellerId?: boolean
@@ -845,13 +937,15 @@ export type OrderItemSelectScalar = {
   id?: boolean
   quantity?: boolean
   price?: boolean
+  status?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   orderId?: boolean
   medicineId?: boolean
   sellerId?: boolean
 }
 
-export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quantity" | "price" | "createdAt" | "orderId" | "medicineId" | "sellerId", ExtArgs["result"]["orderItem"]>
+export type OrderItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "quantity" | "price" | "status" | "createdAt" | "updatedAt" | "orderId" | "medicineId" | "sellerId", ExtArgs["result"]["orderItem"]>
 export type OrderItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   medicine?: boolean | Prisma.MedicineDefaultArgs<ExtArgs>
@@ -879,7 +973,9 @@ export type $OrderItemPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     quantity: number
     price: number
+    status: $Enums.OrderStatus
     createdAt: Date
+    updatedAt: Date
     orderId: string
     medicineId: string
     sellerId: string
@@ -1312,7 +1408,9 @@ export interface OrderItemFieldRefs {
   readonly id: Prisma.FieldRef<"OrderItem", 'String'>
   readonly quantity: Prisma.FieldRef<"OrderItem", 'Int'>
   readonly price: Prisma.FieldRef<"OrderItem", 'Float'>
+  readonly status: Prisma.FieldRef<"OrderItem", 'OrderStatus'>
   readonly createdAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"OrderItem", 'DateTime'>
   readonly orderId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly medicineId: Prisma.FieldRef<"OrderItem", 'String'>
   readonly sellerId: Prisma.FieldRef<"OrderItem", 'String'>

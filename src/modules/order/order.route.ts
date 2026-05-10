@@ -32,9 +32,9 @@ router.get(
 );
 
 router.patch(
-    '/seller/orders/:orderId/status',
+    '/seller/order-items/:orderItemId/status',
     auth(Role.SELLER),
-    orderController.updateOrderStatus
+    orderController.updateOrderItemStatus
 );
 
 router.post(
