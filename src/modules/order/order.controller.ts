@@ -98,7 +98,6 @@ const getMyOrders = async (req: Request, res: Response, next: NextFunction) => {
         const statuses = req.query.statuses
             ? (req.query.statuses as string).split(',')
             : undefined;
-
         const fromDate = req.query.fromDate ? new Date(req.query.fromDate as string) : undefined;
         const toDate = req.query.toDate ? new Date(req.query.toDate as string) : undefined;
 

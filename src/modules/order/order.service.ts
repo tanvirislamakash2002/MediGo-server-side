@@ -114,7 +114,7 @@ const createOrder = async (data: CreateOrderInput) => {
                     quantity: item.quantity,
                     price: itemPrice,
                     sellerId: medicine.sellerId,
-                    status: OrderStatus.PLACED 
+                    status: OrderStatus.PLACED
                 });
             }
 
@@ -205,6 +205,8 @@ const createOrder = async (data: CreateOrderInput) => {
 const getMyOrders = async (params: GetMyOrdersParams) => {
     const {
         customerId,
+        status,
+        statuses,  // Add this if you want multi-status filtering
         search,
         fromDate,
         toDate,
@@ -216,12 +218,109 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         sortBy,
         sortOrder
     } = params;
+    
+    console.log(params);
 
-    // Build where conditions (no status filter anymore)
+    // Build where conditions
     const whereConditions: any[] = [];
 
     // Always filter by customer ID
     whereConditions.push({ customerId });
+
+    // ✅ ADD STATUS FILTERING HERE
+    // Filter by order status (based on order items)
+    if (status && status !== "all") {
+        // Find orders that have at least one item with the given status
+        const ordersWithStatus = await prisma.orderItem.findMany({
+            where: {
+                status: status as OrderStatus,
+                order: {
+                    customerId: customerId
+                }
+            },
+            select: { orderId: true },
+            distinct: ['orderId']
+        });
+        
+        const orderIds = ordersWithStatus.map(item => item.orderId);
+        
+        if (orderIds.length === 0) {
+            // No orders match the status filter
+            return {
+                success: true,
+                data: {
+                    orders: [],
+                    pagination: {
+                        total: 0,
+                        page,
+                        limit,
+                        totalPages: 0
+                    },
+                    stats: {
+                        total: 0,
+                        placed: 0,
+                        processing: 0,
+                        shipped: 0,
+                        delivered: 0,
+                        cancelled: 0
+                    },
+                    filters: {
+                        search,
+                        dateRange: { fromDate, toDate },
+                        amountRange: { minAmount, maxAmount }
+                    }
+                }
+            };
+        }
+        
+        whereConditions.push({ id: { in: orderIds } });
+    }
+
+    // ✅ OR use statuses array for multiple statuses
+    if (statuses && statuses.length > 0) {
+        const ordersWithStatus = await prisma.orderItem.findMany({
+            where: {
+                status: { in: statuses as OrderStatus[] },
+                order: {
+                    customerId: customerId
+                }
+            },
+            select: { orderId: true },
+            distinct: ['orderId']
+        });
+        
+        const orderIds = ordersWithStatus.map(item => item.orderId);
+        
+        if (orderIds.length === 0) {
+            return {
+                success: true,
+                data: {
+                    orders: [],
+                    pagination: {
+                        total: 0,
+                        page,
+                        limit,
+                        totalPages: 0
+                    },
+                    stats: {
+                        total: 0,
+                        placed: 0,
+                        processing: 0,
+                        shipped: 0,
+                        delivered: 0,
+                        cancelled: 0
+                    },
+                    filters: {
+                        search,
+                        dateRange: { fromDate, toDate },
+                        amountRange: { minAmount, maxAmount }
+                    }
+                }
+            };
+        }
+        
+        whereConditions.push({ id: { in: orderIds } });
+    }
 
     // Search filter (by order ID or medicine name)
     if (search) {
@@ -270,7 +369,7 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         AND: whereConditions
     };
 
-    // Build orderBy object (no status sorting)
+    // Build orderBy object
     const orderBy: any = {};
 
     const sortFieldMap: { [key: string]: string } = {
@@ -312,11 +411,10 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         prisma.order.count({ where })
     ]);
 
-    // Transform data for frontend (calculate overall status from items)
+    // Transform data for frontend
     const formattedOrders = orders.map(order => {
         const items = order.orderItems;
 
-        // Calculate overall order status from items
         let overallStatus = "PLACED";
         const statuses = items.map(i => i.status);
 
@@ -329,7 +427,7 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         return {
             id: order.id,
             createdAt: order.createdAt,
-            status: overallStatus,  // ✅ Calculated from items
+            status: overallStatus,
             totalAmount: order.totalAmount,
             shippingAddress: order.shippingAddress,
             phone: order.phone,
@@ -344,10 +442,29 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
                 imageUrl: item.medicine.imageUrl,
                 manufacturer: item.medicine.manufacturer,
                 requiresPrescription: item.medicine.requiresPrescription,
-                status: item.status  // ✅ Per-item status for frontend display
+                status: item.status
             }))
         };
     });
+
+    // Calculate stats
+    const allCustomerItems = await prisma.orderItem.findMany({
+        where: {
+            order: {
+                customerId: customerId
+            }
+        },
+        select: { status: true }
+    });
+
+    const stats = {
+        total: await prisma.order.count({ where: { customerId } }),
+        placed: allCustomerItems.filter(i => i.status === "PLACED").length,
+        processing: allCustomerItems.filter(i => i.status === "PROCESSING").length,
+        shipped: allCustomerItems.filter(i => i.status === "SHIPPED").length,
+        delivered: allCustomerItems.filter(i => i.status === "DELIVERED").length,
+        cancelled: allCustomerItems.filter(i => i.status === "CANCELLED").length
+    };
 
     return {
         success: true,
@@ -359,6 +476,7 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
                 limit,
                 totalPages: Math.ceil(total / limit)
             },
+            stats,
             filters: {
                 search,
                 dateRange: { fromDate, toDate },
@@ -427,7 +545,10 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             };
         }
 
-        // If seller is requesting, verify they have at least one item in this order
+        // Process order items - filter for seller if needed
+        let orderItems = result.orderItems;
+        let sellerSpecificStatus = "PLACED";
+
         if (sellerId) {
             const hasSellerItems = result.orderItems.some(
                 item => item.medicine.sellerId === sellerId
@@ -439,12 +560,34 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
                     message: "Unauthorized: This order does not contain your products"
                 };
             }
+
+            // Filter: Only show items belonging to this seller
+            orderItems = result.orderItems.filter(
+                item => item.medicine.sellerId === sellerId
+            );
+
+            // Calculate seller-specific status from filtered items
+            const statuses = orderItems.map(item => item.status);
+
+            if (statuses.every(s => s === "DELIVERED")) {
+                sellerSpecificStatus = "DELIVERED";
+            } else if (statuses.every(s => s === "CANCELLED")) {
+                sellerSpecificStatus = "CANCELLED";
+            } else if (statuses.some(s => s === "DELIVERED")) {
+                sellerSpecificStatus = "DELIVERED";
+            } else if (statuses.some(s => s === "SHIPPED")) {
+                sellerSpecificStatus = "SHIPPED";
+            } else if (statuses.some(s => s === "PROCESSING")) {
+                sellerSpecificStatus = "PROCESSING";
+            } else {
+                sellerSpecificStatus = "PLACED";
+            }
         }
 
-        // First, get all unique seller IDs to fetch seller info
-        const sellerIds = [...new Set(result.orderItems.map(item => item.medicine.sellerId))];
+        // Get unique seller IDs from filtered items only
+        const sellerIds = [...new Set(orderItems.map(item => item.medicine.sellerId))];
 
-        // Fetch seller names separately
+        // Fetch seller names
         const sellers = await prisma.seller.findMany({
             where: { userId: { in: sellerIds } },
             select: {
@@ -455,8 +598,8 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
 
         const sellerMap = new Map(sellers.map(s => [s.userId, s.storeName]));
 
-        // Group items by seller
-        const sellerGroups = result.orderItems.reduce((groups, item) => {
+        // Group items by seller (only filtered items)
+        const sellerGroups = orderItems.reduce((groups, item) => {
             const sellerId = item.medicine.sellerId;
             if (!groups[sellerId]) {
                 groups[sellerId] = {
@@ -480,7 +623,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
                 status: item.status
             });
 
-            // Update group status (most advanced status)
+            // Update group status
             const statusOrder = ["PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
             const currentIndex = statusOrder.indexOf(groups[sellerId].status);
             const itemIndex = statusOrder.indexOf(item.status);
@@ -491,7 +634,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             return groups;
         }, {} as Record<string, any>);
 
-        // Transform data for frontend
+        // Transform data for frontend - use filtered items
         const transformedData = {
             id: result.id,
             totalAmount: result.totalAmount,
@@ -502,8 +645,9 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             customerId: result.customerId,
             customer: result.customer,
             prescriptions: result.prescriptions,
-            sellerGroups: Object.values(sellerGroups), // Convert to array for frontend
-            items: result.orderItems.map(item => ({
+            sellerGroups: Object.values(sellerGroups),
+            status: sellerSpecificStatus, // ✅ Add seller-specific status
+            items: orderItems.map(item => ({
                 id: item.id,
                 medicineId: item.medicineId,
                 name: item.medicine.name,
@@ -514,7 +658,9 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
                 requiresPrescription: item.medicine.requiresPrescription,
                 sellerId: item.medicine.sellerId,
                 status: item.status
-            }))
+            })),
+            // Add seller-specific total
+            sellerTotal: orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
         };
 
         return {
@@ -692,7 +838,6 @@ const getSellerOrders = async (
         delivered: allSellerItems.filter(i => i.status === "DELIVERED").length,
         cancelled: allSellerItems.filter(i => i.status === "CANCELLED").length
     };
-
     return {
         success: true,
         data: {
