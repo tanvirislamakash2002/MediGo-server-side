@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { adminProfileService } from "./admin-profile.service";
 import { uploadMiddleware } from "../../upload/upload.controller";
+import { prisma } from "../../../lib/prisma";
 
 
 
@@ -18,7 +19,7 @@ const uploadAvatarHandler = async (
                 message: "Unauthorized"
             });
         }
-        
+
         const file = (req as any).file;
         if (!file) {
             return res.status(400).json({
@@ -26,13 +27,13 @@ const uploadAvatarHandler = async (
                 message: "No file uploaded"
             });
         }
-        
+
         const result = await adminProfileService.uploadAvatar(
             user.id,
             file.buffer,
             file.originalname
         );
-        
+
         if (result.success) {
             res.status(200).json(result);
         } else {
@@ -152,8 +153,7 @@ const terminateSession = async (req: Request, res: Response, next: NextFunction)
 const logoutOtherSessions = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        const currentSessionId = req.cookies["better-auth.session_token"] || "";
-
+        
         if (!user) {
             return res.status(401).json({
                 success: false,
@@ -161,9 +161,39 @@ const logoutOtherSessions = async (req: Request, res: Response, next: NextFuncti
             });
         }
 
-        const result = await adminProfileService.logoutOtherSessions(user.id, currentSessionId);
-        res.status(200).json(result);
+        // Get all sessions for this user, ordered by most recent
+        const userSessions = await prisma.session.findMany({
+            where: { userId: user.id },
+            orderBy: { createdAt: "desc" }
+        });
+
+        if (userSessions.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "No active sessions found"
+            });
+        }
+
+        // The most recent session is the current one
+        const currentSessionId = userSessions[0]!.id;
+
+        // Delete all other sessions
+        const result = await prisma.session.deleteMany({
+            where: {
+                userId: user.id,
+                id: { not: currentSessionId }
+            }
+        });
+
+        return res.status(200).json({
+            success: true,
+            data: { 
+                message: "Logged out from all other devices",
+                deletedCount: result.count
+            }
+        });
     } catch (error) {
+        console.error("Logout other sessions error:", error);
         next(error);
     }
 };
@@ -173,6 +203,7 @@ const getActivityLogs = async (req: Request, res: Response, next: NextFunction) 
         const user = req.user;
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
+        console.log('got---------',user,page,limit);
 
         if (!user) {
             return res.status(401).json({
@@ -266,7 +297,7 @@ const deleteAccount = async (req: Request, res: Response, next: NextFunction) =>
 export const adminProfileController = {
     getProfile,
     updateProfile,
-    uploadAvatar, 
+    uploadAvatar,
     removeAvatar,
     changePassword,
     getActiveSessions,

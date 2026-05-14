@@ -225,88 +225,113 @@ const terminateSession = async (sessionId: string, userId: string) => {
 
 // Logout all other sessions
 const logoutOtherSessions = async (userId: string, currentSessionId: string) => {
-    await prisma.session.deleteMany({
-        where: {
-            userId,
-            id: { not: currentSessionId }
-        }
-    });
-
-    return {
-        success: true,
-        data: { message: "Logged out from all other devices" }
-    };
-}
+    try {
+        console.log(`Logging out other sessions for user ${userId}, keeping session ${currentSessionId}`);
+        
+        const result = await prisma.session.deleteMany({
+            where: {
+                userId,
+                id: { not: currentSessionId }
+            }
+        });
+        
+        console.log(`Deleted ${result.count} sessions`);
+        
+        return {
+            success: true,
+            data: { 
+                message: "Logged out from all other devices",
+                deletedCount: result.count
+            }
+        };
+    } catch (error) {
+        console.error("Logout other sessions service error:", error);
+        return {
+            success: false,
+            message: error instanceof Error ? error.message : "Failed to logout other sessions"
+        };
+    }
+};
 
 // Get activity logs
 const getActivityLogs = async (userId: string, page: number = 1, limit: number = 50) => {
-    // For demonstration, we'll create activity logs from existing data
-    // In production, you'd have a dedicated ActivityLog table
+    try {
+        const skip = (page - 1) * limit;
+        
+        const activities: Array<{
+            id: string;
+            action: string;
+            details: string;
+            ipAddress: string;
+            status: "success" | "failed";
+            createdAt: Date;
+        }> = [];
 
-    const skip = (page - 1) * limit;
+        // Get user's login sessions
+        const loginSessions = await prisma.session.findMany({
+            where: { userId },
+            take: limit,
+            skip,
+            orderBy: { createdAt: "desc" },
+            select: {
+                id: true,
+                createdAt: true,
+                ipAddress: true,
+                userAgent: true
+            }
+        });
 
-    // Get recent orders (as example activities)
-    const recentOrders = await prisma.order.findMany({
-        where: { customerId: userId },
-        take: limit,
-        skip,
-        orderBy: { createdAt: "desc" },
-        select: {
-            id: true,
-            createdAt: true,
-            totalAmount: true,
-            status: true
-        }
-    });
-
-    // Get user actions from login sessions
-    const loginSessions = await prisma.session.findMany({
-        where: { userId },
-        take: limit,
-        skip,
-        orderBy: { createdAt: "desc" },
-        select: {
-            id: true,
-            createdAt: true,
-            ipAddress: true
-        }
-    });
-
-    // Combine and format activities
-    const activities: Array<{
-        id: string;
-        action: string;
-        details: string;
-        ipAddress: string;
-        status: "success" | "failed";
-        createdAt: Date;
-    }> = [
-            ...recentOrders.map(order => ({
-                id: `order-${order.id}`,
-                action: "Order Placed",
-                details: `Order #${order.id.slice(0, 8)} for $${order.totalAmount.toFixed(2)}`,
-                ipAddress: "System",
-                status: "success" as const,
-                createdAt: order.createdAt
-            })),
-            ...loginSessions.map(session => ({
+        // Add login activities
+        loginSessions.forEach(session => {
+            activities.push({
                 id: `login-${session.id}`,
                 action: "Login",
-                details: "Logged into account",
+                details: `Logged into account${session.userAgent ? ` from ${parseDevice(session.userAgent)}` : ''}`,
                 ipAddress: session.ipAddress || "Unknown",
-                status: "success" as const,
+                status: "success",
                 createdAt: session.createdAt
-            }))
-        ];
+            });
+        });
 
-    // Sort by date and paginate
-    activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        // Get profile update history (you'll need to store this in a separate table)
+        // For now, add a sample activity for profile updates if you have that data
+        
+        // Get password change history (you'll need to store this)
+        
+        // Sort by date
+        activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-    return {
-        success: true,
-        data: activities.slice(0, limit)
-    };
-}
+        // If no activities, return a message
+        if (activities.length === 0) {
+            return {
+                success: true,
+                data: [],
+                message: "No activity logs found"
+            };
+        }
+
+        return {
+            success: true,
+            data: activities.slice(0, limit)
+        };
+    } catch (error) {
+        console.error("Get activity logs error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch activity logs"
+        };
+    }
+};
+
+// Helper function to parse device from user agent
+const parseDevice = (userAgent: string): string => {
+    if (userAgent.includes("Windows")) return "Windows PC";
+    if (userAgent.includes("Mac")) return "Mac";
+    if (userAgent.includes("iPhone")) return "iPhone";
+    if (userAgent.includes("Android")) return "Android Device";
+    if (userAgent.includes("Linux")) return "Linux";
+    return "Unknown Device";
+};
 
 // Update preferences (store in user metadata or separate table)
 const updatePreferences = async (userId: string, preferences: any) => {
@@ -333,7 +358,7 @@ const exportActivityLogs = async (userId: string) => {
     // Convert to CSV
     const csv = [
         ["Date", "Action", "Details", "IP Address", "Status"],
-        ...logs.data.map((log: any) => [
+        ...logs.data!.map((log: any) => [
             new Date(log.createdAt).toISOString(),
             log.action,
             log.details,

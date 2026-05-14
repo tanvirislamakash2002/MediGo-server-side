@@ -139,6 +139,7 @@ export const getRecentUsers = async (): Promise<RecentUser[]> => {
         id: user.id,
         name: user.name,
         email: user.email,
+        image:user.image,
         role: user.role || "CUSTOMER",
         isActive: user.isActive ?? true,
         createdAt: user.createdAt

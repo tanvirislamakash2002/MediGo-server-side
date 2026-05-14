@@ -17,8 +17,8 @@ router.delete("/avatar", adminProfileController.removeAvatar);
 
 router.post("/change-password", adminProfileController.changePassword);
 router.get("/sessions", adminProfileController.getActiveSessions);
-router.delete("/sessions/:sessionId", adminProfileController.terminateSession);
 router.post("/sessions/logout-all", adminProfileController.logoutOtherSessions);
+router.delete("/sessions/:sessionId", adminProfileController.terminateSession);
 router.get("/activity-logs", adminProfileController.getActivityLogs);
 router.patch("/preferences", adminProfileController.updatePreferences);
 router.get("/activity-logs/export", adminProfileController.exportActivityLogs);

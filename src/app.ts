@@ -1,5 +1,6 @@
 import { toNodeHandler } from "better-auth/node";
 import express, { Application } from "express"
+import cookieParser from 'cookie-parser';
 import { auth } from "./lib/auth";
 import cors from "cors"
 import { medicineRouter } from "./modules/medicine/medicine.route";
@@ -49,7 +50,9 @@ app.use(
         exposedHeaders: ["Set-Cookie"],
     }),
 );
+app.use(cookieParser());
 app.use(express.json())
+app.use(express.urlencoded({ extended: true }));
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
 

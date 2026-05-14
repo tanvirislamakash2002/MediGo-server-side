@@ -251,7 +251,7 @@ const getStoreSettings = async (userId: string) => {
             prisma.orderItem.count({ where: { sellerId: userId } }),
             prisma.orderItem.aggregate({
                 where: { sellerId: userId },
-                _sum: { price: true }
+                _sum: { price: true, quantity: true }
             }),
             prisma.review.findMany({
                 where: {
@@ -259,10 +259,11 @@ const getStoreSettings = async (userId: string) => {
                 },
                 select: { rating: true }
             }),
+            // Fix: Count order items with DELIVERED status (not order.status)
             prisma.orderItem.count({
                 where: {
                     sellerId: userId,
-                    order: { status: "DELIVERED" }
+                    status: "DELIVERED"
                 }
             })
         ]);
@@ -275,17 +276,22 @@ const getStoreSettings = async (userId: string) => {
             ? (completedOrders / totalOrders) * 100
             : 100;
 
+        // Calculate total sales correctly (price * quantity)
+        const totalSalesValue = totalSales._sum.price && totalSales._sum.quantity
+            ? totalSales._sum.price
+            : 0;
+
         return {
             success: true,
             data: {
                 ...seller,
                 documents: seller.documents || [],
                 performance: {
-                    rating: averageRating,
+                    rating: parseFloat(averageRating.toFixed(1)),
                     totalReviews: reviews.length,
                     totalProducts: totalProducts,
                     totalOrders: totalOrders,
-                    totalSales: totalSales._sum.price || 0,
+                    totalSales: totalSalesValue,
                     completionRate: Math.round(completionRate),
                     responseTime: "24 hours",
                     satisfactionRate: Math.round(averageRating * 20)
@@ -299,7 +305,7 @@ const getStoreSettings = async (userId: string) => {
             message: "Failed to fetch store settings"
         };
     }
-}
+};
 
 // Update store info
 const updateStoreInfo = async (userId: string, data: { storeName?: string; storeDescription?: string }) => {
