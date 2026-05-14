@@ -2,6 +2,7 @@ export interface User {
     id: string;
     name: string;
     email: string;
+    image?: string | null;
     phone?: string;
     address?: string;
     role: string;

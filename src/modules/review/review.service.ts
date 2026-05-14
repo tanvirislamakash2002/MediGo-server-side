@@ -27,13 +27,15 @@ const createReview = async (data: CreateReviewInput) => {
             };
         }
 
-        // Check if user has purchased this medicine (optional but recommended)
-        const hasPurchased = await prisma.orderItem.findFirst({
+        // Check if user has purchased and received this medicine
+        const hasPurchased = await prisma.order.findFirst({
             where: {
-                medicineId: data.medicineId,
-                order: {
-                    customerId: data.customerId,
-                    status: "DELIVERED"
+                customerId: data.customerId,
+                orderItems: {
+                    some: {
+                        medicineId: data.medicineId,
+                        status: "DELIVERED"
+                    }
                 }
             }
         });
@@ -107,6 +109,7 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
             }),
             prisma.review.count({ where: { customerId } })
         ]);
+
         const transformedReviews = reviews.map(review => ({
             id: review.id,
             medicineId: review.medicineId,
@@ -116,12 +119,16 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
             comment: review.comment,
             createdAt: review.createdAt,
             updatedAt: review.updatedAt,
+            status: review.status, // Add status
+            suspendReason: review.suspendReason, // Add suspend reason
+            suspendedAt: review.suspendedAt, // Add suspension date
             response: review.response ? {
                 id: review.response.id,
                 comment: review.response.comment,
                 createdAt: review.response.createdAt,
             } : null,
         }));
+
         return {
             success: true,
             data: {
@@ -373,14 +380,22 @@ const getUserReviewsForOrder = async (customerId: string, medicineIds: string[])
                 medicineId: true,
                 rating: true,
                 comment: true,
-                createdAt: true
+                createdAt: true,
+                status: true, // Add status
+                suspendReason: true // Add suspend reason
             }
         });
 
         // Convert to object for easy lookup
         const reviewsMap: Record<string, any> = {};
         reviews.forEach(review => {
-            reviewsMap[review.medicineId] = review;
+            reviewsMap[review.medicineId] = {
+                rating: review.rating,
+                comment: review.comment,
+                createdAt: review.createdAt,
+                status: review.status,
+                suspendReason: review.suspendReason
+            };
         });
 
         return {
@@ -517,6 +532,8 @@ const getSellerReviews = async (
             rating: review.rating,
             comment: review.comment,
             createdAt: review.createdAt,
+            status: review.status,
+            suspendReason: review.suspendReason,
             customer: {
                 id: review.customer.id,
                 name: review.customer.name,
@@ -796,7 +813,7 @@ const getAllReviewsForAdmin = async (
                             imageUrl: true,
                             price: true,
                             sellerId: true,
-                            seller: { 
+                            seller: {
                                 select: {
                                     id: true,
                                     name: true,
@@ -1021,10 +1038,10 @@ const updateReviewStatus = async (
 
         if (status === "SUSPENDED") {
             updateData.suspendReason = suspendReason || null;
-            updateData.suspendedAt = new Date();  
+            updateData.suspendedAt = new Date();
         } else {
             updateData.suspendReason = null;
-            updateData.suspendedAt = null;  
+            updateData.suspendedAt = null;
         }
 
         // Update review status

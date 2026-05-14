@@ -219,7 +219,6 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         sortOrder
     } = params;
     
-    console.log(params);
 
     // Build where conditions
     const whereConditions: any[] = [];
@@ -227,7 +226,6 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
     // Always filter by customer ID
     whereConditions.push({ customerId });
 
-    // ✅ ADD STATUS FILTERING HERE
     // Filter by order status (based on order items)
     if (status && status !== "all") {
         // Find orders that have at least one item with the given status
@@ -547,7 +545,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
 
         // Process order items - filter for seller if needed
         let orderItems = result.orderItems;
-        let sellerSpecificStatus = "PLACED";
+        let overallStatus = "PLACED";
 
         if (sellerId) {
             const hasSellerItems = result.orderItems.some(
@@ -565,38 +563,76 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             orderItems = result.orderItems.filter(
                 item => item.medicine.sellerId === sellerId
             );
+        }
 
-            // Calculate seller-specific status from filtered items
-            const statuses = orderItems.map(item => item.status);
-
-            if (statuses.every(s => s === "DELIVERED")) {
-                sellerSpecificStatus = "DELIVERED";
-            } else if (statuses.every(s => s === "CANCELLED")) {
-                sellerSpecificStatus = "CANCELLED";
-            } else if (statuses.some(s => s === "DELIVERED")) {
-                sellerSpecificStatus = "DELIVERED";
-            } else if (statuses.some(s => s === "SHIPPED")) {
-                sellerSpecificStatus = "SHIPPED";
-            } else if (statuses.some(s => s === "PROCESSING")) {
-                sellerSpecificStatus = "PROCESSING";
-            } else {
-                sellerSpecificStatus = "PLACED";
-            }
+        // Calculate overall status from the current orderItems (filtered or all)
+        const statuses = orderItems.map(item => item.status);
+        
+        if (statuses.every(s => s === "DELIVERED")) {
+            overallStatus = "DELIVERED";
+        } else if (statuses.every(s => s === "CANCELLED")) {
+            overallStatus = "CANCELLED";
+        } else if (statuses.some(s => s === "DELIVERED")) {
+            overallStatus = "PARTIALLY_DELIVERED";
+        } else if (statuses.some(s => s === "SHIPPED")) {
+            overallStatus = "PARTIALLY_SHIPPED";
+        } else if (statuses.some(s => s === "PROCESSING")) {
+            overallStatus = "PARTIALLY_PROCESSING";
+        } else {
+            overallStatus = "PLACED";
         }
 
         // Get unique seller IDs from filtered items only
         const sellerIds = [...new Set(orderItems.map(item => item.medicine.sellerId))];
 
-        // Fetch seller names
-        const sellers = await prisma.seller.findMany({
+        // Fetch sellers with their user info in one query
+        const sellersWithUsers = await prisma.seller.findMany({
             where: { userId: { in: sellerIds } },
-            select: {
-                userId: true,
-                storeName: true,
+            include: {
+                user: {
+                    select: {
+                        name: true
+                    }
+                }
             }
         });
 
-        const sellerMap = new Map(sellers.map(s => [s.userId, s.storeName]));
+        // Create map with seller info (store name or user name)
+        const sellerInfoMap = new Map();
+        sellersWithUsers.forEach(seller => {
+            sellerInfoMap.set(seller.userId, {
+                storeName: seller.storeName,
+                userName: seller.user.name
+            });
+        });
+
+        // For sellers without a seller record (fallback)
+        const usersWithoutSeller = await prisma.user.findMany({
+            where: { 
+                id: { in: sellerIds },
+                seller: null
+            },
+            select: {
+                id: true,
+                name: true
+            }
+        });
+        usersWithoutSeller.forEach(user => {
+            if (!sellerInfoMap.has(user.id)) {
+                sellerInfoMap.set(user.id, {
+                    storeName: null,
+                    userName: user.name
+                });
+            }
+        });
+
+        // Helper function to get seller name
+        const getSellerName = (sellerId: string) => {
+            const info = sellerInfoMap.get(sellerId);
+            if (info?.storeName) return info.storeName;
+            if (info?.userName) return info.userName;
+            return `Seller ${sellerId.slice(0, 8)}`;
+        };
 
         // Group items by seller (only filtered items)
         const sellerGroups = orderItems.reduce((groups, item) => {
@@ -604,7 +640,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             if (!groups[sellerId]) {
                 groups[sellerId] = {
                     sellerId: sellerId,
-                    sellerName: sellerMap.get(sellerId) || "Unknown Seller",
+                    sellerName: getSellerName(sellerId),
                     status: item.status,
                     items: []
                 };
@@ -620,6 +656,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
                 manufacturer: item.medicine.manufacturer,
                 requiresPrescription: item.medicine.requiresPrescription,
                 sellerId: item.medicine.sellerId,
+                sellerName: getSellerName(sellerId),
                 status: item.status
             });
 
@@ -646,7 +683,7 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
             customer: result.customer,
             prescriptions: result.prescriptions,
             sellerGroups: Object.values(sellerGroups),
-            status: sellerSpecificStatus, // ✅ Add seller-specific status
+            status: overallStatus, // Use calculated overallStatus
             items: orderItems.map(item => ({
                 id: item.id,
                 medicineId: item.medicineId,
@@ -657,9 +694,9 @@ const getOrderById = async (orderId: string, customerId?: string, sellerId?: str
                 manufacturer: item.medicine.manufacturer,
                 requiresPrescription: item.medicine.requiresPrescription,
                 sellerId: item.medicine.sellerId,
+                sellerName: getSellerName(item.medicine.sellerId),
                 status: item.status
             })),
-            // Add seller-specific total
             sellerTotal: orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
         };
 
