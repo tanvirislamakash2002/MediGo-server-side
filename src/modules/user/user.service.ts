@@ -528,8 +528,6 @@ const deleteUser = async (userId: string) => {
         });
 
         if (orderCount > 0) {
-            // Alternative: Soft delete or warn about orders
-            // For now, we'll allow deletion but you might want to handle differently
             console.log(`User ${userId} has ${orderCount} orders. Deleting user will also delete orders due to cascade.`);
         }
 

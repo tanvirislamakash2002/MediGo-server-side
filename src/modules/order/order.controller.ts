@@ -215,7 +215,7 @@ const getSellerOrders = async (req: Request, res: Response, next: NextFunction) 
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
         // Get sorting params
-        const sortBy = req.query.sortBy as string || "createdAt";
+        const sort = req.query.sort as string || "createdAt";
         const sortOrder = req.query.sortOrder as string || "desc";
 
         // Get filter params
@@ -225,19 +225,19 @@ const getSellerOrders = async (req: Request, res: Response, next: NextFunction) 
         const toDate = req.query.toDate ? new Date(req.query.toDate as string) : undefined;
 
         // Map frontend sort value to backend
-        let sortField = sortBy;
-        let sortDir = sortOrder;
+        let sortField = "createdAt";
+        let sortDir = "desc";
 
-        if (sortBy === "newest") {
+        if (sort === "newest") {
             sortField = "createdAt";
             sortDir = "desc";
-        } else if (sortBy === "oldest") {
+        } else if (sort === "oldest") {
             sortField = "createdAt";
             sortDir = "asc";
-        } else if (sortBy === "highest") {
+        } else if (sort === "highest") {
             sortField = "totalAmount";
             sortDir = "desc";
-        } else if (sortBy === "lowest") {
+        } else if (sort === "lowest") {
             sortField = "totalAmount";
             sortDir = "asc";
         }

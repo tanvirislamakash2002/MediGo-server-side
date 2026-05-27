@@ -592,9 +592,9 @@ const closeStore = async (userId: string, reason?: string) => {
 
 const deleteAccount = async (userId: string, reason?: string) => {
     try {
-        if (reason) {
-            console.log(`Seller account deletion requested for ${userId}. Reason: ${reason}`);
-        }
+        // if (reason) {
+        //     console.log(`Seller account deletion requested for ${userId}. Reason: ${reason}`);
+        // }
 
         await prisma.user.delete({
             where: { id: userId }

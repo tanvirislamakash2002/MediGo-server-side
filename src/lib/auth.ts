@@ -21,16 +21,18 @@ export const auth = betterAuth({
     plugins: [
         bearer(),
     ],
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL: process.env.BETTER_AUTH_URL || "https://medigo1.vercel.app",
     trustedOrigins: [
         "http://localhost:3000",
         "https://medigo1.vercel.app",
+        "https://medigo-server-1.vercel.app",
+        "https://medigo1.vercel.app/api/auth/callback/google"
     ],
     cookie: {
         name: "better-auth",
         attributes: {
             // For localhost: use 'lax', for production: use 'none'
-            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            sameSite: "none",
             // For localhost: false, for production: true
             secure: process.env.NODE_ENV === "production",
         }
@@ -200,13 +202,13 @@ export const auth = betterAuth({
     },
     socialProviders: {
         google: {
-            prompt: "select_account consent",
+            prompt: "select_account consent",  
             accessType: "offline",
             clientId: process.env.GOOGLE_CLIENT_ID as string,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
         }
     },
-        session: {
+    session: {
         cookieCache: {
             enabled: true,
             maxAge: 5 * 60, // 5 minutes
@@ -216,7 +218,7 @@ export const auth = betterAuth({
         cookiePrefix: "better-auth",
         useSecureCookies: process.env.NODE_ENV === "production",
         crossSubDomainCookies: {
-            enabled: false,
+            enabled: true,
         },
         disableCSRFCheck: true,
     },

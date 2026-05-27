@@ -226,7 +226,6 @@ const terminateSession = async (sessionId: string, userId: string) => {
 // Logout all other sessions
 const logoutOtherSessions = async (userId: string, currentSessionId: string) => {
     try {
-        console.log(`Logging out other sessions for user ${userId}, keeping session ${currentSessionId}`);
         
         const result = await prisma.session.deleteMany({
             where: {
@@ -235,7 +234,6 @@ const logoutOtherSessions = async (userId: string, currentSessionId: string) => 
             }
         });
         
-        console.log(`Deleted ${result.count} sessions`);
         
         return {
             success: true,
@@ -411,10 +409,10 @@ const exportAccountData = async (userId: string) => {
 
 // Delete account
 const deleteAccount = async (userId: string, reason?: string) => {
-    // Log deletion reason (in production, save to audit log)
-    if (reason) {
-        console.log(`Account deletion requested for ${userId}. Reason: ${reason}`);
-    }
+
+    // if (reason) {
+    //     console.log(`Account deletion requested for ${userId}. Reason: ${reason}`);
+    // }
 
     // Delete user and all associated data
     await prisma.user.delete({

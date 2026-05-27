@@ -4,11 +4,12 @@ import {
   auth,
   prisma,
   prismaNamespace_exports
-} from "./chunk-EUNGADL2.js";
+} from "./chunk-WBGLL5EH.js";
 
 // src/app.ts
 import { toNodeHandler } from "better-auth/node";
 import express13 from "express";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 
 // src/modules/medicine/medicine.route.ts
@@ -31,12 +32,14 @@ var createReview = async (data) => {
         message: "You have already reviewed this medicine"
       };
     }
-    const hasPurchased = await prisma.orderItem.findFirst({
+    const hasPurchased = await prisma.order.findFirst({
       where: {
-        medicineId: data.medicineId,
-        order: {
-          customerId: data.customerId,
-          status: "DELIVERED"
+        customerId: data.customerId,
+        orderItems: {
+          some: {
+            medicineId: data.medicineId,
+            status: "DELIVERED"
+          }
         }
       }
     });
@@ -114,6 +117,12 @@ var getMyReviews = async (customerId, page = 1, limit = 10) => {
       comment: review.comment,
       createdAt: review.createdAt,
       updatedAt: review.updatedAt,
+      status: review.status,
+      // Add status
+      suspendReason: review.suspendReason,
+      // Add suspend reason
+      suspendedAt: review.suspendedAt,
+      // Add suspension date
       response: review.response ? {
         id: review.response.id,
         comment: review.response.comment,
@@ -348,12 +357,22 @@ var getUserReviewsForOrder = async (customerId, medicineIds) => {
         medicineId: true,
         rating: true,
         comment: true,
-        createdAt: true
+        createdAt: true,
+        status: true,
+        // Add status
+        suspendReason: true
+        // Add suspend reason
       }
     });
     const reviewsMap = {};
     reviews.forEach((review) => {
-      reviewsMap[review.medicineId] = review;
+      reviewsMap[review.medicineId] = {
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt,
+        status: review.status,
+        suspendReason: review.suspendReason
+      };
     });
     return {
       success: true,
@@ -459,6 +478,8 @@ var getSellerReviews = async (sellerId, page = 1, limit = 10, rating, productId,
       rating: review.rating,
       comment: review.comment,
       createdAt: review.createdAt,
+      status: review.status,
+      suspendReason: review.suspendReason,
       customer: {
         id: review.customer.id,
         name: review.customer.name,
@@ -1666,7 +1687,7 @@ var medicineController = {
 var betterAuth;
 var loadAuth = async () => {
   if (!betterAuth) {
-    const authModule = await import("./auth-GZTUVAON.js");
+    const authModule = await import("./auth-TMGAVEMW.js");
     betterAuth = await authModule.auth;
   }
   return betterAuth;
@@ -1709,7 +1730,7 @@ var auth_default = auth2;
 var betterAuth2;
 var loadAuth2 = async () => {
   if (!betterAuth2) {
-    const authModule = await import("./auth-GZTUVAON.js");
+    const authModule = await import("./auth-TMGAVEMW.js");
     betterAuth2 = await authModule.auth;
   }
   return betterAuth2;
@@ -1799,7 +1820,7 @@ var getAllCategories = async (params) => {
     ];
   }
   let orderBy = {};
-  const sort = params?.sort || "name";
+  const sort = params?.sort || "newest";
   switch (sort) {
     case "name":
       orderBy = { name: "asc" };
@@ -2424,7 +2445,7 @@ var getOrderById = async (orderId, customerId, sellerId) => {
       };
     }
     let orderItems = result.orderItems;
-    let sellerSpecificStatus = "PLACED";
+    let overallStatus = "PLACED";
     if (sellerId) {
       const hasSellerItems = result.orderItems.some(
         (item) => item.medicine.sellerId === sellerId
@@ -2438,20 +2459,20 @@ var getOrderById = async (orderId, customerId, sellerId) => {
       orderItems = result.orderItems.filter(
         (item) => item.medicine.sellerId === sellerId
       );
-      const statuses = orderItems.map((item) => item.status);
-      if (statuses.every((s) => s === "DELIVERED")) {
-        sellerSpecificStatus = "DELIVERED";
-      } else if (statuses.every((s) => s === "CANCELLED")) {
-        sellerSpecificStatus = "CANCELLED";
-      } else if (statuses.some((s) => s === "DELIVERED")) {
-        sellerSpecificStatus = "DELIVERED";
-      } else if (statuses.some((s) => s === "SHIPPED")) {
-        sellerSpecificStatus = "SHIPPED";
-      } else if (statuses.some((s) => s === "PROCESSING")) {
-        sellerSpecificStatus = "PROCESSING";
-      } else {
-        sellerSpecificStatus = "PLACED";
-      }
+    }
+    const statuses = orderItems.map((item) => item.status);
+    if (statuses.every((s) => s === "DELIVERED")) {
+      overallStatus = "DELIVERED";
+    } else if (statuses.every((s) => s === "CANCELLED")) {
+      overallStatus = "CANCELLED";
+    } else if (statuses.some((s) => s === "DELIVERED")) {
+      overallStatus = "PARTIALLY_DELIVERED";
+    } else if (statuses.some((s) => s === "SHIPPED")) {
+      overallStatus = "PARTIALLY_SHIPPED";
+    } else if (statuses.some((s) => s === "PROCESSING")) {
+      overallStatus = "PARTIALLY_PROCESSING";
+    } else {
+      overallStatus = "PLACED";
     }
     const sellerIds = [...new Set(orderItems.map((item) => item.medicine.sellerId))];
     const sellersWithUsers = await prisma.seller.findMany({
@@ -2537,7 +2558,8 @@ var getOrderById = async (orderId, customerId, sellerId) => {
       customer: result.customer,
       prescriptions: result.prescriptions,
       sellerGroups: Object.values(sellerGroups),
-      status: sellerSpecificStatus,
+      status: overallStatus,
+      // Use calculated overallStatus
       items: orderItems.map((item) => ({
         id: item.id,
         medicineId: item.medicineId,
@@ -2611,7 +2633,15 @@ var getSellerOrders = async (sellerId, params) => {
   const total = await prisma.orderItem.count({
     where: { AND: whereConditions }
   });
-  const orderItems = await prisma.orderItem.findMany({
+  let dbOrderBy = {};
+  if (sortBy === "newest") {
+    dbOrderBy = { order: { createdAt: "desc" } };
+  } else if (sortBy === "oldest") {
+    dbOrderBy = { order: { createdAt: "asc" } };
+  } else {
+    dbOrderBy = { order: { createdAt: "desc" } };
+  }
+  let orderItems = await prisma.orderItem.findMany({
     where: { AND: whereConditions },
     include: {
       order: {
@@ -2637,11 +2667,7 @@ var getSellerOrders = async (sellerId, params) => {
         }
       }
     },
-    orderBy: {
-      order: {
-        createdAt: sortBy === "newest" || sortBy === "oldest" ? "desc" : "asc"
-      }
-    },
+    orderBy: dbOrderBy,
     skip,
     take: limit
   });
@@ -2668,18 +2694,13 @@ var getSellerOrders = async (sellerId, params) => {
       imageUrl: item.medicine.imageUrl,
       manufacturer: item.medicine.manufacturer,
       status: item.status
-      // ✅ Each item has its own status
     });
   });
-  const orders = Array.from(ordersMap.values());
+  let orders = Array.from(ordersMap.values());
   if (sortBy === "highest") {
-    orders.sort((a, b) => sortOrder === "desc" ? b.totalAmount - a.totalAmount : a.totalAmount - b.totalAmount);
+    orders.sort((a, b) => b.totalAmount - a.totalAmount);
   } else if (sortBy === "lowest") {
-    orders.sort((a, b) => sortOrder === "desc" ? b.totalAmount - a.totalAmount : a.totalAmount - b.totalAmount);
-  } else if (sortBy === "oldest") {
-    orders.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  } else {
-    orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    orders.sort((a, b) => a.totalAmount - b.totalAmount);
   }
   const allSellerItems = await prisma.orderItem.findMany({
     where: { sellerId },
@@ -2974,7 +2995,6 @@ var getAllOrders = async (params) => {
       id: order.id,
       createdAt: order.createdAt,
       status: overallStatus,
-      // ✅ Calculated from items
       totalAmount: order.totalAmount,
       shippingAddress: order.shippingAddress,
       phone: order.phone,
@@ -2990,7 +3010,6 @@ var getAllOrders = async (params) => {
         manufacturer: item.medicine.manufacturer,
         requiresPrescription: item.medicine.requiresPrescription,
         status: item.status
-        // ✅ Per-item status for detail view
       }))
     };
   });
@@ -3294,24 +3313,24 @@ var getSellerOrders2 = async (req, res, next) => {
     }
     const page = req.query.page ? parseInt(req.query.page) : 1;
     const limit = req.query.limit ? parseInt(req.query.limit) : 10;
-    const sortBy = req.query.sortBy || "createdAt";
+    const sort = req.query.sort || "createdAt";
     const sortOrder = req.query.sortOrder || "desc";
     const status = req.query.status;
     const search = req.query.search;
     const fromDate = req.query.fromDate ? new Date(req.query.fromDate) : void 0;
     const toDate = req.query.toDate ? new Date(req.query.toDate) : void 0;
-    let sortField = sortBy;
-    let sortDir = sortOrder;
-    if (sortBy === "newest") {
+    let sortField = "createdAt";
+    let sortDir = "desc";
+    if (sort === "newest") {
       sortField = "createdAt";
       sortDir = "desc";
-    } else if (sortBy === "oldest") {
+    } else if (sort === "oldest") {
       sortField = "createdAt";
       sortDir = "asc";
-    } else if (sortBy === "highest") {
+    } else if (sort === "highest") {
       sortField = "totalAmount";
       sortDir = "desc";
-    } else if (sortBy === "lowest") {
+    } else if (sort === "lowest") {
       sortField = "totalAmount";
       sortDir = "asc";
     }
@@ -5123,250 +5142,62 @@ var userRouter = router5;
 // src/modules/dashboard/dashboard.route.ts
 import express6 from "express";
 
-// src/modules/dashboard/dashboard.service.ts
-var dashboardService = {
-  // Admin Dashboard Stats
-  getAdminDashboardStats: async (range = "week") => {
-    const now = /* @__PURE__ */ new Date();
-    let startDate;
-    switch (range) {
-      case "today":
-        startDate = new Date(now);
-        startDate.setHours(0, 0, 0, 0);
-        break;
-      case "week":
-        startDate = new Date(now);
-        startDate.setDate(now.getDate() - 7);
-        break;
-      case "month":
-        startDate = new Date(now);
-        startDate.setMonth(now.getMonth() - 1);
-        break;
-      case "year":
-        startDate = new Date(now);
-        startDate.setFullYear(now.getFullYear() - 1);
-        break;
-      default:
-        startDate = new Date(now);
-        startDate.setDate(now.getDate() - 7);
-    }
-    const daysDiff = Math.ceil((now.getTime() - startDate.getTime()) / (1e3 * 60 * 60 * 24));
-    const previousStartDate = new Date(startDate);
-    previousStartDate.setDate(previousStartDate.getDate() - daysDiff);
-    const [totalUsers, previousTotalUsers] = await Promise.all([
-      prisma.user.count(),
-      prisma.user.count({ where: { createdAt: { lt: startDate } } })
-    ]);
-    const [totalOrders, previousTotalOrders] = await Promise.all([
-      prisma.order.count(),
-      prisma.order.count({ where: { createdAt: { lt: startDate } } })
-    ]);
-    const [pendingOrders, previousPendingOrders] = await Promise.all([
-      prisma.order.count({ where: { status: OrderStatus.PLACED } }),
-      prisma.order.count({
-        where: {
-          status: OrderStatus.PLACED,
-          createdAt: { lt: startDate }
-        }
-      })
-    ]);
-    const [totalRevenue, previousTotalRevenue] = await Promise.all([
-      prisma.order.aggregate({ _sum: { totalAmount: true } }),
-      prisma.order.aggregate({
-        where: { createdAt: { lt: startDate } },
-        _sum: { totalAmount: true }
-      })
-    ]);
-    const [lowStockItems, previousLowStockItems] = await Promise.all([
-      prisma.medicine.count({ where: { stock: { lt: 10 } } }),
-      prisma.medicine.count({
-        where: {
-          stock: { lt: 10 },
-          createdAt: { lt: startDate }
-        }
-      })
-    ]);
-    const [totalProducts, previousTotalProducts] = await Promise.all([
-      prisma.medicine.count(),
-      prisma.medicine.count({ where: { createdAt: { lt: startDate } } })
-    ]);
-    const calculateChange = (current, previous) => {
-      if (previous === 0) return current > 0 ? 100 : 0;
-      return Math.round((current - previous) / previous * 100);
-    };
-    const revenueData = await getRevenueData(startDate, now);
-    const orderStatusData = await getOrderStatusDistribution();
-    const recentOrders = await getRecentOrders();
-    const recentUsers = await getRecentUsers();
-    const alerts = await getAlerts();
-    const platformStats = await getPlatformStats(totalOrders);
-    const topProducts = await getTopProducts();
-    const topSellers = await getTopSellers();
-    const recentActivities = await getRecentActivities();
-    const systemHealth = await getSystemHealth();
-    return {
-      success: true,
-      data: {
-        metrics: {
-          totalUsers: { value: totalUsers, change: calculateChange(totalUsers, previousTotalUsers) },
-          totalOrders: { value: totalOrders, change: calculateChange(totalOrders, previousTotalOrders) },
-          totalRevenue: {
-            value: totalRevenue._sum.totalAmount || 0,
-            change: calculateChange(
-              totalRevenue._sum.totalAmount || 0,
-              previousTotalRevenue._sum.totalAmount || 0
-            )
-          },
-          pendingOrders: { value: pendingOrders, change: calculateChange(pendingOrders, previousPendingOrders) },
-          lowStockItems: { value: lowStockItems, change: calculateChange(lowStockItems, previousLowStockItems) },
-          totalProducts: { value: totalProducts, change: calculateChange(totalProducts, previousTotalProducts) }
-        },
-        revenueData,
-        orderStatusData,
-        recentOrders,
-        recentUsers,
-        alerts,
-        platformStats,
-        topProducts,
-        topSellers,
-        recentActivities,
-        systemHealth
-      }
-    };
-  },
-  // Seller Dashboard Stats
-  getSellerDashboardStats: async (sellerId, range = "week") => {
-    const now = /* @__PURE__ */ new Date();
-    let startDate;
-    switch (range) {
-      case "today":
-        startDate = new Date(now);
-        startDate.setHours(0, 0, 0, 0);
-        break;
-      case "week":
-        startDate = new Date(now);
-        startDate.setDate(now.getDate() - 7);
-        break;
-      case "month":
-        startDate = new Date(now);
-        startDate.setMonth(now.getMonth() - 1);
-        break;
-      case "year":
-        startDate = new Date(now);
-        startDate.setFullYear(now.getFullYear() - 1);
-        break;
-      default:
-        startDate = new Date(now);
-        startDate.setDate(now.getDate() - 7);
-    }
-    const daysDiff = Math.ceil((now.getTime() - startDate.getTime()) / (1e3 * 60 * 60 * 24));
-    const previousStartDate = new Date(startDate);
-    previousStartDate.setDate(previousStartDate.getDate() - daysDiff);
-    const sellerProducts = await prisma.medicine.findMany({
-      where: { sellerId },
-      select: { id: true }
-    });
-    const productIds = sellerProducts.map((p) => p.id);
-    const sellerOrders = await prisma.orderItem.findMany({
-      where: {
-        medicineId: { in: productIds }
-      },
-      include: {
-        order: true
-      }
-    });
-    const ordersInRange = sellerOrders.filter((oi) => oi.order.createdAt >= startDate);
-    const previousOrders = sellerOrders.filter((oi) => oi.order.createdAt < startDate && oi.order.createdAt >= previousStartDate);
-    const totalSales = ordersInRange.reduce((sum, oi) => sum + oi.price * oi.quantity, 0);
-    const previousTotalSales = previousOrders.reduce((sum, oi) => sum + oi.price * oi.quantity, 0);
-    const totalOrdersCount = new Set(ordersInRange.map((oi) => oi.orderId)).size;
-    const previousTotalOrdersCount = new Set(previousOrders.map((oi) => oi.orderId)).size;
-    const totalProductsCount = sellerProducts.length;
-    const previousTotalProductsCount = await prisma.medicine.count({
-      where: {
-        sellerId,
-        createdAt: { lt: startDate }
-      }
-    });
-    const lowStockItems = await prisma.medicine.count({
-      where: {
-        sellerId,
-        stock: { lt: 10 }
-      }
-    });
-    const previousLowStockItems = await prisma.medicine.count({
-      where: {
-        sellerId,
-        stock: { lt: 10 },
-        createdAt: { lt: startDate }
-      }
-    });
-    const averageOrderValue = totalOrdersCount > 0 ? totalSales / totalOrdersCount : 0;
-    const previousAverageOrderValue = previousTotalOrdersCount > 0 ? previousTotalSales / previousTotalOrdersCount : 0;
-    const averageRating = 4.5;
-    const calculateChange = (current, previous) => {
-      if (previous === 0) return current > 0 ? 100 : 0;
-      return Math.round((current - previous) / previous * 100);
-    };
-    const salesData = await getSellerSalesData(sellerId, startDate, now);
-    const recentOrders = await getSellerRecentOrders(sellerId);
-    const lowStockProducts = await prisma.medicine.findMany({
-      where: {
-        sellerId,
-        stock: { lt: 10 }
-      },
-      orderBy: { stock: "asc" },
-      take: 10
-    });
-    const topProducts = await getSellerTopProducts(sellerId);
-    const recentReviews = await getSellerRecentReviews(sellerId);
-    const inventorySummary = await getSellerInventorySummary(sellerId);
-    const categorySales = await getSellerCategorySales(sellerId);
-    const storePerformance = await getSellerStorePerformance(sellerId);
-    const recentActivities = await getSellerRecentActivities(sellerId);
-    const recommendations = getSellerRecommendations(sellerId, lowStockItems, totalProductsCount);
-    return {
-      success: true,
-      data: {
-        metrics: {
-          totalSales: {
-            value: totalSales,
-            change: calculateChange(totalSales, previousTotalSales)
-          },
-          totalOrders: {
-            value: totalOrdersCount,
-            change: calculateChange(totalOrdersCount, previousTotalOrdersCount)
-          },
-          totalProducts: {
-            value: totalProductsCount,
-            change: calculateChange(totalProductsCount, previousTotalProductsCount)
-          },
-          lowStockItems: {
-            value: lowStockItems,
-            change: calculateChange(lowStockItems, previousLowStockItems)
-          },
-          averageOrderValue: {
-            value: averageOrderValue,
-            change: calculateChange(averageOrderValue, previousAverageOrderValue)
-          },
-          averageRating: {
-            value: averageRating,
-            change: 0
-          }
-        },
-        salesData,
-        recentOrders,
-        lowStockProducts,
-        topProducts,
-        recentReviews,
-        inventorySummary,
-        categorySales,
-        storePerformance,
-        recentActivities,
-        recommendations
-      }
-    };
+// src/modules/dashboard/dashboard.utils.ts
+var calculateChange = (current, previous) => {
+  if (previous === 0) return current > 0 ? 100 : 0;
+  return Math.round((current - previous) / previous * 100);
+};
+var getDateRange = (range) => {
+  const now = /* @__PURE__ */ new Date();
+  let startDate;
+  switch (range) {
+    case "today":
+      startDate = new Date(now);
+      startDate.setHours(0, 0, 0, 0);
+      break;
+    case "week":
+      startDate = new Date(now);
+      startDate.setDate(now.getDate() - 7);
+      break;
+    case "month":
+      startDate = new Date(now);
+      startDate.setMonth(now.getMonth() - 1);
+      break;
+    case "year":
+      startDate = new Date(now);
+      startDate.setFullYear(now.getFullYear() - 1);
+      break;
+    default:
+      startDate = new Date(now);
+      startDate.setDate(now.getDate() - 7);
   }
+  return { startDate, endDate: now };
+};
+
+// src/modules/dashboard/admin/adminDashboard.helpers.ts
+var getStatusColor = (status) => {
+  switch (status) {
+    case "PLACED":
+      return "#3b82f6";
+    case "PROCESSING":
+      return "#eab308";
+    case "SHIPPED":
+      return "#8b5cf6";
+    case "DELIVERED":
+      return "#22c55e";
+    case "CANCELLED":
+      return "#ef4444";
+    default:
+      return "#6b7280";
+  }
+};
+var formatTime = (date) => {
+  const now = /* @__PURE__ */ new Date();
+  const diff = now.getTime() - date.getTime();
+  const hours = Math.floor(diff / (1e3 * 60 * 60));
+  if (hours < 1) return "Just now";
+  if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
+  return `${Math.floor(hours / 24)} days ago`;
 };
 var getRevenueData = async (startDate, endDate) => {
   const orders = await prisma.order.findMany({
@@ -5409,7 +5240,13 @@ var getOrderStatusDistribution = async () => {
   const statuses = ["PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
   const result = [];
   for (const status of statuses) {
-    const count = await prisma.order.count({ where: { status } });
+    const count = await prisma.order.count({
+      where: {
+        orderItems: {
+          some: { status }
+        }
+      }
+    });
     result.push({
       name: status,
       value: count,
@@ -5418,41 +5255,37 @@ var getOrderStatusDistribution = async () => {
   }
   return result;
 };
-var getStatusColor = (status) => {
-  switch (status) {
-    case "PLACED":
-      return "#3b82f6";
-    case "PROCESSING":
-      return "#eab308";
-    case "SHIPPED":
-      return "#8b5cf6";
-    case "DELIVERED":
-      return "#22c55e";
-    case "CANCELLED":
-      return "#ef4444";
-    default:
-      return "#6b7280";
-  }
-};
 var getRecentOrders = async () => {
   const orders = await prisma.order.findMany({
     take: 10,
     orderBy: { createdAt: "desc" },
     include: {
       customer: {
+        select: { name: true }
+      },
+      orderItems: {
         select: {
-          name: true
+          status: true
         }
       }
     }
   });
-  return orders.map((order) => ({
-    id: order.id,
-    customerName: order.customer.name,
-    totalAmount: order.totalAmount,
-    status: order.status,
-    createdAt: order.createdAt
-  }));
+  return orders.map((order) => {
+    const statuses = order.orderItems.map((item) => item.status);
+    let overallStatus = "PLACED";
+    if (statuses.every((s) => s === "DELIVERED")) overallStatus = "DELIVERED";
+    else if (statuses.every((s) => s === "CANCELLED")) overallStatus = "CANCELLED";
+    else if (statuses.some((s) => s === "DELIVERED")) overallStatus = "PARTIALLY_DELIVERED";
+    else if (statuses.some((s) => s === "SHIPPED")) overallStatus = "PARTIALLY_SHIPPED";
+    else if (statuses.some((s) => s === "PROCESSING")) overallStatus = "PROCESSING";
+    return {
+      id: order.id,
+      customerName: order.customer.name,
+      totalAmount: order.totalAmount,
+      status: overallStatus,
+      createdAt: order.createdAt
+    };
+  });
 };
 var getRecentUsers = async () => {
   const users = await prisma.user.findMany({
@@ -5466,6 +5299,7 @@ var getRecentUsers = async () => {
     id: user.id,
     name: user.name,
     email: user.email,
+    image: user.image,
     role: user.role || "CUSTOMER",
     isActive: user.isActive ?? true,
     createdAt: user.createdAt
@@ -5480,7 +5314,13 @@ var getAlerts = async () => {
       message: `${lowStockCount} products are low on stock (below 10 units)`
     });
   }
-  const pendingOrdersCount = await prisma.order.count({ where: { status: "PLACED" } });
+  const pendingOrdersCount = await prisma.order.count({
+    where: {
+      orderItems: {
+        some: { status: "PLACED" }
+      }
+    }
+  });
   if (pendingOrdersCount > 0) {
     alerts.push({
       type: "warning",
@@ -5647,6 +5487,106 @@ var getSystemHealth = async () => {
     lastBackup: "3 hours ago"
   };
 };
+
+// src/modules/dashboard/admin/adminDashboard.service.ts
+var getMetrics = async (startDate) => {
+  const daysDiff = Math.ceil(((/* @__PURE__ */ new Date()).getTime() - startDate.getTime()) / (1e3 * 60 * 60 * 24));
+  const previousStartDate = new Date(startDate);
+  previousStartDate.setDate(previousStartDate.getDate() - daysDiff);
+  const [totalUsers, previousTotalUsers] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: { createdAt: { lt: startDate } } })
+  ]);
+  const [totalOrders, previousTotalOrders] = await Promise.all([
+    prisma.order.count(),
+    prisma.order.count({ where: { createdAt: { lt: startDate } } })
+  ]);
+  const [pendingOrders, previousPendingOrders] = await Promise.all([
+    prisma.order.count({
+      where: {
+        orderItems: {
+          some: { status: "PLACED" }
+        }
+      }
+    }),
+    prisma.order.count({
+      where: {
+        createdAt: { lt: startDate },
+        orderItems: {
+          some: { status: "PLACED" }
+        }
+      }
+    })
+  ]);
+  const [totalRevenue, previousTotalRevenue] = await Promise.all([
+    prisma.order.aggregate({ _sum: { totalAmount: true } }),
+    prisma.order.aggregate({
+      where: { createdAt: { lt: startDate } },
+      _sum: { totalAmount: true }
+    })
+  ]);
+  const [lowStockItems, previousLowStockItems] = await Promise.all([
+    prisma.medicine.count({ where: { stock: { lt: 10 } } }),
+    prisma.medicine.count({
+      where: {
+        stock: { lt: 10 },
+        createdAt: { lt: startDate }
+      }
+    })
+  ]);
+  const [totalProducts, previousTotalProducts] = await Promise.all([
+    prisma.medicine.count(),
+    prisma.medicine.count({ where: { createdAt: { lt: startDate } } })
+  ]);
+  return {
+    totalUsers: { value: totalUsers, change: calculateChange(totalUsers, previousTotalUsers) },
+    totalOrders: { value: totalOrders, change: calculateChange(totalOrders, previousTotalOrders) },
+    totalRevenue: {
+      value: totalRevenue._sum.totalAmount || 0,
+      change: calculateChange(
+        totalRevenue._sum.totalAmount || 0,
+        previousTotalRevenue._sum.totalAmount || 0
+      )
+    },
+    pendingOrders: { value: pendingOrders, change: calculateChange(pendingOrders, previousPendingOrders) },
+    lowStockItems: { value: lowStockItems, change: calculateChange(lowStockItems, previousLowStockItems) },
+    totalProducts: { value: totalProducts, change: calculateChange(totalProducts, previousTotalProducts) }
+  };
+};
+var getAdminDashboardStats = async (range = "week") => {
+  const { startDate, endDate } = getDateRange(range);
+  const [metrics, revenueData, orderStatusData, recentOrders, recentUsers, alerts, platformStats, topProducts, topSellers, recentActivities, systemHealth] = await Promise.all([
+    getMetrics(startDate),
+    getRevenueData(startDate, endDate),
+    getOrderStatusDistribution(),
+    getRecentOrders(),
+    getRecentUsers(),
+    getAlerts(),
+    getPlatformStats(await prisma.order.count()),
+    getTopProducts(),
+    getTopSellers(),
+    getRecentActivities(),
+    getSystemHealth()
+  ]);
+  return {
+    success: true,
+    data: {
+      metrics,
+      revenueData,
+      orderStatusData,
+      recentOrders,
+      recentUsers,
+      alerts,
+      platformStats,
+      topProducts,
+      topSellers,
+      recentActivities,
+      systemHealth
+    }
+  };
+};
+
+// src/modules/dashboard/seller/sellerDashboard.helpers.ts
 var getSellerSalesData = async (sellerId, startDate, endDate) => {
   const orders = await prisma.orderItem.findMany({
     where: {
@@ -5705,12 +5645,21 @@ var getSellerRecentOrders = async (sellerId) => {
   const orderMap = /* @__PURE__ */ new Map();
   orders.forEach((item) => {
     if (!orderMap.has(item.orderId)) {
+      const sellerItemsInOrder = orders.filter((oi) => oi.orderId === item.orderId);
+      const statuses = sellerItemsInOrder.map((oi) => oi.status);
+      let overallStatus = "PLACED";
+      if (statuses.every((s) => s === "DELIVERED")) overallStatus = "DELIVERED";
+      else if (statuses.every((s) => s === "CANCELLED")) overallStatus = "CANCELLED";
+      else if (statuses.some((s) => s === "DELIVERED")) overallStatus = "PARTIALLY_DELIVERED";
+      else if (statuses.some((s) => s === "SHIPPED")) overallStatus = "PARTIALLY_SHIPPED";
+      else if (statuses.some((s) => s === "PROCESSING")) overallStatus = "PROCESSING";
       orderMap.set(item.orderId, {
         id: item.orderId,
         customerName: item.order.customer.name,
         itemsCount: 0,
         totalAmount: 0,
-        status: item.order.status,
+        status: overallStatus,
+        // Use calculated status
         createdAt: item.order.createdAt
       });
     }
@@ -5747,9 +5696,6 @@ var getSellerTopProducts = async (sellerId) => {
     }
   }
   return result;
-};
-var getSellerRecentReviews = async (sellerId) => {
-  return [];
 };
 var getSellerInventorySummary = async (sellerId) => {
   const [totalProducts, outOfStock, lowStock, categoriesUsed] = await Promise.all([
@@ -5798,18 +5744,16 @@ var getSellerCategorySales = async (sellerId) => {
     };
   }).filter((c) => c.value > 0).sort((a, b) => b.value - a.value);
 };
-var getSellerStorePerformance = async (sellerId) => {
-  return {
-    averageRating: 4.5,
-    totalReviews: 128,
-    totalViews: 12345,
-    conversionRate: 3.2,
-    repeatCustomers: 45,
-    averageResponseTime: "2.4 hours"
-  };
-};
 var getSellerRecentActivities = async (sellerId) => {
   const activities = [];
+  const formatTime2 = (date) => {
+    const now = /* @__PURE__ */ new Date();
+    const diff = now.getTime() - date.getTime();
+    const hours = Math.floor(diff / (1e3 * 60 * 60));
+    if (hours < 1) return "Just now";
+    if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
+    return `${Math.floor(hours / 24)} days ago`;
+  };
   const recentOrders = await prisma.orderItem.findMany({
     where: { sellerId },
     include: { order: true },
@@ -5818,7 +5762,7 @@ var getSellerRecentActivities = async (sellerId) => {
   });
   recentOrders.forEach((item) => {
     activities.push({
-      time: formatTime(item.createdAt),
+      time: formatTime2(item.createdAt),
       action: `New order #${item.orderId.slice(0, 8)} received`
     });
   });
@@ -5829,7 +5773,7 @@ var getSellerRecentActivities = async (sellerId) => {
   });
   recentProducts.forEach((product) => {
     activities.push({
-      time: formatTime(product.updatedAt),
+      time: formatTime2(product.updatedAt),
       action: `Product "${product.name}" updated`
     });
   });
@@ -5855,18 +5799,123 @@ var getSellerRecommendations = async (sellerId, lowStockCount, totalProducts) =>
   });
   return tips;
 };
-var formatTime = (date) => {
-  const now = /* @__PURE__ */ new Date();
-  const diff = now.getTime() - date.getTime();
-  const hours = Math.floor(diff / (1e3 * 60 * 60));
-  if (hours < 1) return "Just now";
-  if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
-  return `${Math.floor(hours / 24)} days ago`;
+
+// src/modules/dashboard/seller/sellerDashboard.service.ts
+var getSellerMetrics = async (sellerId, startDate) => {
+  const daysDiff = Math.ceil(((/* @__PURE__ */ new Date()).getTime() - startDate.getTime()) / (1e3 * 60 * 60 * 24));
+  const previousStartDate = new Date(startDate);
+  previousStartDate.setDate(previousStartDate.getDate() - daysDiff);
+  const sellerProducts = await prisma.medicine.findMany({
+    where: { sellerId },
+    select: { id: true }
+  });
+  const productIds = sellerProducts.map((p) => p.id);
+  const sellerOrders = await prisma.orderItem.findMany({
+    where: {
+      medicineId: { in: productIds }
+    },
+    include: {
+      order: true
+    }
+  });
+  const ordersInRange = sellerOrders.filter((oi) => oi.order.createdAt >= startDate);
+  const previousOrders = sellerOrders.filter((oi) => oi.order.createdAt < startDate && oi.order.createdAt >= previousStartDate);
+  const totalSales = ordersInRange.reduce((sum, oi) => sum + oi.price * oi.quantity, 0);
+  const previousTotalSales = previousOrders.reduce((sum, oi) => sum + oi.price * oi.quantity, 0);
+  const totalOrdersCount = new Set(ordersInRange.map((oi) => oi.orderId)).size;
+  const previousTotalOrdersCount = new Set(previousOrders.map((oi) => oi.orderId)).size;
+  const totalProductsCount = sellerProducts.length;
+  const previousTotalProductsCount = await prisma.medicine.count({
+    where: {
+      sellerId,
+      createdAt: { lt: startDate }
+    }
+  });
+  const lowStockItems = await prisma.medicine.count({
+    where: {
+      sellerId,
+      stock: { lt: 10 }
+    }
+  });
+  const previousLowStockItems = await prisma.medicine.count({
+    where: {
+      sellerId,
+      stock: { lt: 10 },
+      createdAt: { lt: startDate }
+    }
+  });
+  const averageOrderValue = totalOrdersCount > 0 ? totalSales / totalOrdersCount : 0;
+  const previousAverageOrderValue = previousTotalOrdersCount > 0 ? previousTotalSales / previousTotalOrdersCount : 0;
+  return {
+    totalSales: { value: totalSales, change: calculateChange(totalSales, previousTotalSales) },
+    totalOrders: { value: totalOrdersCount, change: calculateChange(totalOrdersCount, previousTotalOrdersCount) },
+    totalProducts: { value: totalProductsCount, change: calculateChange(totalProductsCount, previousTotalProductsCount) },
+    lowStockItems: { value: lowStockItems, change: calculateChange(lowStockItems, previousLowStockItems) },
+    averageOrderValue: { value: averageOrderValue, change: calculateChange(averageOrderValue, previousAverageOrderValue) },
+    averageRating: { value: 4.5, change: 0 }
+  };
+};
+var getSellerDashboardStats = async (sellerId, range = "week") => {
+  const { startDate, endDate } = getDateRange(range);
+  const metrics = await getSellerMetrics(sellerId, startDate);
+  const [salesData, recentOrders, lowStockProducts, topProducts, recentReviews, inventorySummary, categorySales, storePerformance, recentActivities] = await Promise.all([
+    getSellerSalesData(sellerId, startDate, endDate),
+    getSellerRecentOrders(sellerId),
+    prisma.medicine.findMany({
+      where: {
+        sellerId,
+        stock: { lt: 10 }
+      },
+      orderBy: { stock: "asc" },
+      take: 10
+    }),
+    getSellerTopProducts(sellerId),
+    Promise.resolve([]),
+    // recentReviews
+    getSellerInventorySummary(sellerId),
+    getSellerCategorySales(sellerId),
+    Promise.resolve({
+      averageRating: 4.5,
+      totalReviews: 128,
+      totalViews: 12345,
+      conversionRate: 3.2,
+      repeatCustomers: 45,
+      averageResponseTime: "2.4 hours"
+    }),
+    getSellerRecentActivities(sellerId)
+  ]);
+  const recommendations = await getSellerRecommendations(
+    sellerId,
+    metrics.lowStockItems.value,
+    metrics.totalProducts.value
+  );
+  return {
+    success: true,
+    data: {
+      metrics,
+      salesData,
+      recentOrders,
+      lowStockProducts,
+      topProducts,
+      recentReviews,
+      inventorySummary,
+      categorySales,
+      storePerformance,
+      recentActivities,
+      recommendations
+    }
+  };
+};
+
+// src/modules/dashboard/dashboard.service.ts
+var dashboardService = {
+  getAdminDashboardStats,
+  getSellerDashboardStats
 };
 var dashboard_service_default = dashboardService;
 
 // src/modules/dashboard/dashboard.controller.ts
-var getAdminDashboardStats = async (req, res, next) => {
+var getAdminDashboardStats2 = async (req, res, next) => {
   try {
     const user = req.user;
     if (!user || user.role !== "ADMIN") {
@@ -5882,7 +5931,7 @@ var getAdminDashboardStats = async (req, res, next) => {
     next(error);
   }
 };
-var getSellerDashboardStats = async (req, res, next) => {
+var getSellerDashboardStats2 = async (req, res, next) => {
   try {
     const user = req.user;
     if (!user || user.role !== "SELLER") {
@@ -5899,8 +5948,8 @@ var getSellerDashboardStats = async (req, res, next) => {
   }
 };
 var dashboardController = {
-  getAdminDashboardStats,
-  getSellerDashboardStats
+  getAdminDashboardStats: getAdminDashboardStats2,
+  getSellerDashboardStats: getSellerDashboardStats2
 };
 
 // src/modules/dashboard/dashboard.route.ts
@@ -6310,65 +6359,81 @@ var terminateSession = async (sessionId, userId) => {
   };
 };
 var logoutOtherSessions = async (userId, currentSessionId) => {
-  await prisma.session.deleteMany({
-    where: {
-      userId,
-      id: { not: currentSessionId }
-    }
-  });
-  return {
-    success: true,
-    data: { message: "Logged out from all other devices" }
-  };
+  try {
+    const result = await prisma.session.deleteMany({
+      where: {
+        userId,
+        id: { not: currentSessionId }
+      }
+    });
+    return {
+      success: true,
+      data: {
+        message: "Logged out from all other devices",
+        deletedCount: result.count
+      }
+    };
+  } catch (error) {
+    console.error("Logout other sessions service error:", error);
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Failed to logout other sessions"
+    };
+  }
 };
 var getActivityLogs = async (userId, page = 1, limit = 50) => {
-  const skip = (page - 1) * limit;
-  const recentOrders = await prisma.order.findMany({
-    where: { customerId: userId },
-    take: limit,
-    skip,
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      createdAt: true,
-      totalAmount: true,
-      status: true
+  try {
+    const skip = (page - 1) * limit;
+    const activities = [];
+    const loginSessions = await prisma.session.findMany({
+      where: { userId },
+      take: limit,
+      skip,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        createdAt: true,
+        ipAddress: true,
+        userAgent: true
+      }
+    });
+    loginSessions.forEach((session) => {
+      activities.push({
+        id: `login-${session.id}`,
+        action: "Login",
+        details: `Logged into account${session.userAgent ? ` from ${parseDevice(session.userAgent)}` : ""}`,
+        ipAddress: session.ipAddress || "Unknown",
+        status: "success",
+        createdAt: session.createdAt
+      });
+    });
+    activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    if (activities.length === 0) {
+      return {
+        success: true,
+        data: [],
+        message: "No activity logs found"
+      };
     }
-  });
-  const loginSessions = await prisma.session.findMany({
-    where: { userId },
-    take: limit,
-    skip,
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      createdAt: true,
-      ipAddress: true
-    }
-  });
-  const activities = [
-    ...recentOrders.map((order) => ({
-      id: `order-${order.id}`,
-      action: "Order Placed",
-      details: `Order #${order.id.slice(0, 8)} for $${order.totalAmount.toFixed(2)}`,
-      ipAddress: "System",
-      status: "success",
-      createdAt: order.createdAt
-    })),
-    ...loginSessions.map((session) => ({
-      id: `login-${session.id}`,
-      action: "Login",
-      details: "Logged into account",
-      ipAddress: session.ipAddress || "Unknown",
-      status: "success",
-      createdAt: session.createdAt
-    }))
-  ];
-  activities.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  return {
-    success: true,
-    data: activities.slice(0, limit)
-  };
+    return {
+      success: true,
+      data: activities.slice(0, limit)
+    };
+  } catch (error) {
+    console.error("Get activity logs error:", error);
+    return {
+      success: false,
+      message: "Failed to fetch activity logs"
+    };
+  }
+};
+var parseDevice = (userAgent) => {
+  if (userAgent.includes("Windows")) return "Windows PC";
+  if (userAgent.includes("Mac")) return "Mac";
+  if (userAgent.includes("iPhone")) return "iPhone";
+  if (userAgent.includes("Android")) return "Android Device";
+  if (userAgent.includes("Linux")) return "Linux";
+  return "Unknown Device";
 };
 var updatePreferences = async (userId, preferences) => {
   await prisma.user.update({
@@ -6431,9 +6496,6 @@ var exportAccountData = async (userId) => {
   };
 };
 var deleteAccount = async (userId, reason) => {
-  if (reason) {
-    console.log(`Account deletion requested for ${userId}. Reason: ${reason}`);
-  }
   await prisma.user.delete({
     where: { id: userId }
   });
@@ -6858,16 +6920,38 @@ var terminateSession2 = async (req, res, next) => {
 var logoutOtherSessions2 = async (req, res, next) => {
   try {
     const user = req.user;
-    const currentSessionId = req.cookies["better-auth.session_token"] || "";
     if (!user) {
       return res.status(401).json({
         success: false,
         message: "Unauthorized"
       });
     }
-    const result = await adminProfileService.logoutOtherSessions(user.id, currentSessionId);
-    res.status(200).json(result);
+    const userSessions = await prisma.session.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" }
+    });
+    if (userSessions.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No active sessions found"
+      });
+    }
+    const currentSessionId = userSessions[0].id;
+    const result = await prisma.session.deleteMany({
+      where: {
+        userId: user.id,
+        id: { not: currentSessionId }
+      }
+    });
+    return res.status(200).json({
+      success: true,
+      data: {
+        message: "Logged out from all other devices",
+        deletedCount: result.count
+      }
+    });
   } catch (error) {
+    console.error("Logout other sessions error:", error);
     next(error);
   }
 };
@@ -6976,8 +7060,8 @@ router7.post("/avatar", adminProfileController.uploadAvatar);
 router7.delete("/avatar", adminProfileController.removeAvatar);
 router7.post("/change-password", adminProfileController.changePassword);
 router7.get("/sessions", adminProfileController.getActiveSessions);
-router7.delete("/sessions/:sessionId", adminProfileController.terminateSession);
 router7.post("/sessions/logout-all", adminProfileController.logoutOtherSessions);
+router7.delete("/sessions/:sessionId", adminProfileController.terminateSession);
 router7.get("/activity-logs", adminProfileController.getActivityLogs);
 router7.patch("/preferences", adminProfileController.updatePreferences);
 router7.get("/activity-logs/export", adminProfileController.exportActivityLogs);
@@ -7208,7 +7292,7 @@ var getStoreSettings = async (userId) => {
       prisma.orderItem.count({ where: { sellerId: userId } }),
       prisma.orderItem.aggregate({
         where: { sellerId: userId },
-        _sum: { price: true }
+        _sum: { price: true, quantity: true }
       }),
       prisma.review.findMany({
         where: {
@@ -7216,26 +7300,28 @@ var getStoreSettings = async (userId) => {
         },
         select: { rating: true }
       }),
+      // Fix: Count order items with DELIVERED status (not order.status)
       prisma.orderItem.count({
         where: {
           sellerId: userId,
-          order: { status: "DELIVERED" }
+          status: "DELIVERED"
         }
       })
     ]);
     const averageRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
     const completionRate = totalOrders > 0 ? completedOrders / totalOrders * 100 : 100;
+    const totalSalesValue = totalSales._sum.price && totalSales._sum.quantity ? totalSales._sum.price : 0;
     return {
       success: true,
       data: {
         ...seller,
         documents: seller.documents || [],
         performance: {
-          rating: averageRating,
+          rating: parseFloat(averageRating.toFixed(1)),
           totalReviews: reviews.length,
           totalProducts,
           totalOrders,
-          totalSales: totalSales._sum.price || 0,
+          totalSales: totalSalesValue,
           completionRate: Math.round(completionRate),
           responseTime: "24 hours",
           satisfactionRate: Math.round(averageRating * 20)
@@ -7503,9 +7589,6 @@ var closeStore = async (userId, reason) => {
 };
 var deleteAccount3 = async (userId, reason) => {
   try {
-    if (reason) {
-      console.log(`Seller account deletion requested for ${userId}. Reason: ${reason}`);
-    }
     await prisma.user.delete({
       where: { id: userId }
     });
@@ -8402,9 +8485,6 @@ var updateNotificationPreferences3 = async (userId, preferences) => {
 };
 var deleteAccount5 = async (userId, reason) => {
   try {
-    if (reason) {
-      console.log(`Customer account deletion requested for ${userId}. Reason: ${reason}`);
-    }
     await prisma.user.delete({
       where: { id: userId }
     });
@@ -9578,9 +9658,12 @@ var wishlistRouter = router12;
 // src/app.ts
 var app = express13();
 var allowedOrigins = [
-  process.env.APP_URL || "http://localhost:3000",
+  "http://localhost:3000",
+  "http://localhost:5000",
+  "https://medigo1.vercel.app",
+  "https://medigo-server-1.vercel.app",
+  process.env.APP_URL,
   process.env.PROD_APP_URL
-  // Production frontend URL
 ].filter(Boolean);
 app.use(
   cors({
@@ -9600,7 +9683,9 @@ app.use(
     exposedHeaders: ["Set-Cookie"]
   })
 );
+app.use(cookieParser());
 app.use(express13.json());
+app.use(express13.urlencoded({ extended: true }));
 app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use("/api/v1/upload", uploadRouter);
 app.use("/api/v1/admin/users", userRouter);

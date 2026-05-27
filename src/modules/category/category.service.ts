@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { Category } from "../../../generated/prisma/client";
+import { Category } from "../../generated/prisma/client";
 
 const createCategory = async (data: Omit<Category, "id" | "createdAt" | "updatedAt">) => {
     const result = await prisma.category.create({
@@ -29,7 +29,7 @@ const getAllCategories = async (params?: {
     
     // Build orderBy for sorting
     let orderBy: any = {};
-    const sort = params?.sort || "name";
+    const sort = params?.sort || "newest";
     
     switch (sort) {
         case "name":

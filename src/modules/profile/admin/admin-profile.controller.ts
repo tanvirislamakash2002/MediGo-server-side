@@ -203,7 +203,6 @@ const getActivityLogs = async (req: Request, res: Response, next: NextFunction) 
         const user = req.user;
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
-        console.log('got---------',user,page,limit);
 
         if (!user) {
             return res.status(401).json({

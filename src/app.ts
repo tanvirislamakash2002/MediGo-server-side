@@ -22,8 +22,12 @@ const app: Application = express()
 
 
 const allowedOrigins = [
-    process.env.APP_URL || "http://localhost:3000",
-    process.env.PROD_APP_URL, // Production frontend URL
+    "http://localhost:3000",
+    "http://localhost:5000",
+    "https://medigo1.vercel.app",
+    "https://medigo-server-1.vercel.app",
+    process.env.APP_URL,
+    process.env.PROD_APP_URL,
 ].filter(Boolean);
 
 app.use(

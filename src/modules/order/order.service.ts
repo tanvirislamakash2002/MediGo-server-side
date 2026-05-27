@@ -274,7 +274,6 @@ const getMyOrders = async (params: GetMyOrdersParams) => {
         whereConditions.push({ id: { in: orderIds } });
     }
 
-    // ✅ OR use statuses array for multiple statuses
     if (statuses && statuses.length > 0) {
         const ordersWithStatus = await prisma.orderItem.findMany({
             where: {
@@ -720,7 +719,7 @@ const getSellerOrders = async (
         limit?: number;
         sortBy?: string;
         sortOrder?: string;
-        status?: string;  // Filter by item status
+        status?: string;  
         search?: string;
         fromDate?: Date;
         toDate?: Date;
@@ -784,8 +783,20 @@ const getSellerOrders = async (
         where: { AND: whereConditions }
     });
 
+    // Determine ordering for database query
+    let dbOrderBy: any = {};
+    
+    if (sortBy === "newest") {
+        dbOrderBy = { order: { createdAt: "desc" } };
+    } else if (sortBy === "oldest") {
+        dbOrderBy = { order: { createdAt: "asc" } };
+    } else {
+        // For price sorting, we'll sort in memory after fetching
+        dbOrderBy = { order: { createdAt: "desc" } }; // Default fallback
+    }
+
     // Get order items with their orders
-    const orderItems = await prisma.orderItem.findMany({
+    let orderItems = await prisma.orderItem.findMany({
         where: { AND: whereConditions },
         include: {
             order: {
@@ -811,11 +822,7 @@ const getSellerOrders = async (
                 }
             }
         },
-        orderBy: {
-            order: {
-                createdAt: sortBy === "newest" || sortBy === "oldest" ? "desc" : "asc"
-            }
-        },
+        orderBy: dbOrderBy,
         skip,
         take: limit,
     });
@@ -845,21 +852,20 @@ const getSellerOrders = async (
             quantity: item.quantity,
             imageUrl: item.medicine.imageUrl,
             manufacturer: item.medicine.manufacturer,
-            status: item.status  // ✅ Each item has its own status
+            status: item.status
         });
     });
 
-    // Sort orders
-    const orders = Array.from(ordersMap.values());
+    // Convert map to array
+    let orders = Array.from(ordersMap.values());
+
+    // Apply in-memory sorting for price-based sorts
     if (sortBy === "highest") {
-        orders.sort((a, b) => sortOrder === "desc" ? b.totalAmount - a.totalAmount : a.totalAmount - b.totalAmount);
+        orders.sort((a, b) => b.totalAmount - a.totalAmount);
     } else if (sortBy === "lowest") {
-        orders.sort((a, b) => sortOrder === "desc" ? b.totalAmount - a.totalAmount : a.totalAmount - b.totalAmount);
-    } else if (sortBy === "oldest") {
-        orders.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    } else {
-        orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        orders.sort((a, b) => a.totalAmount - b.totalAmount);
     }
+    // For newest/oldest, sorting is already done by database
 
     // Calculate stats based on seller's items
     const allSellerItems = await prisma.orderItem.findMany({
@@ -875,6 +881,7 @@ const getSellerOrders = async (
         delivered: allSellerItems.filter(i => i.status === "DELIVERED").length,
         cancelled: allSellerItems.filter(i => i.status === "CANCELLED").length
     };
+    
     return {
         success: true,
         data: {
@@ -1216,7 +1223,7 @@ const getAllOrders = async (params?: {
         return {
             id: order.id,
             createdAt: order.createdAt,
-            status: overallStatus,  // ✅ Calculated from items
+            status: overallStatus,  
             totalAmount: order.totalAmount,
             shippingAddress: order.shippingAddress,
             phone: order.phone,
@@ -1231,7 +1238,7 @@ const getAllOrders = async (params?: {
                 imageUrl: item.medicine.imageUrl,
                 manufacturer: item.medicine.manufacturer,
                 requiresPrescription: item.medicine.requiresPrescription,
-                status: item.status  // ✅ Per-item status for detail view
+                status: item.status  
             }))
         };
     });

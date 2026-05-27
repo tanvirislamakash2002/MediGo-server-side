@@ -524,7 +524,7 @@ const updateNotificationPreferences = async (userId: string, preferences: any) =
         // For now, we'll assume you have a notificationPreferences JSON field in User model
         // If not, add this to your schema.prisma:
         // notificationPreferences Json?
-        
+
         await prisma.user.update({
             where: { id: userId },
             data: {
@@ -549,10 +549,9 @@ const updateNotificationPreferences = async (userId: string, preferences: any) =
 // Delete account
 const deleteAccount = async (userId: string, reason?: string) => {
     try {
-        if (reason) {
-            console.log(`Customer account deletion requested for ${userId}. Reason: ${reason}`);
-            // Optionally store deletion reason in a separate table
-        }
+        // if (reason) {
+        //     console.log(`Customer account deletion requested for ${userId}. Reason: ${reason}`);
+        // }
 
         await prisma.user.delete({
             where: { id: userId }
