@@ -1,5 +1,5 @@
 import { toNodeHandler } from "better-auth/node";
-import express, { Application } from "express"
+import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
 import { auth } from "./lib/auth";
 import cors from "cors"
@@ -11,9 +11,9 @@ import { notFound } from "./middlewares/notFound";
 import { cartRouter } from "./modules/cart/cart.route";
 import { userRouter } from "./modules/user/user.route";
 import { dashboardRouter } from "./modules/dashboard/dashboard.route";
-import { adminProfileRouter  } from "./modules/profile/admin/admin-profile.route";
-import { sellerProfileRouter  } from "./modules/profile/seller/seller-profile.route";
-import { customerProfileRouter  } from "./modules/profile/customer/customer-profile.route";
+import { adminProfileRouter } from "./modules/profile/admin/admin-profile.route";
+import { sellerProfileRouter } from "./modules/profile/seller/seller-profile.route";
+import { customerProfileRouter } from "./modules/profile/customer/customer-profile.route";
 import { uploadRouter } from "./modules/upload/upload.route";
 import { reviewRouter } from "./modules/review/review.route";
 import { wishlistRouter } from "./modules/wishlist/wishlist.route";
@@ -29,6 +29,11 @@ const allowedOrigins = [
     process.env.APP_URL,
     process.env.PROD_APP_URL,
 ].filter(Boolean);
+
+app.post("/webhook", express.raw({ type: "application/json" }), async (req: Request, res: Response) => {
+    console.log("Webhook received:", req.body)
+    res.status(200).json({ received: true })
+})
 
 app.use(
     cors({
@@ -58,6 +63,7 @@ app.use(cookieParser());
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }));
 
+
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use('/api/v1/upload', uploadRouter);
@@ -71,9 +77,9 @@ app.use('/api/v1/order', orderRouter)
 app.use('/api/v1/reviews', reviewRouter);
 app.use('/api/v1/wishlist', wishlistRouter);
 
-app.use('/api/v1/admin/profile', adminProfileRouter );
-app.use('/api/v1/seller/profile', sellerProfileRouter );
-app.use('/api/v1/customer/profile', customerProfileRouter );
+app.use('/api/v1/admin/profile', adminProfileRouter);
+app.use('/api/v1/seller/profile', sellerProfileRouter);
+app.use('/api/v1/customer/profile', customerProfileRouter);
 
 app.get("/", (req, res) => {
     res.send("Hello, World!")
