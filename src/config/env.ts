@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import AppError from '../errorHelpers/AppError';
 
 dotenv.config();
 
