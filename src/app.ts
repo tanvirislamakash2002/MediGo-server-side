@@ -3,23 +3,11 @@ import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
 import { auth } from "./app/lib/auth";
 import cors from "cors"
-import { medicineRouter } from "./app/modules/medicine/medicine.route";
-import { categoryRouter } from "./app/modules/category/category.route";
-import { orderRouter } from "./app/modules/order/order.route";
 import errorHandler from "./app/middlewares/globalErrorHandler";
 import { notFound } from "./app/middlewares/notFound";
-import { cartRouter } from "./app/modules/cart/cart.route";
-import { userRouter } from "./app/modules/user/user.route";
-import { dashboardRouter } from "./app/modules/dashboard/dashboard.route";
-import { adminProfileRouter } from "./app/modules/profile/admin/admin-profile.route";
-import { sellerProfileRouter } from "./app/modules/profile/seller/seller-profile.route";
-import { customerProfileRouter } from "./app/modules/profile/customer/customer-profile.route";
-import { uploadRouter } from "./app/modules/upload/upload.route";
-import { reviewRouter } from "./app/modules/review/review.route";
-import { wishlistRouter } from "./app/modules/wishlist/wishlist.route";
+import { IndexRoutes } from "./app/routes";
 
 const app: Application = express()
-
 
 const allowedOrigins = [
     "http://localhost:3000",
@@ -66,20 +54,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
-app.use('/api/v1/upload', uploadRouter);
-
-app.use('/api/v1/admin/users', userRouter);
-app.use('/api/v1/dashboard', dashboardRouter);
-app.use('/api/v1/category', categoryRouter)
-app.use('/api/v1/medicine', medicineRouter)
-app.use('/api/v1/cart', cartRouter);
-app.use('/api/v1/order', orderRouter)
-app.use('/api/v1/reviews', reviewRouter);
-app.use('/api/v1/wishlist', wishlistRouter);
-
-app.use('/api/v1/admin/profile', adminProfileRouter);
-app.use('/api/v1/seller/profile', sellerProfileRouter);
-app.use('/api/v1/customer/profile', customerProfileRouter);
+app.use('/api/v1', IndexRoutes);
 
 app.get("/", (req, res) => {
     res.send("Hello, World!")
