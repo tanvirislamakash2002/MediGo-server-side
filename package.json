@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "npx tsx watch src/server.ts",
     "build": "prisma generate && tsup src/server.ts --format esm --platform node --target node20 --outDir api --external pg-native",
+    "lint": "eslint ./src",
     "stripe:webhook": "stripe listen --all-snapshot --forward-to localhost:5000/webhook",
     "seed:admin": "npx tsx watch src/scripts/seedAdmin.ts",
     "seed:sellers": "npx tsx watch src/scripts/seedSellers.ts"
@@ -16,6 +17,7 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
@@ -23,10 +25,12 @@
     "@types/node": "^25.6.0",
     "@types/nodemailer": "^7.0.11",
     "@types/pg": "^8.18.0",
+    "eslint": "^10.16.0",
     "prisma": "^7.5.0",
     "tsup": "^8.5.1",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.5.0",

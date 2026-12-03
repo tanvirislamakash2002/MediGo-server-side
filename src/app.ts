@@ -1,13 +1,13 @@
 import { toNodeHandler } from "better-auth/node";
 import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
-import { auth } from "./lib/auth";
+import { auth } from "./app/lib/auth";
 import cors from "cors"
 import { medicineRouter } from "./modules/medicine/medicine.route";
 import { categoryRouter } from "./modules/category/category.route";
 import { orderRouter } from "./modules/order/order.route";
-import errorHandler from "./middlewares/globalErrorHandler";
-import { notFound } from "./middlewares/notFound";
+import errorHandler from "./app/middlewares/globalErrorHandler";
+import { notFound } from "./app/middlewares/notFound";
 import { cartRouter } from "./modules/cart/cart.route";
 import { userRouter } from "./modules/user/user.route";
 import { dashboardRouter } from "./modules/dashboard/dashboard.route";
