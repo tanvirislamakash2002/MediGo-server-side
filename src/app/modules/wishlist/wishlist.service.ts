@@ -1,5 +1,4 @@
-// modules/wishlist/wishlist.service.ts
-import { prisma } from "../../app/lib/prisma";
+import { prisma } from "../../lib/prisma";
 
 const addToWishlist = async (userId: string, medicineId: string) => {
     try {

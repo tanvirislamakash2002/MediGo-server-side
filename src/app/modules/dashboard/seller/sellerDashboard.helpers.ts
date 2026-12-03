@@ -1,4 +1,4 @@
-import { prisma } from "../../../app/lib/prisma";
+import { prisma } from "../../../lib/prisma";
 
 export const getSellerSalesData = async (sellerId: string, startDate: Date, endDate: Date) => {
     const orders = await prisma.orderItem.findMany({

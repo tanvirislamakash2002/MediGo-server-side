@@ -1,9 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import { adminProfileService } from "./admin-profile.service";
 import { uploadMiddleware } from "../../upload/upload.controller";
-import { prisma } from "../../../app/lib/prisma";
-
-
+import { prisma } from "../../../lib/prisma";
 
 // Avatar upload - reuse the middleware from upload module
 const uploadAvatarHandler = async (

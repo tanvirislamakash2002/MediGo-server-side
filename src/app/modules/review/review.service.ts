@@ -1,6 +1,6 @@
-import { Prisma } from "../../generated/prisma/client";
-import { ReviewStatus } from "../../generated/prisma/enums";
-import { prisma } from "../../app/lib/prisma";
+import { Prisma } from "../../../generated/prisma/client";
+import { ReviewStatus } from "../../../generated/prisma/enums";
+import { prisma } from "../../lib/prisma";
 
 interface CreateReviewInput {
     customerId: string;

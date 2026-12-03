@@ -1,6 +1,6 @@
 import FormData from "form-data";
 import axios from "axios";
-import { prisma } from "../../app/lib/prisma";
+import { prisma } from "../../lib/prisma";
 
 // Core upload function
 const uploadToImgbb = async (fileBuffer: Buffer, fileName?: string): Promise<string> => {

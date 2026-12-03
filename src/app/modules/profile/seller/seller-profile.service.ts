@@ -1,7 +1,7 @@
-import { prisma } from "../../../app/lib/prisma";
-import { Prisma } from "../../../generated/prisma/client";
 import bcrypt from "bcryptjs";
 import { uploadService } from "../../upload/upload.service";
+import { prisma } from "../../../lib/prisma";
+import { Prisma } from "../../../../generated/prisma/client";
 
 
 // Get seller profile with store info from Seller table

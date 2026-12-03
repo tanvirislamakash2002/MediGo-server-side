@@ -1,5 +1,5 @@
-import { Medicine, Prisma } from "../../generated/prisma/client";
-import { prisma } from "../../app/lib/prisma";
+import { Medicine, Prisma } from "../../../generated/prisma/client";
+import { prisma } from "../../lib/prisma";
 import { reviewService } from "../review/review.service";
 
 const createMedicine = async (data: Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">, userId: string) => {

@@ -1,8 +1,8 @@
 import express, { Router } from "express"
 import { medicineController } from "./medicine.controller";
-import auth from "../../app/middlewares/auth";
-import { Role } from "../../generated/prisma/enums";
-import optionalAuth from "../../app/middlewares/optionalAuth";
+import optionalAuth from "../../middlewares/optionalAuth";
+import { Role } from "../../../generated/prisma/enums";
+import auth from "../../middlewares/auth";
 
 const router = express.Router()
 

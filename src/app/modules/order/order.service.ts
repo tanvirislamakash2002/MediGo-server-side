@@ -1,6 +1,6 @@
-import { prisma } from "../../app/lib/prisma";
-import { Prisma } from "../../generated/prisma/client";
-import { OrderStatus } from "../../generated/prisma/enums";
+import { Prisma } from "../../../generated/prisma/client";
+import { OrderStatus } from "../../../generated/prisma/enums";
+import { prisma } from "../../lib/prisma";
 
 
 export interface CreateOrderInput {

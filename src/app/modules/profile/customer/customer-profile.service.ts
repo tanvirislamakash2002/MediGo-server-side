@@ -1,7 +1,7 @@
-import { prisma } from "../../../app/lib/prisma";
-import { Prisma } from "../../../generated/prisma/client";
 import bcrypt from "bcryptjs";
 import { uploadService } from "../../upload/upload.service";
+import { prisma } from "../../../lib/prisma";
+import { Prisma } from "../../../../generated/prisma/client";
 
 // Get customer profile
 const getProfile = async (userId: string) => {

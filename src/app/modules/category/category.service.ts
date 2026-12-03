@@ -1,5 +1,5 @@
-import { prisma } from "../../app/lib/prisma";
-import { Category, Prisma } from "../../generated/prisma/client";
+import { Category, Prisma } from "../../../generated/prisma/client";
+import { prisma } from "../../lib/prisma";
 
 const createCategory = async (data: Omit<Category, "id" | "createdAt" | "updatedAt">) => {
     const result = await prisma.category.create({

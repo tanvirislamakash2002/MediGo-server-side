@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { medicineService } from "./medicine.service";
-import paginationSortingHelper from "../../app/helpers/paginationSortingHelper";
+import paginationSortingHelper from "../../helpers/paginationSortingHelper";
 
 const createMedicine = async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -1,6 +1,6 @@
-import { prisma } from "../../../app/lib/prisma";
-import { OrderStatus } from "../../../generated/prisma/enums";
-import type { RevenueDataPoint, OrderStatusDistribution, Alert, PlatformStats, TopProduct, TopSeller, SystemHealth, RecentOrder, RecentUser } from "../../../app/types/dashboard.types";
+import { prisma } from "../../../lib/prisma";
+import { OrderStatus } from "../../../../generated/prisma/enums";
+import type { RevenueDataPoint, OrderStatusDistribution, Alert, PlatformStats, TopProduct, TopSeller, SystemHealth, RecentOrder, RecentUser } from "../../../types/dashboard.types";
 
 const getStatusColor = (status: string): string => {
     switch (status) {

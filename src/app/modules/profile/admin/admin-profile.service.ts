@@ -1,6 +1,6 @@
-import { prisma } from "../../../app/lib/prisma";
 import bcrypt from "bcryptjs";
 import { uploadService } from "../../upload/upload.service";
+import { prisma } from "../../../lib/prisma";
 
 const getProfile = async (userId: string) => {
     try {

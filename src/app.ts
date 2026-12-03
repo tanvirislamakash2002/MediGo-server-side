@@ -3,20 +3,20 @@ import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
 import { auth } from "./app/lib/auth";
 import cors from "cors"
-import { medicineRouter } from "./modules/medicine/medicine.route";
-import { categoryRouter } from "./modules/category/category.route";
-import { orderRouter } from "./modules/order/order.route";
+import { medicineRouter } from "./app/modules/medicine/medicine.route";
+import { categoryRouter } from "./app/modules/category/category.route";
+import { orderRouter } from "./app/modules/order/order.route";
 import errorHandler from "./app/middlewares/globalErrorHandler";
 import { notFound } from "./app/middlewares/notFound";
-import { cartRouter } from "./modules/cart/cart.route";
-import { userRouter } from "./modules/user/user.route";
-import { dashboardRouter } from "./modules/dashboard/dashboard.route";
-import { adminProfileRouter } from "./modules/profile/admin/admin-profile.route";
-import { sellerProfileRouter } from "./modules/profile/seller/seller-profile.route";
-import { customerProfileRouter } from "./modules/profile/customer/customer-profile.route";
-import { uploadRouter } from "./modules/upload/upload.route";
-import { reviewRouter } from "./modules/review/review.route";
-import { wishlistRouter } from "./modules/wishlist/wishlist.route";
+import { cartRouter } from "./app/modules/cart/cart.route";
+import { userRouter } from "./app/modules/user/user.route";
+import { dashboardRouter } from "./app/modules/dashboard/dashboard.route";
+import { adminProfileRouter } from "./app/modules/profile/admin/admin-profile.route";
+import { sellerProfileRouter } from "./app/modules/profile/seller/seller-profile.route";
+import { customerProfileRouter } from "./app/modules/profile/customer/customer-profile.route";
+import { uploadRouter } from "./app/modules/upload/upload.route";
+import { reviewRouter } from "./app/modules/review/review.route";
+import { wishlistRouter } from "./app/modules/wishlist/wishlist.route";
 
 const app: Application = express()
 

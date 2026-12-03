@@ -1,7 +1,6 @@
-import { prisma } from "../../app/lib/prisma";
-import { Prisma } from "../../generated/prisma/client";
-import { GetAllUsersParams, UserWithStats } from "../../app/types/user.types";
-
+import { Prisma } from "../../../generated/prisma/client";
+import { prisma } from "../../lib/prisma";
+import { GetAllUsersParams, UserWithStats } from "../../types/user.types";
 
 // Get all users with filters and pagination
 const getAllUsers = async (params: GetAllUsersParams) => {
