@@ -143,15 +143,10 @@ export type ReviewResponse = Prisma.ReviewResponseModel
  */
 export type DoctorReview = Prisma.DoctorReviewModel
 /**
- * Model Schedule
+ * Model DoctorSchedule
  * 
  */
-export type Schedule = Prisma.ScheduleModel
-/**
- * Model DoctorSchedules
- * 
- */
-export type DoctorSchedules = Prisma.DoctorSchedulesModel
+export type DoctorSchedule = Prisma.DoctorScheduleModel
 /**
  * Model Seller
  * 

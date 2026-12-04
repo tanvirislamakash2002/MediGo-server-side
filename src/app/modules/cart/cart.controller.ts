@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import { cartService } from "./cart.service";
+import { catchAsync } from "../../shared/catchAsync";
 
 export const cartController = {
     // Get cart
-    getCart: async (req: Request, res: Response, next: NextFunction) => {
-        try {
+    getCart: catchAsync(
+        async (req: Request, res: Response) => {
             const user = req.user;
             if (!user) {
                 return res.status(401).json({
@@ -12,13 +13,10 @@ export const cartController = {
                     message: "Unauthorized"
                 });
             }
-
-            const result = await cartService.getCart(user.id);
+            const result = await cartService.getCart(user.id)
             res.status(200).json(result);
-        } catch (error) {
-            next(error);
         }
-    },
+    ),
 
     // Add to cart
     addToCart: async (req: Request, res: Response, next: NextFunction) => {

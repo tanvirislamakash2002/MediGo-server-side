@@ -19,8 +19,8 @@ model Appointment {
   doctorId String
   doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
 
-  scheduleId String
-  schedule   Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  doctorScheduleId String
+  doctorSchedule   DoctorSchedule @relation(fields: [doctorScheduleId], references: [id], onDelete: Cascade)
 
   doctorPrescription DoctorPrescription?
   appointmentPayment AppointmentPayment?
@@ -28,8 +28,8 @@ model Appointment {
 
   @@index([customerId])
   @@index([doctorId])
-  @@index([scheduleId])
-  @@index([doctorId, scheduleId])
+  @@index([doctorScheduleId])
+  @@index([doctorId, doctorScheduleId])
   @@index([status])
   @@map("appointments")
 }

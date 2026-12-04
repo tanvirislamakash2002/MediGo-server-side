@@ -76,8 +76,7 @@ export const ModelName = {
   Review: 'Review',
   ReviewResponse: 'ReviewResponse',
   DoctorReview: 'DoctorReview',
-  Schedule: 'Schedule',
-  DoctorSchedules: 'DoctorSchedules',
+  DoctorSchedule: 'DoctorSchedule',
   Seller: 'Seller',
   SellerDocument: 'SellerDocument',
   Specialty: 'Specialty',
@@ -133,7 +132,7 @@ export const AppointmentScalarFieldEnum = {
   updatedAt: 'updatedAt',
   customerId: 'customerId',
   doctorId: 'doctorId',
-  scheduleId: 'scheduleId'
+  doctorScheduleId: 'doctorScheduleId'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
@@ -519,26 +518,17 @@ export const DoctorReviewScalarFieldEnum = {
 export type DoctorReviewScalarFieldEnum = (typeof DoctorReviewScalarFieldEnum)[keyof typeof DoctorReviewScalarFieldEnum]
 
 
-export const ScheduleScalarFieldEnum = {
+export const DoctorScheduleScalarFieldEnum = {
   id: 'id',
   startDateTime: 'startDateTime',
   endDateTime: 'endDateTime',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type ScheduleScalarFieldEnum = (typeof ScheduleScalarFieldEnum)[keyof typeof ScheduleScalarFieldEnum]
-
-
-export const DoctorSchedulesScalarFieldEnum = {
-  doctorId: 'doctorId',
-  scheduleId: 'scheduleId',
   isBooked: 'isBooked',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  doctorId: 'doctorId'
 } as const
 
-export type DoctorSchedulesScalarFieldEnum = (typeof DoctorSchedulesScalarFieldEnum)[keyof typeof DoctorSchedulesScalarFieldEnum]
+export type DoctorScheduleScalarFieldEnum = (typeof DoctorScheduleScalarFieldEnum)[keyof typeof DoctorScheduleScalarFieldEnum]
 
 
 export const SellerScalarFieldEnum = {

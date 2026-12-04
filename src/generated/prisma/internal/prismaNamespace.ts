@@ -409,8 +409,7 @@ export const ModelName = {
   Review: 'Review',
   ReviewResponse: 'ReviewResponse',
   DoctorReview: 'DoctorReview',
-  Schedule: 'Schedule',
-  DoctorSchedules: 'DoctorSchedules',
+  DoctorSchedule: 'DoctorSchedule',
   Seller: 'Seller',
   SellerDocument: 'SellerDocument',
   Specialty: 'Specialty',
@@ -431,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "appointment" | "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customer" | "customerAddress" | "customerHealthData" | "doctor" | "medicalReport" | "category" | "medicine" | "order" | "orderItem" | "orderPayment" | "appointmentPayment" | "prescription" | "doctorPrescription" | "doctorPrescriptionItem" | "review" | "reviewResponse" | "doctorReview" | "schedule" | "doctorSchedules" | "seller" | "sellerDocument" | "specialty" | "doctorSpecialty" | "wishlist"
+    modelProps: "admin" | "appointment" | "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customer" | "customerAddress" | "customerHealthData" | "doctor" | "medicalReport" | "category" | "medicine" | "order" | "orderItem" | "orderPayment" | "appointmentPayment" | "prescription" | "doctorPrescription" | "doctorPrescriptionItem" | "review" | "reviewResponse" | "doctorReview" | "doctorSchedule" | "seller" | "sellerDocument" | "specialty" | "doctorSpecialty" | "wishlist"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2285,151 +2284,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Schedule: {
-      payload: Prisma.$SchedulePayload<ExtArgs>
-      fields: Prisma.ScheduleFieldRefs
+    DoctorSchedule: {
+      payload: Prisma.$DoctorSchedulePayload<ExtArgs>
+      fields: Prisma.DoctorScheduleFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.ScheduleFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload> | null
+          args: Prisma.DoctorScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.ScheduleFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         findFirst: {
-          args: Prisma.ScheduleFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload> | null
+          args: Prisma.DoctorScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.ScheduleFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         findMany: {
-          args: Prisma.ScheduleFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>[]
+          args: Prisma.DoctorScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>[]
         }
         create: {
-          args: Prisma.ScheduleCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         createMany: {
-          args: Prisma.ScheduleCreateManyArgs<ExtArgs>
+          args: Prisma.DoctorScheduleCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.ScheduleCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>[]
+          args: Prisma.DoctorScheduleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>[]
         }
         delete: {
-          args: Prisma.ScheduleDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         update: {
-          args: Prisma.ScheduleUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         deleteMany: {
-          args: Prisma.ScheduleDeleteManyArgs<ExtArgs>
+          args: Prisma.DoctorScheduleDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.ScheduleUpdateManyArgs<ExtArgs>
+          args: Prisma.DoctorScheduleUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.ScheduleUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>[]
+          args: Prisma.DoctorScheduleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>[]
         }
         upsert: {
-          args: Prisma.ScheduleUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchedulePayload>
+          args: Prisma.DoctorScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulePayload>
         }
         aggregate: {
-          args: Prisma.ScheduleAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateSchedule>
+          args: Prisma.DoctorScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDoctorSchedule>
         }
         groupBy: {
-          args: Prisma.ScheduleGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ScheduleGroupByOutputType>[]
+          args: Prisma.DoctorScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DoctorScheduleGroupByOutputType>[]
         }
         count: {
-          args: Prisma.ScheduleCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ScheduleCountAggregateOutputType> | number
-        }
-      }
-    }
-    DoctorSchedules: {
-      payload: Prisma.$DoctorSchedulesPayload<ExtArgs>
-      fields: Prisma.DoctorSchedulesFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.DoctorSchedulesFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.DoctorSchedulesFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        findFirst: {
-          args: Prisma.DoctorSchedulesFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.DoctorSchedulesFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        findMany: {
-          args: Prisma.DoctorSchedulesFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>[]
-        }
-        create: {
-          args: Prisma.DoctorSchedulesCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        createMany: {
-          args: Prisma.DoctorSchedulesCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.DoctorSchedulesCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>[]
-        }
-        delete: {
-          args: Prisma.DoctorSchedulesDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        update: {
-          args: Prisma.DoctorSchedulesUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        deleteMany: {
-          args: Prisma.DoctorSchedulesDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.DoctorSchedulesUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.DoctorSchedulesUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>[]
-        }
-        upsert: {
-          args: Prisma.DoctorSchedulesUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorSchedulesPayload>
-        }
-        aggregate: {
-          args: Prisma.DoctorSchedulesAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateDoctorSchedules>
-        }
-        groupBy: {
-          args: Prisma.DoctorSchedulesGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DoctorSchedulesGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.DoctorSchedulesCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DoctorSchedulesCountAggregateOutputType> | number
+          args: Prisma.DoctorScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DoctorScheduleCountAggregateOutputType> | number
         }
       }
     }
@@ -2874,7 +2799,7 @@ export const AppointmentScalarFieldEnum = {
   updatedAt: 'updatedAt',
   customerId: 'customerId',
   doctorId: 'doctorId',
-  scheduleId: 'scheduleId'
+  doctorScheduleId: 'doctorScheduleId'
 } as const
 
 export type AppointmentScalarFieldEnum = (typeof AppointmentScalarFieldEnum)[keyof typeof AppointmentScalarFieldEnum]
@@ -3260,26 +3185,17 @@ export const DoctorReviewScalarFieldEnum = {
 export type DoctorReviewScalarFieldEnum = (typeof DoctorReviewScalarFieldEnum)[keyof typeof DoctorReviewScalarFieldEnum]
 
 
-export const ScheduleScalarFieldEnum = {
+export const DoctorScheduleScalarFieldEnum = {
   id: 'id',
   startDateTime: 'startDateTime',
   endDateTime: 'endDateTime',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-} as const
-
-export type ScheduleScalarFieldEnum = (typeof ScheduleScalarFieldEnum)[keyof typeof ScheduleScalarFieldEnum]
-
-
-export const DoctorSchedulesScalarFieldEnum = {
-  doctorId: 'doctorId',
-  scheduleId: 'scheduleId',
   isBooked: 'isBooked',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  doctorId: 'doctorId'
 } as const
 
-export type DoctorSchedulesScalarFieldEnum = (typeof DoctorSchedulesScalarFieldEnum)[keyof typeof DoctorSchedulesScalarFieldEnum]
+export type DoctorScheduleScalarFieldEnum = (typeof DoctorScheduleScalarFieldEnum)[keyof typeof DoctorScheduleScalarFieldEnum]
 
 
 export const SellerScalarFieldEnum = {
@@ -3703,8 +3619,7 @@ export type GlobalOmitConfig = {
   review?: Prisma.ReviewOmit
   reviewResponse?: Prisma.ReviewResponseOmit
   doctorReview?: Prisma.DoctorReviewOmit
-  schedule?: Prisma.ScheduleOmit
-  doctorSchedules?: Prisma.DoctorSchedulesOmit
+  doctorSchedule?: Prisma.DoctorScheduleOmit
   seller?: Prisma.SellerOmit
   sellerDocument?: Prisma.SellerDocumentOmit
   specialty?: Prisma.SpecialtyOmit
