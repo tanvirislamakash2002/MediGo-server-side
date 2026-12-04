@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { cartService } from "./cart.service";
 import { catchAsync } from "../../shared/catchAsync";
+import { sendResponse } from "../../shared/sendResponse";
 
 export const cartController = {
     // Get cart
@@ -15,6 +16,12 @@ export const cartController = {
             }
             const result = await cartService.getCart(user.id)
             res.status(200).json(result);
+            sendResponse(res, {
+                httpStatusCode: 201,
+                success: true,
+                message: "cart item fetched successfully",
+                data: result
+            })
         }
     ),
 
