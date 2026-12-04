@@ -3,6 +3,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import nodemailer from "nodemailer"
 import { bearer } from "better-auth/plugins";
+import { Role, UserStatus } from "../../generated/prisma/enums";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -41,7 +42,27 @@ export const auth = betterAuth({
         additionalFields: {
             role: {
                 type: "string",
-                defaultValue: "CUSTOMER",
+                defaultValue: Role.CUSTOMER,
+                required: false
+            },
+            status: {
+                type: "string",
+                defaultValue: UserStatus.ACTIVE,
+                required: true
+            },
+            needPasswordChange: {
+                type: "boolean",
+                defaultValue: false,
+                required: true
+            },
+            isDeleted: {
+                type: "boolean",
+                defaultValue: false,
+                required: true
+            },
+            deletedAt: {
+                type: "date",
+                defaultValue: null,
                 required: false
             },
             phone: {
@@ -202,7 +223,7 @@ export const auth = betterAuth({
     },
     socialProviders: {
         google: {
-            prompt: "select_account consent",  
+            prompt: "select_account consent",
             accessType: "offline",
             clientId: process.env.GOOGLE_CLIENT_ID as string,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET as string

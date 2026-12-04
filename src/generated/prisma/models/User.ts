@@ -37,6 +37,7 @@ export type UserMinAggregateOutputType = {
   address: string | null
   isActive: boolean | null
   status: $Enums.UserStatus | null
+  needPasswordChange: boolean | null
   isDeleted: boolean | null
   deletedAt: Date | null
 }
@@ -54,6 +55,7 @@ export type UserMaxAggregateOutputType = {
   address: string | null
   isActive: boolean | null
   status: $Enums.UserStatus | null
+  needPasswordChange: boolean | null
   isDeleted: boolean | null
   deletedAt: Date | null
 }
@@ -71,6 +73,7 @@ export type UserCountAggregateOutputType = {
   address: number
   isActive: number
   status: number
+  needPasswordChange: number
   isDeleted: number
   deletedAt: number
   notificationPreferences: number
@@ -91,6 +94,7 @@ export type UserMinAggregateInputType = {
   address?: true
   isActive?: true
   status?: true
+  needPasswordChange?: true
   isDeleted?: true
   deletedAt?: true
 }
@@ -108,6 +112,7 @@ export type UserMaxAggregateInputType = {
   address?: true
   isActive?: true
   status?: true
+  needPasswordChange?: true
   isDeleted?: true
   deletedAt?: true
 }
@@ -125,6 +130,7 @@ export type UserCountAggregateInputType = {
   address?: true
   isActive?: true
   status?: true
+  needPasswordChange?: true
   isDeleted?: true
   deletedAt?: true
   notificationPreferences?: true
@@ -216,6 +222,7 @@ export type UserGroupByOutputType = {
   address: string | null
   isActive: boolean | null
   status: $Enums.UserStatus
+  needPasswordChange: boolean
   isDeleted: boolean
   deletedAt: Date | null
   notificationPreferences: runtime.JsonValue | null
@@ -255,6 +262,7 @@ export type UserWhereInput = {
   address?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableFilter<"User"> | boolean | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFilter<"User"> | boolean
   isDeleted?: Prisma.BoolFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   notificationPreferences?: Prisma.JsonNullableFilter<"User">
@@ -286,6 +294,7 @@ export type UserOrderByWithRelationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  needPasswordChange?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   notificationPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +329,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   address?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableFilter<"User"> | boolean | null
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFilter<"User"> | boolean
   isDeleted?: Prisma.BoolFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   notificationPreferences?: Prisma.JsonNullableFilter<"User">
@@ -351,6 +361,7 @@ export type UserOrderByWithAggregationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  needPasswordChange?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   notificationPreferences?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -375,6 +386,7 @@ export type UserScalarWhereWithAggregatesInput = {
   address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableWithAggregatesFilter<"User"> | boolean | null
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   isDeleted?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   notificationPreferences?: Prisma.JsonNullableWithAggregatesFilter<"User">
@@ -393,6 +405,7 @@ export type UserCreateInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -424,6 +437,7 @@ export type UserUncheckedCreateInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -455,6 +469,7 @@ export type UserUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -486,6 +501,7 @@ export type UserUncheckedUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -517,6 +533,7 @@ export type UserCreateManyInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -535,6 +552,7 @@ export type UserUpdateManyMutationInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -553,6 +571,7 @@ export type UserUncheckedUpdateManyInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -576,6 +595,7 @@ export type UserCountOrderByAggregateInput = {
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  needPasswordChange?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
   notificationPreferences?: Prisma.SortOrder
@@ -594,6 +614,7 @@ export type UserMaxOrderByAggregateInput = {
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  needPasswordChange?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -611,6 +632,7 @@ export type UserMinOrderByAggregateInput = {
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  needPasswordChange?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
 }
@@ -818,6 +840,7 @@ export type UserCreateWithoutAdminInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -848,6 +871,7 @@ export type UserUncheckedCreateWithoutAdminInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -894,6 +918,7 @@ export type UserUpdateWithoutAdminInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -924,6 +949,7 @@ export type UserUncheckedUpdateWithoutAdminInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -954,6 +980,7 @@ export type UserCreateWithoutSessionsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -984,6 +1011,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1030,6 +1058,7 @@ export type UserUpdateWithoutSessionsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1060,6 +1089,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1090,6 +1120,7 @@ export type UserCreateWithoutAccountsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1120,6 +1151,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1166,6 +1198,7 @@ export type UserUpdateWithoutAccountsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1196,6 +1229,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1226,6 +1260,7 @@ export type UserCreateWithoutCartInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1256,6 +1291,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1302,6 +1338,7 @@ export type UserUpdateWithoutCartInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1332,6 +1369,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1362,6 +1400,7 @@ export type UserCreateWithoutCustomerInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1392,6 +1431,7 @@ export type UserUncheckedCreateWithoutCustomerInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1438,6 +1478,7 @@ export type UserUpdateWithoutCustomerInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1468,6 +1509,7 @@ export type UserUncheckedUpdateWithoutCustomerInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1498,6 +1540,7 @@ export type UserCreateWithoutCustomerAddressesInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1528,6 +1571,7 @@ export type UserUncheckedCreateWithoutCustomerAddressesInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1574,6 +1618,7 @@ export type UserUpdateWithoutCustomerAddressesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1604,6 +1649,7 @@ export type UserUncheckedUpdateWithoutCustomerAddressesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1634,6 +1680,7 @@ export type UserCreateWithoutDoctorInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1664,6 +1711,7 @@ export type UserUncheckedCreateWithoutDoctorInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1710,6 +1758,7 @@ export type UserUpdateWithoutDoctorInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1740,6 +1789,7 @@ export type UserUncheckedUpdateWithoutDoctorInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1770,6 +1820,7 @@ export type UserCreateWithoutMedicinesInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1800,6 +1851,7 @@ export type UserUncheckedCreateWithoutMedicinesInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1846,6 +1898,7 @@ export type UserUpdateWithoutMedicinesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1876,6 +1929,7 @@ export type UserUncheckedUpdateWithoutMedicinesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1906,6 +1960,7 @@ export type UserCreateWithoutOrdersInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1936,6 +1991,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1982,6 +2038,7 @@ export type UserUpdateWithoutOrdersInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2012,6 +2069,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2042,6 +2100,7 @@ export type UserCreateWithoutOrderItemsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2072,6 +2131,7 @@ export type UserUncheckedCreateWithoutOrderItemsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2118,6 +2178,7 @@ export type UserUpdateWithoutOrderItemsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2148,6 +2209,7 @@ export type UserUncheckedUpdateWithoutOrderItemsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2178,6 +2240,7 @@ export type UserCreateWithoutReviewsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2208,6 +2271,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2254,6 +2318,7 @@ export type UserUpdateWithoutReviewsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2284,6 +2349,7 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2314,6 +2380,7 @@ export type UserCreateWithoutSellerInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2344,6 +2411,7 @@ export type UserUncheckedCreateWithoutSellerInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2390,6 +2458,7 @@ export type UserUpdateWithoutSellerInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2420,6 +2489,7 @@ export type UserUncheckedUpdateWithoutSellerInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2450,6 +2520,7 @@ export type UserCreateWithoutWishlistsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2480,6 +2551,7 @@ export type UserUncheckedCreateWithoutWishlistsInput = {
   address?: string | null
   isActive?: boolean | null
   status?: $Enums.UserStatus
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2526,6 +2598,7 @@ export type UserUpdateWithoutWishlistsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2556,6 +2629,7 @@ export type UserUncheckedUpdateWithoutWishlistsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  needPasswordChange?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notificationPreferences?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2680,6 +2754,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   address?: boolean
   isActive?: boolean
   status?: boolean
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   notificationPreferences?: boolean
@@ -2712,6 +2787,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   address?: boolean
   isActive?: boolean
   status?: boolean
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   notificationPreferences?: boolean
@@ -2730,6 +2806,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   address?: boolean
   isActive?: boolean
   status?: boolean
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   notificationPreferences?: boolean
@@ -2748,12 +2825,13 @@ export type UserSelectScalar = {
   address?: boolean
   isActive?: boolean
   status?: boolean
+  needPasswordChange?: boolean
   isDeleted?: boolean
   deletedAt?: boolean
   notificationPreferences?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "role" | "phone" | "address" | "isActive" | "status" | "isDeleted" | "deletedAt" | "notificationPreferences", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "image" | "createdAt" | "updatedAt" | "role" | "phone" | "address" | "isActive" | "status" | "needPasswordChange" | "isDeleted" | "deletedAt" | "notificationPreferences", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customerAddresses?: boolean | Prisma.User$customerAddressesArgs<ExtArgs>
   wishlists?: boolean | Prisma.User$wishlistsArgs<ExtArgs>
@@ -2803,6 +2881,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     address: string | null
     isActive: boolean | null
     status: $Enums.UserStatus
+    needPasswordChange: boolean
     isDeleted: boolean
     deletedAt: Date | null
     notificationPreferences: runtime.JsonValue | null
@@ -3254,6 +3333,7 @@ export interface UserFieldRefs {
   readonly address: Prisma.FieldRef<"User", 'String'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
+  readonly needPasswordChange: Prisma.FieldRef<"User", 'Boolean'>
   readonly isDeleted: Prisma.FieldRef<"User", 'Boolean'>
   readonly deletedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly notificationPreferences: Prisma.FieldRef<"User", 'Json'>

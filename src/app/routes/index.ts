@@ -9,9 +9,11 @@ import { orderRouter } from "../modules/order/order.route";
 import { reviewRouter } from "../modules/review/review.route";
 import { wishlistRouter } from "../modules/wishlist/wishlist.route";
 import { adminProfileRouter, customerProfileRouter, sellerProfileRouter } from "../modules/profile";
+import { AuthRoutes } from "../modules/auth/auth.route";
 
 const router = Router()
 
+router.use("/auth", AuthRoutes)
 router.use("/upload", uploadRouter)
 router.use('/admin/users', userRouter);
 router.use('/dashboard', dashboardRouter);

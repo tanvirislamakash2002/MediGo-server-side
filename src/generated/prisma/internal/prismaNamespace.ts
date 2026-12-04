@@ -2818,6 +2818,7 @@ export const UserScalarFieldEnum = {
   address: 'address',
   isActive: 'isActive',
   status: 'status',
+  needPasswordChange: 'needPasswordChange',
   isDeleted: 'isDeleted',
   deletedAt: 'deletedAt',
   notificationPreferences: 'notificationPreferences'
