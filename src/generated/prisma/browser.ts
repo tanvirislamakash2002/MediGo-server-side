@@ -18,6 +18,16 @@ export { Prisma }
 export * as $Enums from './enums'
 export * from './enums';
 /**
+ * Model Admin
+ * 
+ */
+export type Admin = Prisma.AdminModel
+/**
+ * Model Appointment
+ * 
+ */
+export type Appointment = Prisma.AppointmentModel
+/**
  * Model User
  * 
  */
@@ -48,10 +58,30 @@ export type Cart = Prisma.CartModel
  */
 export type CartItem = Prisma.CartItemModel
 /**
+ * Model Customer
+ * 
+ */
+export type Customer = Prisma.CustomerModel
+/**
  * Model CustomerAddress
  * 
  */
 export type CustomerAddress = Prisma.CustomerAddressModel
+/**
+ * Model CustomerHealthData
+ * 
+ */
+export type CustomerHealthData = Prisma.CustomerHealthDataModel
+/**
+ * Model Doctor
+ * 
+ */
+export type Doctor = Prisma.DoctorModel
+/**
+ * Model MedicalReport
+ * 
+ */
+export type MedicalReport = Prisma.MedicalReportModel
 /**
  * Model Category
  * 
@@ -73,10 +103,30 @@ export type Order = Prisma.OrderModel
  */
 export type OrderItem = Prisma.OrderItemModel
 /**
+ * Model OrderPayment
+ * 
+ */
+export type OrderPayment = Prisma.OrderPaymentModel
+/**
+ * Model AppointmentPayment
+ * 
+ */
+export type AppointmentPayment = Prisma.AppointmentPaymentModel
+/**
  * Model Prescription
  * 
  */
 export type Prescription = Prisma.PrescriptionModel
+/**
+ * Model DoctorPrescription
+ * 
+ */
+export type DoctorPrescription = Prisma.DoctorPrescriptionModel
+/**
+ * Model DoctorPrescriptionItem
+ * 
+ */
+export type DoctorPrescriptionItem = Prisma.DoctorPrescriptionItemModel
 /**
  * Model Review
  * 
@@ -88,6 +138,21 @@ export type Review = Prisma.ReviewModel
  */
 export type ReviewResponse = Prisma.ReviewResponseModel
 /**
+ * Model DoctorReview
+ * 
+ */
+export type DoctorReview = Prisma.DoctorReviewModel
+/**
+ * Model Schedule
+ * 
+ */
+export type Schedule = Prisma.ScheduleModel
+/**
+ * Model DoctorSchedules
+ * 
+ */
+export type DoctorSchedules = Prisma.DoctorSchedulesModel
+/**
  * Model Seller
  * 
  */
@@ -97,6 +162,16 @@ export type Seller = Prisma.SellerModel
  * 
  */
 export type SellerDocument = Prisma.SellerDocumentModel
+/**
+ * Model Specialty
+ * 
+ */
+export type Specialty = Prisma.SpecialtyModel
+/**
+ * Model DoctorSpecialty
+ * 
+ */
+export type DoctorSpecialty = Prisma.DoctorSpecialtyModel
 /**
  * Model Wishlist
  * 

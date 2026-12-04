@@ -39,9 +39,11 @@ export type OrderMinAggregateOutputType = {
   totalAmount: number | null
   shippingAddress: string | null
   phone: string | null
+  paymentStatus: $Enums.PaymentStatus | null
   createdAt: Date | null
   updatedAt: Date | null
   customerId: string | null
+  doctorPrescriptionId: string | null
 }
 
 export type OrderMaxAggregateOutputType = {
@@ -49,9 +51,11 @@ export type OrderMaxAggregateOutputType = {
   totalAmount: number | null
   shippingAddress: string | null
   phone: string | null
+  paymentStatus: $Enums.PaymentStatus | null
   createdAt: Date | null
   updatedAt: Date | null
   customerId: string | null
+  doctorPrescriptionId: string | null
 }
 
 export type OrderCountAggregateOutputType = {
@@ -59,9 +63,11 @@ export type OrderCountAggregateOutputType = {
   totalAmount: number
   shippingAddress: number
   phone: number
+  paymentStatus: number
   createdAt: number
   updatedAt: number
   customerId: number
+  doctorPrescriptionId: number
   _all: number
 }
 
@@ -79,9 +85,11 @@ export type OrderMinAggregateInputType = {
   totalAmount?: true
   shippingAddress?: true
   phone?: true
+  paymentStatus?: true
   createdAt?: true
   updatedAt?: true
   customerId?: true
+  doctorPrescriptionId?: true
 }
 
 export type OrderMaxAggregateInputType = {
@@ -89,9 +97,11 @@ export type OrderMaxAggregateInputType = {
   totalAmount?: true
   shippingAddress?: true
   phone?: true
+  paymentStatus?: true
   createdAt?: true
   updatedAt?: true
   customerId?: true
+  doctorPrescriptionId?: true
 }
 
 export type OrderCountAggregateInputType = {
@@ -99,9 +109,11 @@ export type OrderCountAggregateInputType = {
   totalAmount?: true
   shippingAddress?: true
   phone?: true
+  paymentStatus?: true
   createdAt?: true
   updatedAt?: true
   customerId?: true
+  doctorPrescriptionId?: true
   _all?: true
 }
 
@@ -196,9 +208,11 @@ export type OrderGroupByOutputType = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus: $Enums.PaymentStatus
   createdAt: Date
   updatedAt: Date
   customerId: string
+  doctorPrescriptionId: string | null
   _count: OrderCountAggregateOutputType | null
   _avg: OrderAvgAggregateOutputType | null
   _sum: OrderSumAggregateOutputType | null
@@ -229,12 +243,16 @@ export type OrderWhereInput = {
   totalAmount?: Prisma.FloatFilter<"Order"> | number
   shippingAddress?: Prisma.StringFilter<"Order"> | string
   phone?: Prisma.StringFilter<"Order"> | string
+  paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customerId?: Prisma.StringFilter<"Order"> | string
+  doctorPrescriptionId?: Prisma.StringNullableFilter<"Order"> | string | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  doctorPrescription?: Prisma.XOR<Prisma.DoctorPrescriptionNullableScalarRelationFilter, Prisma.DoctorPrescriptionWhereInput> | null
   orderItems?: Prisma.OrderItemListRelationFilter
   prescriptions?: Prisma.PrescriptionListRelationFilter
+  orderPayment?: Prisma.XOR<Prisma.OrderPaymentNullableScalarRelationFilter, Prisma.OrderPaymentWhereInput> | null
 }
 
 export type OrderOrderByWithRelationInput = {
@@ -242,12 +260,16 @@ export type OrderOrderByWithRelationInput = {
   totalAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
+  doctorPrescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
+  doctorPrescription?: Prisma.DoctorPrescriptionOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   prescriptions?: Prisma.PrescriptionOrderByRelationAggregateInput
+  orderPayment?: Prisma.OrderPaymentOrderByWithRelationInput
 }
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
@@ -258,12 +280,16 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   totalAmount?: Prisma.FloatFilter<"Order"> | number
   shippingAddress?: Prisma.StringFilter<"Order"> | string
   phone?: Prisma.StringFilter<"Order"> | string
+  paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customerId?: Prisma.StringFilter<"Order"> | string
+  doctorPrescriptionId?: Prisma.StringNullableFilter<"Order"> | string | null
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  doctorPrescription?: Prisma.XOR<Prisma.DoctorPrescriptionNullableScalarRelationFilter, Prisma.DoctorPrescriptionWhereInput> | null
   orderItems?: Prisma.OrderItemListRelationFilter
   prescriptions?: Prisma.PrescriptionListRelationFilter
+  orderPayment?: Prisma.XOR<Prisma.OrderPaymentNullableScalarRelationFilter, Prisma.OrderPaymentWhereInput> | null
 }, "id">
 
 export type OrderOrderByWithAggregationInput = {
@@ -271,9 +297,11 @@ export type OrderOrderByWithAggregationInput = {
   totalAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
+  doctorPrescriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
   _avg?: Prisma.OrderAvgOrderByAggregateInput
   _max?: Prisma.OrderMaxOrderByAggregateInput
@@ -289,9 +317,11 @@ export type OrderScalarWhereWithAggregatesInput = {
   totalAmount?: Prisma.FloatWithAggregatesFilter<"Order"> | number
   shippingAddress?: Prisma.StringWithAggregatesFilter<"Order"> | string
   phone?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Order"> | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   customerId?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  doctorPrescriptionId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
 }
 
 export type OrderCreateInput = {
@@ -299,11 +329,14 @@ export type OrderCreateInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  doctorPrescription?: Prisma.DoctorPrescriptionCreateNestedOneWithoutOrdersInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateInput = {
@@ -311,11 +344,14 @@ export type OrderUncheckedCreateInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customerId: string
+  doctorPrescriptionId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUpdateInput = {
@@ -323,11 +359,14 @@ export type OrderUpdateInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  doctorPrescription?: Prisma.DoctorPrescriptionUpdateOneWithoutOrdersNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   prescriptions?: Prisma.PrescriptionUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateInput = {
@@ -335,11 +374,14 @@ export type OrderUncheckedUpdateInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderCreateManyInput = {
@@ -347,9 +389,11 @@ export type OrderCreateManyInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customerId: string
+  doctorPrescriptionId?: string | null
 }
 
 export type OrderUpdateManyMutationInput = {
@@ -357,6 +401,7 @@ export type OrderUpdateManyMutationInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,9 +411,11 @@ export type OrderUncheckedUpdateManyInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type OrderListRelationFilter = {
@@ -386,9 +433,11 @@ export type OrderCountOrderByAggregateInput = {
   totalAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
+  doctorPrescriptionId?: Prisma.SortOrder
 }
 
 export type OrderAvgOrderByAggregateInput = {
@@ -400,9 +449,11 @@ export type OrderMaxOrderByAggregateInput = {
   totalAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
+  doctorPrescriptionId?: Prisma.SortOrder
 }
 
 export type OrderMinOrderByAggregateInput = {
@@ -410,9 +461,11 @@ export type OrderMinOrderByAggregateInput = {
   totalAmount?: Prisma.SortOrder
   shippingAddress?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
+  doctorPrescriptionId?: Prisma.SortOrder
 }
 
 export type OrderSumOrderByAggregateInput = {
@@ -422,6 +475,11 @@ export type OrderSumOrderByAggregateInput = {
 export type OrderScalarRelationFilter = {
   is?: Prisma.OrderWhereInput
   isNot?: Prisma.OrderWhereInput
+}
+
+export type OrderNullableScalarRelationFilter = {
+  is?: Prisma.OrderWhereInput | null
+  isNot?: Prisma.OrderWhereInput | null
 }
 
 export type OrderCreateNestedManyWithoutCustomerInput = {
@@ -480,18 +538,76 @@ export type OrderUpdateOneRequiredWithoutOrderItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.OrderUpdateWithoutOrderItemsInput>, Prisma.OrderUncheckedUpdateWithoutOrderItemsInput>
 }
 
+export type OrderCreateNestedOneWithoutOrderPaymentInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutOrderPaymentInput, Prisma.OrderUncheckedCreateWithoutOrderPaymentInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutOrderPaymentInput
+  connect?: Prisma.OrderWhereUniqueInput
+}
+
+export type OrderUpdateOneRequiredWithoutOrderPaymentNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutOrderPaymentInput, Prisma.OrderUncheckedCreateWithoutOrderPaymentInput>
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutOrderPaymentInput
+  upsert?: Prisma.OrderUpsertWithoutOrderPaymentInput
+  connect?: Prisma.OrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutOrderPaymentInput, Prisma.OrderUpdateWithoutOrderPaymentInput>, Prisma.OrderUncheckedUpdateWithoutOrderPaymentInput>
+}
+
 export type OrderCreateNestedOneWithoutPrescriptionsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutPrescriptionsInput, Prisma.OrderUncheckedCreateWithoutPrescriptionsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPrescriptionsInput
   connect?: Prisma.OrderWhereUniqueInput
 }
 
-export type OrderUpdateOneRequiredWithoutPrescriptionsNestedInput = {
+export type OrderUpdateOneWithoutPrescriptionsNestedInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutPrescriptionsInput, Prisma.OrderUncheckedCreateWithoutPrescriptionsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutPrescriptionsInput
   upsert?: Prisma.OrderUpsertWithoutPrescriptionsInput
+  disconnect?: Prisma.OrderWhereInput | boolean
+  delete?: Prisma.OrderWhereInput | boolean
   connect?: Prisma.OrderWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrderUpdateToOneWithWhereWithoutPrescriptionsInput, Prisma.OrderUpdateWithoutPrescriptionsInput>, Prisma.OrderUncheckedUpdateWithoutPrescriptionsInput>
+}
+
+export type OrderCreateNestedManyWithoutDoctorPrescriptionInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput> | Prisma.OrderCreateWithoutDoctorPrescriptionInput[] | Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput | Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput[]
+  createMany?: Prisma.OrderCreateManyDoctorPrescriptionInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUncheckedCreateNestedManyWithoutDoctorPrescriptionInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput> | Prisma.OrderCreateWithoutDoctorPrescriptionInput[] | Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput | Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput[]
+  createMany?: Prisma.OrderCreateManyDoctorPrescriptionInputEnvelope
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+}
+
+export type OrderUpdateManyWithoutDoctorPrescriptionNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput> | Prisma.OrderCreateWithoutDoctorPrescriptionInput[] | Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput | Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutDoctorPrescriptionInput | Prisma.OrderUpsertWithWhereUniqueWithoutDoctorPrescriptionInput[]
+  createMany?: Prisma.OrderCreateManyDoctorPrescriptionInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutDoctorPrescriptionInput | Prisma.OrderUpdateWithWhereUniqueWithoutDoctorPrescriptionInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutDoctorPrescriptionInput | Prisma.OrderUpdateManyWithWhereWithoutDoctorPrescriptionInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
+}
+
+export type OrderUncheckedUpdateManyWithoutDoctorPrescriptionNestedInput = {
+  create?: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput> | Prisma.OrderCreateWithoutDoctorPrescriptionInput[] | Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput[]
+  connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput | Prisma.OrderCreateOrConnectWithoutDoctorPrescriptionInput[]
+  upsert?: Prisma.OrderUpsertWithWhereUniqueWithoutDoctorPrescriptionInput | Prisma.OrderUpsertWithWhereUniqueWithoutDoctorPrescriptionInput[]
+  createMany?: Prisma.OrderCreateManyDoctorPrescriptionInputEnvelope
+  set?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  disconnect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  delete?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  connect?: Prisma.OrderWhereUniqueInput | Prisma.OrderWhereUniqueInput[]
+  update?: Prisma.OrderUpdateWithWhereUniqueWithoutDoctorPrescriptionInput | Prisma.OrderUpdateWithWhereUniqueWithoutDoctorPrescriptionInput[]
+  updateMany?: Prisma.OrderUpdateManyWithWhereWithoutDoctorPrescriptionInput | Prisma.OrderUpdateManyWithWhereWithoutDoctorPrescriptionInput[]
+  deleteMany?: Prisma.OrderScalarWhereInput | Prisma.OrderScalarWhereInput[]
 }
 
 export type OrderCreateWithoutCustomerInput = {
@@ -499,10 +615,13 @@ export type OrderCreateWithoutCustomerInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  doctorPrescription?: Prisma.DoctorPrescriptionCreateNestedOneWithoutOrdersInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
   prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutCustomerInput = {
@@ -510,10 +629,13 @@ export type OrderUncheckedCreateWithoutCustomerInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  doctorPrescriptionId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutCustomerInput = {
@@ -550,9 +672,11 @@ export type OrderScalarWhereInput = {
   totalAmount?: Prisma.FloatFilter<"Order"> | number
   shippingAddress?: Prisma.StringFilter<"Order"> | string
   phone?: Prisma.StringFilter<"Order"> | string
+  paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   customerId?: Prisma.StringFilter<"Order"> | string
+  doctorPrescriptionId?: Prisma.StringNullableFilter<"Order"> | string | null
 }
 
 export type OrderCreateWithoutOrderItemsInput = {
@@ -560,10 +684,13 @@ export type OrderCreateWithoutOrderItemsInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  doctorPrescription?: Prisma.DoctorPrescriptionCreateNestedOneWithoutOrdersInput
   prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutOrderItemsInput = {
@@ -571,10 +698,13 @@ export type OrderUncheckedCreateWithoutOrderItemsInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customerId: string
+  doctorPrescriptionId?: string | null
   prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutOrderItemsInput = {
@@ -598,10 +728,13 @@ export type OrderUpdateWithoutOrderItemsInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  doctorPrescription?: Prisma.DoctorPrescriptionUpdateOneWithoutOrdersNestedInput
   prescriptions?: Prisma.PrescriptionUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutOrderItemsInput = {
@@ -609,9 +742,84 @@ export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutOrderPaymentInput = {
+  id?: string
+  totalAmount: number
+  shippingAddress: string
+  phone: string
+  paymentStatus?: $Enums.PaymentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  doctorPrescription?: Prisma.DoctorPrescriptionCreateNestedOneWithoutOrdersInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutOrderPaymentInput = {
+  id?: string
+  totalAmount: number
+  shippingAddress: string
+  phone: string
+  paymentStatus?: $Enums.PaymentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customerId: string
+  doctorPrescriptionId?: string | null
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutOrderPaymentInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutOrderPaymentInput, Prisma.OrderUncheckedCreateWithoutOrderPaymentInput>
+}
+
+export type OrderUpsertWithoutOrderPaymentInput = {
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutOrderPaymentInput, Prisma.OrderUncheckedUpdateWithoutOrderPaymentInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutOrderPaymentInput, Prisma.OrderUncheckedCreateWithoutOrderPaymentInput>
+  where?: Prisma.OrderWhereInput
+}
+
+export type OrderUpdateToOneWithWhereWithoutOrderPaymentInput = {
+  where?: Prisma.OrderWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutOrderPaymentInput, Prisma.OrderUncheckedUpdateWithoutOrderPaymentInput>
+}
+
+export type OrderUpdateWithoutOrderPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  doctorPrescription?: Prisma.DoctorPrescriptionUpdateOneWithoutOrdersNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutOrderPaymentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutOrderNestedInput
 }
 
@@ -620,10 +828,13 @@ export type OrderCreateWithoutPrescriptionsInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  doctorPrescription?: Prisma.DoctorPrescriptionCreateNestedOneWithoutOrdersInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentCreateNestedOneWithoutOrderInput
 }
 
 export type OrderUncheckedCreateWithoutPrescriptionsInput = {
@@ -631,10 +842,13 @@ export type OrderUncheckedCreateWithoutPrescriptionsInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   customerId: string
+  doctorPrescriptionId?: string | null
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentUncheckedCreateNestedOneWithoutOrderInput
 }
 
 export type OrderCreateOrConnectWithoutPrescriptionsInput = {
@@ -658,10 +872,13 @@ export type OrderUpdateWithoutPrescriptionsInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  doctorPrescription?: Prisma.DoctorPrescriptionUpdateOneWithoutOrdersNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutPrescriptionsInput = {
@@ -669,10 +886,67 @@ export type OrderUncheckedUpdateWithoutPrescriptionsInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderCreateWithoutDoctorPrescriptionInput = {
+  id?: string
+  totalAmount: number
+  shippingAddress: string
+  phone: string
+  paymentStatus?: $Enums.PaymentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.UserCreateNestedOneWithoutOrdersInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
+  prescriptions?: Prisma.PrescriptionCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentCreateNestedOneWithoutOrderInput
+}
+
+export type OrderUncheckedCreateWithoutDoctorPrescriptionInput = {
+  id?: string
+  totalAmount: number
+  shippingAddress: string
+  phone: string
+  paymentStatus?: $Enums.PaymentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customerId: string
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
+  prescriptions?: Prisma.PrescriptionUncheckedCreateNestedManyWithoutOrderInput
+  orderPayment?: Prisma.OrderPaymentUncheckedCreateNestedOneWithoutOrderInput
+}
+
+export type OrderCreateOrConnectWithoutDoctorPrescriptionInput = {
+  where: Prisma.OrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput>
+}
+
+export type OrderCreateManyDoctorPrescriptionInputEnvelope = {
+  data: Prisma.OrderCreateManyDoctorPrescriptionInput | Prisma.OrderCreateManyDoctorPrescriptionInput[]
+  skipDuplicates?: boolean
+}
+
+export type OrderUpsertWithWhereUniqueWithoutDoctorPrescriptionInput = {
+  where: Prisma.OrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.OrderUpdateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedUpdateWithoutDoctorPrescriptionInput>
+  create: Prisma.XOR<Prisma.OrderCreateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedCreateWithoutDoctorPrescriptionInput>
+}
+
+export type OrderUpdateWithWhereUniqueWithoutDoctorPrescriptionInput = {
+  where: Prisma.OrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.OrderUpdateWithoutDoctorPrescriptionInput, Prisma.OrderUncheckedUpdateWithoutDoctorPrescriptionInput>
+}
+
+export type OrderUpdateManyWithWhereWithoutDoctorPrescriptionInput = {
+  where: Prisma.OrderScalarWhereInput
+  data: Prisma.XOR<Prisma.OrderUpdateManyMutationInput, Prisma.OrderUncheckedUpdateManyWithoutDoctorPrescriptionInput>
 }
 
 export type OrderCreateManyCustomerInput = {
@@ -680,8 +954,10 @@ export type OrderCreateManyCustomerInput = {
   totalAmount: number
   shippingAddress: string
   phone: string
+  paymentStatus?: $Enums.PaymentStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  doctorPrescriptionId?: string | null
 }
 
 export type OrderUpdateWithoutCustomerInput = {
@@ -689,10 +965,13 @@ export type OrderUpdateWithoutCustomerInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctorPrescription?: Prisma.DoctorPrescriptionUpdateOneWithoutOrdersNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
   prescriptions?: Prisma.PrescriptionUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateWithoutCustomerInput = {
@@ -700,10 +979,13 @@ export type OrderUncheckedUpdateWithoutCustomerInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
   prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUncheckedUpdateOneWithoutOrderNestedInput
 }
 
 export type OrderUncheckedUpdateManyWithoutCustomerInput = {
@@ -711,8 +993,60 @@ export type OrderUncheckedUpdateManyWithoutCustomerInput = {
   totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
   shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  doctorPrescriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type OrderCreateManyDoctorPrescriptionInput = {
+  id?: string
+  totalAmount: number
+  shippingAddress: string
+  phone: string
+  paymentStatus?: $Enums.PaymentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customerId: string
+}
+
+export type OrderUpdateWithoutDoctorPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.UserUpdateOneRequiredWithoutOrdersNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
+  prescriptions?: Prisma.PrescriptionUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateWithoutDoctorPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
+  prescriptions?: Prisma.PrescriptionUncheckedUpdateManyWithoutOrderNestedInput
+  orderPayment?: Prisma.OrderPaymentUncheckedUpdateOneWithoutOrderNestedInput
+}
+
+export type OrderUncheckedUpdateManyWithoutDoctorPrescriptionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  shippingAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -760,12 +1094,16 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   totalAmount?: boolean
   shippingAddress?: boolean
   phone?: boolean
+  paymentStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customerId?: boolean
+  doctorPrescriptionId?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   prescriptions?: boolean | Prisma.Order$prescriptionsArgs<ExtArgs>
+  orderPayment?: boolean | Prisma.Order$orderPaymentArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
@@ -774,10 +1112,13 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   totalAmount?: boolean
   shippingAddress?: boolean
   phone?: boolean
+  paymentStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customerId?: boolean
+  doctorPrescriptionId?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -785,10 +1126,13 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   totalAmount?: boolean
   shippingAddress?: boolean
   phone?: boolean
+  paymentStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customerId?: boolean
+  doctorPrescriptionId?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
 }, ExtArgs["result"]["order"]>
 
 export type OrderSelectScalar = {
@@ -796,40 +1140,50 @@ export type OrderSelectScalar = {
   totalAmount?: boolean
   shippingAddress?: boolean
   phone?: boolean
+  paymentStatus?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customerId?: boolean
+  doctorPrescriptionId?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "totalAmount" | "shippingAddress" | "phone" | "createdAt" | "updatedAt" | "customerId", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "totalAmount" | "shippingAddress" | "phone" | "paymentStatus" | "createdAt" | "updatedAt" | "customerId" | "doctorPrescriptionId", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   prescriptions?: boolean | Prisma.Order$prescriptionsArgs<ExtArgs>
+  orderPayment?: boolean | Prisma.Order$orderPaymentArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
 }
 export type OrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  doctorPrescription?: boolean | Prisma.Order$doctorPrescriptionArgs<ExtArgs>
 }
 
 export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Order"
   objects: {
     customer: Prisma.$UserPayload<ExtArgs>
+    doctorPrescription: Prisma.$DoctorPrescriptionPayload<ExtArgs> | null
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     prescriptions: Prisma.$PrescriptionPayload<ExtArgs>[]
+    orderPayment: Prisma.$OrderPaymentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     totalAmount: number
     shippingAddress: string
     phone: string
+    paymentStatus: $Enums.PaymentStatus
     createdAt: Date
     updatedAt: Date
     customerId: string
+    doctorPrescriptionId: string | null
   }, ExtArgs["result"]["order"]>
   composites: {}
 }
@@ -1225,8 +1579,10 @@ readonly fields: OrderFieldRefs;
 export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  doctorPrescription<T extends Prisma.Order$doctorPrescriptionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$doctorPrescriptionArgs<ExtArgs>>): Prisma.Prisma__DoctorPrescriptionClient<runtime.Types.Result.GetResult<Prisma.$DoctorPrescriptionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   orderItems<T extends Prisma.Order$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prescriptions<T extends Prisma.Order$prescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$prescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderPayment<T extends Prisma.Order$orderPaymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Order$orderPaymentArgs<ExtArgs>>): Prisma.Prisma__OrderPaymentClient<runtime.Types.Result.GetResult<Prisma.$OrderPaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1260,9 +1616,11 @@ export interface OrderFieldRefs {
   readonly totalAmount: Prisma.FieldRef<"Order", 'Float'>
   readonly shippingAddress: Prisma.FieldRef<"Order", 'String'>
   readonly phone: Prisma.FieldRef<"Order", 'String'>
+  readonly paymentStatus: Prisma.FieldRef<"Order", 'PaymentStatus'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly customerId: Prisma.FieldRef<"Order", 'String'>
+  readonly doctorPrescriptionId: Prisma.FieldRef<"Order", 'String'>
 }
     
 
@@ -1664,6 +2022,25 @@ export type OrderDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
+ * Order.doctorPrescription
+ */
+export type Order$doctorPrescriptionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DoctorPrescription
+   */
+  select?: Prisma.DoctorPrescriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DoctorPrescription
+   */
+  omit?: Prisma.DoctorPrescriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DoctorPrescriptionInclude<ExtArgs> | null
+  where?: Prisma.DoctorPrescriptionWhereInput
+}
+
+/**
  * Order.orderItems
  */
 export type Order$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1709,6 +2086,25 @@ export type Order$prescriptionsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.PrescriptionScalarFieldEnum | Prisma.PrescriptionScalarFieldEnum[]
+}
+
+/**
+ * Order.orderPayment
+ */
+export type Order$orderPaymentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderPayment
+   */
+  select?: Prisma.OrderPaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderPayment
+   */
+  omit?: Prisma.OrderPaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderPaymentInclude<ExtArgs> | null
+  where?: Prisma.OrderPaymentWhereInput
 }
 
 /**

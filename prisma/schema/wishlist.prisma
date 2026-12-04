@@ -1,4 +1,3 @@
-
 model Wishlist {
   id         String   @id @default(uuid())
   userId     String

@@ -1,17 +1,48 @@
-model Payment {
-    id                 String        @id @default(uuid(7))
-    amount             Float
-    transactionId      String        @db.Uuid() @unique
-    stripeEventId       String?         @unique
-    status             PaymentStatus @default(UNPAID)
-    paymentGatewayData Json?
-    createdAt          DateTime      @default(now())
-    updatedAt          DateTime      @updatedAt
+model OrderPayment {
+  id                 String        @id @default(uuid(7))
+  amount             Float
+  currency           String        @default("usd")
+  paymentMethod      PaymentMethod @default(STRIPE)
+  transactionId      String?       @unique
+  stripeSessionId    String?       @unique
+  stripeEventId      String?       @unique
+  status             PaymentStatus @default(UNPAID)
+  paymentGatewayData Json?
+  paidAt             DateTime?
+  refundedAt         DateTime?
+  refundReason       String?       @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
-    appointmentId String      @unique
-    appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-    @@index([appointmentId])
-    @@index([transactionId])
-    @@map("payments")
+  @@index([orderId])
+  @@index([transactionId])
+  @@index([status])
+  @@map("order_payments")
+}
+
+model AppointmentPayment {
+  id                 String        @id @default(uuid(7))
+  amount             Float
+  currency           String        @default("usd")
+  transactionId      String        @unique
+  stripeSessionId    String?       @unique
+  stripeEventId      String?       @unique
+  status             PaymentStatus @default(UNPAID)
+  paymentGatewayData Json?
+  paidAt             DateTime?
+  refundedAt         DateTime?
+  refundReason       String?       @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@index([transactionId])
+  @@index([status])
+  @@map("appointment_payments")
 }

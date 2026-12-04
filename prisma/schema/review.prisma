@@ -1,15 +1,10 @@
-enum ReviewStatus {
-  APPROVED
-  SUSPENDED
-}
-
 model Review {
-  id              String       @id @default(uuid())
-  rating          Int
-  comment         String?      @db.Text
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
-  status          ReviewStatus @default(APPROVED)
+  id            String       @id @default(uuid())
+  rating        Int
+  comment       String?      @db.Text
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  status        ReviewStatus @default(APPROVED)
   suspendReason String?      @db.Text
   suspendedAt   DateTime?
   suspendedBy   String?
@@ -34,4 +29,27 @@ model ReviewResponse {
   review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@map("review_responses")
+}
+
+model DoctorReview {
+  id        String       @id @default(uuid(7))
+  rating    Float        @default(0.0)
+  comment   String?      @db.Text
+  status    ReviewStatus @default(APPROVED)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  doctorId String
+  doctor   Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@index([customerId])
+  @@index([doctorId])
+  @@map("doctor_reviews")
 }

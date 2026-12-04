@@ -1,33 +1,32 @@
-enum OrderStatus {
-  PLACED
-  PROCESSING
-  SHIPPED
-  DELIVERED
-  CANCELLED
-}
-
 model Order {
-  id              String      @id @default(uuid())
+  id              String        @id @default(uuid())
   totalAmount     Float
   shippingAddress String
   phone           String
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  paymentStatus   PaymentStatus @default(UNPAID)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
-  customerId String
+  customerId           String
+  doctorPrescriptionId String?
 
-  customer      User           @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
-  orderItems    OrderItem[]
-  prescriptions Prescription[]
+  customer           User                @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  doctorPrescription DoctorPrescription? @relation(fields: [doctorPrescriptionId], references: [id], onDelete: SetNull)
+  orderItems         OrderItem[]
+  prescriptions      Prescription[]
+  orderPayment       OrderPayment?
+
+  @@index([customerId])
+  @@index([doctorPrescriptionId])
   @@map("orders")
 }
 
 model OrderItem {
-  id        String   @id @default(uuid())
+  id        String      @id @default(uuid())
   quantity  Int
   price     Float
   status    OrderStatus @default(PLACED)
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
   orderId    String
@@ -40,15 +39,4 @@ model OrderItem {
 
   @@unique([orderId, medicineId])
   @@map("order_items")
-}
-
-model Prescription {
-  id        String   @id @default(uuid())
-  imageUrl  String   
-  orderId   String   
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("prescriptions")
 }

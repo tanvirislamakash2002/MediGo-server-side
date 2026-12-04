@@ -27,6 +27,7 @@ export type AggregatePrescription = {
 export type PrescriptionMinAggregateOutputType = {
   id: string | null
   imageUrl: string | null
+  status: string | null
   orderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -35,6 +36,7 @@ export type PrescriptionMinAggregateOutputType = {
 export type PrescriptionMaxAggregateOutputType = {
   id: string | null
   imageUrl: string | null
+  status: string | null
   orderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +45,7 @@ export type PrescriptionMaxAggregateOutputType = {
 export type PrescriptionCountAggregateOutputType = {
   id: number
   imageUrl: number
+  status: number
   orderId: number
   createdAt: number
   updatedAt: number
@@ -53,6 +56,7 @@ export type PrescriptionCountAggregateOutputType = {
 export type PrescriptionMinAggregateInputType = {
   id?: true
   imageUrl?: true
+  status?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -61,6 +65,7 @@ export type PrescriptionMinAggregateInputType = {
 export type PrescriptionMaxAggregateInputType = {
   id?: true
   imageUrl?: true
+  status?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -69,6 +74,7 @@ export type PrescriptionMaxAggregateInputType = {
 export type PrescriptionCountAggregateInputType = {
   id?: true
   imageUrl?: true
+  status?: true
   orderId?: true
   createdAt?: true
   updatedAt?: true
@@ -150,7 +156,8 @@ export type PrescriptionGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 export type PrescriptionGroupByOutputType = {
   id: string
   imageUrl: string
-  orderId: string
+  status: string
+  orderId: string | null
   createdAt: Date
   updatedAt: Date
   _count: PrescriptionCountAggregateOutputType | null
@@ -179,16 +186,18 @@ export type PrescriptionWhereInput = {
   NOT?: Prisma.PrescriptionWhereInput | Prisma.PrescriptionWhereInput[]
   id?: Prisma.StringFilter<"Prescription"> | string
   imageUrl?: Prisma.StringFilter<"Prescription"> | string
-  orderId?: Prisma.StringFilter<"Prescription"> | string
+  status?: Prisma.StringFilter<"Prescription"> | string
+  orderId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
-  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }
 
 export type PrescriptionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  orderId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   order?: Prisma.OrderOrderByWithRelationInput
@@ -200,16 +209,18 @@ export type PrescriptionWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PrescriptionWhereInput[]
   NOT?: Prisma.PrescriptionWhereInput | Prisma.PrescriptionWhereInput[]
   imageUrl?: Prisma.StringFilter<"Prescription"> | string
-  orderId?: Prisma.StringFilter<"Prescription"> | string
+  status?: Prisma.StringFilter<"Prescription"> | string
+  orderId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
-  order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
+  order?: Prisma.XOR<Prisma.OrderNullableScalarRelationFilter, Prisma.OrderWhereInput> | null
 }, "id">
 
 export type PrescriptionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
-  orderId?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  orderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PrescriptionCountOrderByAggregateInput
@@ -223,7 +234,8 @@ export type PrescriptionScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PrescriptionScalarWhereWithAggregatesInput | Prisma.PrescriptionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
   imageUrl?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
-  orderId?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
+  status?: Prisma.StringWithAggregatesFilter<"Prescription"> | string
+  orderId?: Prisma.StringNullableWithAggregatesFilter<"Prescription"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Prescription"> | Date | string
 }
@@ -231,15 +243,17 @@ export type PrescriptionScalarWhereWithAggregatesInput = {
 export type PrescriptionCreateInput = {
   id?: string
   imageUrl: string
+  status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  order: Prisma.OrderCreateNestedOneWithoutPrescriptionsInput
+  order?: Prisma.OrderCreateNestedOneWithoutPrescriptionsInput
 }
 
 export type PrescriptionUncheckedCreateInput = {
   id?: string
   imageUrl: string
-  orderId: string
+  status?: string
+  orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -247,15 +261,17 @@ export type PrescriptionUncheckedCreateInput = {
 export type PrescriptionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  order?: Prisma.OrderUpdateOneRequiredWithoutPrescriptionsNestedInput
+  order?: Prisma.OrderUpdateOneWithoutPrescriptionsNestedInput
 }
 
 export type PrescriptionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -263,7 +279,8 @@ export type PrescriptionUncheckedUpdateInput = {
 export type PrescriptionCreateManyInput = {
   id?: string
   imageUrl: string
-  orderId: string
+  status?: string
+  orderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -271,6 +288,7 @@ export type PrescriptionCreateManyInput = {
 export type PrescriptionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -278,7 +296,8 @@ export type PrescriptionUpdateManyMutationInput = {
 export type PrescriptionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
-  orderId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  orderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -296,6 +315,7 @@ export type PrescriptionOrderByRelationAggregateInput = {
 export type PrescriptionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -304,6 +324,7 @@ export type PrescriptionCountOrderByAggregateInput = {
 export type PrescriptionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -312,6 +333,7 @@ export type PrescriptionMaxOrderByAggregateInput = {
 export type PrescriptionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -362,6 +384,7 @@ export type PrescriptionUncheckedUpdateManyWithoutOrderNestedInput = {
 export type PrescriptionCreateWithoutOrderInput = {
   id?: string
   imageUrl: string
+  status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -369,6 +392,7 @@ export type PrescriptionCreateWithoutOrderInput = {
 export type PrescriptionUncheckedCreateWithoutOrderInput = {
   id?: string
   imageUrl: string
+  status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -405,7 +429,8 @@ export type PrescriptionScalarWhereInput = {
   NOT?: Prisma.PrescriptionScalarWhereInput | Prisma.PrescriptionScalarWhereInput[]
   id?: Prisma.StringFilter<"Prescription"> | string
   imageUrl?: Prisma.StringFilter<"Prescription"> | string
-  orderId?: Prisma.StringFilter<"Prescription"> | string
+  status?: Prisma.StringFilter<"Prescription"> | string
+  orderId?: Prisma.StringNullableFilter<"Prescription"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Prescription"> | Date | string
 }
@@ -413,6 +438,7 @@ export type PrescriptionScalarWhereInput = {
 export type PrescriptionCreateManyOrderInput = {
   id?: string
   imageUrl: string
+  status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -420,6 +446,7 @@ export type PrescriptionCreateManyOrderInput = {
 export type PrescriptionUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -427,6 +454,7 @@ export type PrescriptionUpdateWithoutOrderInput = {
 export type PrescriptionUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -434,6 +462,7 @@ export type PrescriptionUncheckedUpdateWithoutOrderInput = {
 export type PrescriptionUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -443,58 +472,63 @@ export type PrescriptionUncheckedUpdateManyWithoutOrderInput = {
 export type PrescriptionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   imageUrl?: boolean
+  status?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
 export type PrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   imageUrl?: boolean
+  status?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
 export type PrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   imageUrl?: boolean
+  status?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }, ExtArgs["result"]["prescription"]>
 
 export type PrescriptionSelectScalar = {
   id?: boolean
   imageUrl?: boolean
+  status?: boolean
   orderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "imageUrl" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
+export type PrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "imageUrl" | "status" | "orderId" | "createdAt" | "updatedAt", ExtArgs["result"]["prescription"]>
 export type PrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }
 export type PrescriptionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }
 export type PrescriptionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
+  order?: boolean | Prisma.Prescription$orderArgs<ExtArgs>
 }
 
 export type $PrescriptionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Prescription"
   objects: {
-    order: Prisma.$OrderPayload<ExtArgs>
+    order: Prisma.$OrderPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     imageUrl: string
-    orderId: string
+    status: string
+    orderId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["prescription"]>
@@ -891,7 +925,7 @@ readonly fields: PrescriptionFieldRefs;
  */
 export interface Prisma__PrescriptionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  order<T extends Prisma.OrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrderDefaultArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  order<T extends Prisma.Prescription$orderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Prescription$orderArgs<ExtArgs>>): Prisma.Prisma__OrderClient<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -923,6 +957,7 @@ export interface Prisma__PrescriptionClient<T, Null = never, ExtArgs extends run
 export interface PrescriptionFieldRefs {
   readonly id: Prisma.FieldRef<"Prescription", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Prescription", 'String'>
+  readonly status: Prisma.FieldRef<"Prescription", 'String'>
   readonly orderId: Prisma.FieldRef<"Prescription", 'String'>
   readonly createdAt: Prisma.FieldRef<"Prescription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Prescription", 'DateTime'>
@@ -1324,6 +1359,25 @@ export type PrescriptionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many Prescriptions to delete.
    */
   limit?: number
+}
+
+/**
+ * Prescription.order
+ */
+export type Prescription$orderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
 }
 
 /**
