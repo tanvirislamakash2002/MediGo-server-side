@@ -22,3 +22,7 @@ const registerCustomer = async (payload: IRegisterCustomerPayload) => {
         throw new Error("Failed to register customer")
     }
 }
+
+export const AuthService = {
+    registerCustomer
+}
