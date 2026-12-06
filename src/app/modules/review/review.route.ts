@@ -86,4 +86,4 @@ router.patch(
     reviewController.bulkUpdateReviewStatus
 );
 
-export const reviewRouter: Router = router;
+export const ReviewRoutes: Router = router;

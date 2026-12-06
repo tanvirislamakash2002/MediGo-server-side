@@ -17,4 +17,4 @@ router.get(
     dashboardController.getSellerDashboardStats
 );
 
-export const dashboardRouter: Router = router;
+export const DashboardRoutes: Router = router;

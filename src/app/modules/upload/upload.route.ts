@@ -53,4 +53,4 @@ router.post(
     uploadController.uploadPrescription
 );
 
-export const uploadRouter: Router = router;
+export const UploadRoutes: Router = router;

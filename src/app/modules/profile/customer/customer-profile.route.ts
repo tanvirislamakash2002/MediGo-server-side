@@ -38,4 +38,4 @@ router.patch("/notifications", customerProfileController.updateNotificationPrefe
 // Account management 
 router.delete("/account", customerProfileController.deleteAccount);
 
-export const customerProfileRouter: Router = router;
+export const CustomerProfileRoutes: Router = router;

@@ -24,4 +24,4 @@ router.get("/activity-logs/export", adminProfileController.exportActivityLogs);
 router.get("/account/export", adminProfileController.exportAccountData);
 router.delete("/account", adminProfileController.deleteAccount);
 
-export const adminProfileRouter: Router = router;
+export const AdminProfileRoutes: Router = router;

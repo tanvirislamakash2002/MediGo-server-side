@@ -12,4 +12,4 @@ router.delete("/:medicineId", wishlistController.removeFromWishlist);
 router.get("/", wishlistController.getWishlist);
 router.get("/check/:medicineId", wishlistController.checkInWishlist);
 
-export const wishlistRouter: Router = router;
+export const WishlistRoutes: Router = router;

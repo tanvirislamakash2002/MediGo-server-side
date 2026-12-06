@@ -40,4 +40,4 @@ router.post("/close", sellerProfileController.closeStore);
 // Account management
 router.delete("/account", sellerProfileController.deleteAccount);
 
-export const sellerProfileRouter: Router = router;
+export const SellerProfileRoutes: Router = router;

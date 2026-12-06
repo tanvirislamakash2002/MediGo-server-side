@@ -62,4 +62,4 @@ router.post(
     orderController.adminCancelOrder
 );
 
-export const orderRouter: Router = router;
+export const OrderRoutes: Router = router;

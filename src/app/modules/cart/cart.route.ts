@@ -27,4 +27,4 @@ router.delete(
 
 router.delete("/", cartController.clearCart);
 
-export const cartRouter: Router = router;
+export const CartRoutes: Router = router;

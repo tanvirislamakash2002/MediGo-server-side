@@ -1,30 +1,30 @@
 import { Router } from "express"
-import { uploadRouter } from "../modules/upload/upload.route"
-import { userRouter } from "../modules/user/user.route";
-import { dashboardRouter } from "../modules/dashboard/dashboard.route";
-import { categoryRouter } from "../modules/category/category.route";
-import { medicineRouter } from "../modules/medicine/medicine.route";
-import { cartRouter } from "../modules/cart/cart.route";
-import { orderRouter } from "../modules/order/order.route";
-import { reviewRouter } from "../modules/review/review.route";
-import { wishlistRouter } from "../modules/wishlist/wishlist.route";
-import { adminProfileRouter, customerProfileRouter, sellerProfileRouter } from "../modules/profile";
+import { UploadRoutes } from "../modules/upload/upload.route"
+import { UserRoutes } from "../modules/user/user.route";
+import { DashboardRoutes } from "../modules/dashboard/dashboard.route";
+import { CategoryRoutes } from "../modules/category/category.route";
+import { MedicineRoutes } from "../modules/medicine/medicine.route";
+import { CartRoutes } from "../modules/cart/cart.route";
+import { OrderRoutes } from "../modules/order/order.route";
+import { ReviewRoutes } from "../modules/review/review.route";
+import { WishlistRoutes } from "../modules/wishlist/wishlist.route";
+import { AdminProfileRoutes, CustomerProfileRoutes, SellerProfileRoutes } from "../modules/profile";
 import { AuthRoutes } from "../modules/auth/auth.route";
 
 const router = Router()
 
 router.use("/auth", AuthRoutes)
-router.use("/upload", uploadRouter)
-router.use('/admin/users', userRouter);
-router.use('/dashboard', dashboardRouter);
-router.use('/category', categoryRouter)
-router.use('/medicine', medicineRouter)
-router.use('/cart', cartRouter);
-router.use('/order', orderRouter)
-router.use('/reviews', reviewRouter);
-router.use('/wishlist', wishlistRouter);
+router.use("/upload", UploadRoutes)
+router.use('/admin/users', UserRoutes);
+router.use('/dashboard', DashboardRoutes);
+router.use('/category', CategoryRoutes)
+router.use('/medicine', MedicineRoutes)
+router.use('/cart', CartRoutes);
+router.use('/order', OrderRoutes)
+router.use('/reviews', ReviewRoutes);
+router.use('/wishlist', WishlistRoutes);
 
-router.use('/admin/profile', adminProfileRouter);
-router.use('/seller/profile', sellerProfileRouter);
-router.use('/customer/profile', customerProfileRouter);
+router.use('/admin/profile', AdminProfileRoutes);
+router.use('/seller/profile', SellerProfileRoutes);
+router.use('/customer/profile', CustomerProfileRoutes);
 export const IndexRoutes = router

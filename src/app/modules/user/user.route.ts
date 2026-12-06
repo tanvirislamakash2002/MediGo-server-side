@@ -26,4 +26,4 @@ router.patch("/:userId/role", UserController.changeUserRole);
 router.post("/:userId/verify", UserController.verifyUserEmail);
 router.delete("/:userId", UserController.deleteUser);
 
-export const userRouter: Router = router;
+export const UserRoutes: Router = router;

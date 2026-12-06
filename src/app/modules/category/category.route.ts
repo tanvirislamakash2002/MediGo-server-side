@@ -14,4 +14,4 @@ router.post('/', auth(Role.ADMIN), categoryController.createCategory);
 router.patch('/:categoryId', auth(Role.ADMIN), categoryController.updateCategory);
 router.delete('/:categoryId', auth(Role.ADMIN), categoryController.deleteCategory);
 
-export const categoryRouter: Router = router;
+export const CategoryRoutes: Router = router;

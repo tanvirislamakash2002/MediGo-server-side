@@ -45,4 +45,4 @@ router.patch(
     medicineController.updateMedicine
 )
 
-export const medicineRouter: Router = router;
+export const MedicineRoutes: Router = router;
