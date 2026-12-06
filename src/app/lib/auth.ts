@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 import nodemailer from "nodemailer"
 import { bearer } from "better-auth/plugins";
 import { Role, UserStatus } from "../../generated/prisma/enums";
-import { envVars } from "../../config/env";
+import { envVars } from "../config/env";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",

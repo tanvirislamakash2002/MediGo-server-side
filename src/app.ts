@@ -4,7 +4,7 @@ import cors from "cors"
 import { globalErrorHandler } from "./app/middlewares/globalErrorHandler";
 import { notFound } from "./app/middlewares/notFound";
 import { IndexRoutes } from "./app/routes";
-import { envVars } from "./config/env";
+import { envVars } from "./app/config/env";
 
 const app: Application = express()
 
