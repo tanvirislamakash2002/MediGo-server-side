@@ -1,5 +1,6 @@
 import { Role, UserStatus } from "../../../generated/prisma/client";
 import { auth } from "../../lib/auth";
+import { prisma } from "../../lib/prisma";
 
 interface IRegisterCustomerPayload {
     name: string;
@@ -27,7 +28,21 @@ const registerCustomer = async (payload: IRegisterCustomerPayload) => {
     if (!data.user) {
         throw new Error("Failed to register customer")
     }
-    return data
+
+    const customer = await prisma.$transaction(async (tx) => {
+        const customerTx = await tx.customer.create({
+            data: {
+                userId: data.user.id,
+                name: payload.name,
+                email: payload.email
+            }
+        })
+        return customerTx
+    })
+    return {
+        ...data,
+        customer
+    }
 }
 
 const loginUser = async (payload: ILoginUserPayload) => {
