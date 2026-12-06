@@ -1,19 +1,29 @@
 import express, { Router } from "express";
-import { userController } from "./user.controller";
+import { UserController } from "./user.controller";
 import auth from "../../middlewares/auth";
 import { Role } from "../../../generated/prisma/enums";
+import { validateRequest } from "../../middlewares/validateRequest";
+import { createDoctorZodSchema } from "./user.validation";
 
 const router = express.Router();
 
 // All user management routes require admin authentication
 router.use(auth(Role.ADMIN));
+router.post("/create-doctor",
+    validateRequest(createDoctorZodSchema),
+    UserController.createDoctor);
 
-router.get("/", userController.getAllUsers);
-router.get("/:userId", userController.getUserById);
-router.post("/:userId/ban", userController.banUser);
-router.post("/:userId/unban", userController.unbanUser);
-router.patch("/:userId/role", userController.changeUserRole);
-router.post("/:userId/verify", userController.verifyUserEmail);
-router.delete("/:userId", userController.deleteUser);
+
+router.post("/create-admin",
+    // checkAuth(Role.SUPER_ADMIN, Role.ADMIN),
+    UserController.createAdmin);
+
+router.get("/", UserController.getAllUsers);
+router.get("/:userId", UserController.getUserById);
+router.post("/:userId/ban", UserController.banUser);
+router.post("/:userId/unban", UserController.unbanUser);
+router.patch("/:userId/role", UserController.changeUserRole);
+router.post("/:userId/verify", UserController.verifyUserEmail);
+router.delete("/:userId", UserController.deleteUser);
 
 export const userRouter: Router = router;

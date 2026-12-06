@@ -56,9 +56,9 @@ app.use('/api/v1', IndexRoutes);
 app.get("/", (req, res) => {
     res.send("Hello, World!")
 })
-app.use(notFound)
 app.use(globalErrorHandler)
-app.use(errorHandler)
+app.use(notFound)
+// app.use(errorHandler)
 
 app.use()
 export default app;

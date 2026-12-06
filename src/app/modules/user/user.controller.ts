@@ -1,5 +1,38 @@
 import { NextFunction, Request, Response } from "express";
-import {userService} from "./user.service";
+import { UserService } from "./user.service";
+import { catchAsync } from "../../shared/catchAsync";
+import { sendResponse } from "../../shared/sendResponse";
+import { StatusCodes } from "http-status-codes";
+
+const createDoctor = catchAsync(
+    async (req: Request, res: Response) => {
+        const payload = req.body;
+
+        const result = await UserService.createDoctor(payload);
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.CREATED,
+            success: true,
+            message: "Doctor registered successfully",
+            data: result,
+        })
+    }
+)
+
+const createAdmin = catchAsync(
+    async (req: Request, res: Response) => {
+        const payload = req.body;
+
+        const result = await UserService.createAdmin(payload);
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.CREATED,
+            success: true,
+            message: "Admin registered successfully",
+            data: result,
+        })
+    }
+)
 
 const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -21,7 +54,7 @@ const getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
-        const result = await userService.getAllUsers({
+        const result = await UserService.getAllUsers({
             role,
             status,
             verified,
@@ -66,14 +99,14 @@ const getUserById = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
-        const result = await userService.getUserById(userId as string);
+        const result = await UserService.getUserById(userId as string);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             // Safe access with fallback
             const errorMessage = result.message || "Failed to fetch user details";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -119,13 +152,13 @@ const banUser = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
-        const result = await userService.banUser(userId as string);
+        const result = await UserService.banUser(userId as string);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             const errorMessage = result.message || "Failed to ban user";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -183,13 +216,13 @@ const unbanUser = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
-        const result = await userService.unbanUser(userId as string);
+        const result = await UserService.unbanUser(userId as string);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             const errorMessage = result.message || "Failed to unban user";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -250,13 +283,13 @@ const changeUserRole = async (req: Request, res: Response, next: NextFunction) =
             });
         }
 
-        const result = await userService.changeUserRole(userId as string, role);
+        const result = await UserService.changeUserRole(userId as string, role);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             const errorMessage = result.message || "Failed to change user role";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -320,13 +353,13 @@ const verifyUserEmail = async (req: Request, res: Response, next: NextFunction) 
             });
         }
 
-        const result = await userService.verifyUserEmail(userId as string);
+        const result = await UserService.verifyUserEmail(userId as string);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             const errorMessage = result.message || "Failed to verify user email";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -386,13 +419,13 @@ const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
-        const result = await userService.deleteUser(userId as string);
+        const result = await UserService.deleteUser(userId as string);
 
         if (result.success) {
             return res.status(200).json(result);
         } else {
             const errorMessage = result.message || "Failed to delete user";
-            
+
             if (errorMessage.includes("not found")) {
                 return res.status(404).json({
                     success: false,
@@ -415,7 +448,9 @@ const deleteUser = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export const userController = {
+export const UserController = {
+    createDoctor,
+    createAdmin,
     getAllUsers,
     getUserById,
     banUser,
