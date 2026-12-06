@@ -1,6 +1,7 @@
 import FormData from "form-data";
 import axios from "axios";
 import { prisma } from "../../lib/prisma";
+import { envVars } from "../../../config/env";
 
 // Core upload function
 const uploadToImgbb = async (fileBuffer: Buffer, fileName?: string): Promise<string> => {
@@ -19,7 +20,7 @@ const uploadToImgbb = async (fileBuffer: Buffer, fileName?: string): Promise<str
 
     try {
         const response = await axios.post(
-            `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
+            `https://api.imgbb.com/1/upload?key=${envVars.IMGBB_API_KEY}`,
             formData,
             {
                 headers: { ...formData.getHeaders() },

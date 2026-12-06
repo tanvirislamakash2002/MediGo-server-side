@@ -1,11 +1,10 @@
-import { toNodeHandler } from "better-auth/node";
 import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
-import { auth } from "./app/lib/auth";
 import cors from "cors"
 import errorHandler from "./app/middlewares/globalErrorHandler";
 import { notFound } from "./app/middlewares/notFound";
 import { IndexRoutes } from "./app/routes";
+import { envVars } from "./config/env";
 
 const app: Application = express()
 
@@ -14,8 +13,8 @@ const allowedOrigins = [
     "http://localhost:5000",
     "https://medigo1.vercel.app",
     "https://medigo-server-1.vercel.app",
-    process.env.APP_URL,
-    process.env.PROD_APP_URL,
+    envVars.APP_URL,
+    envVars.PROD_APP_URL,
 ].filter(Boolean);
 
 app.post("/webhook", express.raw({ type: "application/json" }), async (req: Request, res: Response) => {
@@ -51,8 +50,6 @@ app.use(cookieParser());
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }));
 
-
-// app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use('/api/v1', IndexRoutes);
 

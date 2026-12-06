@@ -4,14 +4,15 @@ import { prisma } from "./prisma";
 import nodemailer from "nodemailer"
 import { bearer } from "better-auth/plugins";
 import { Role, UserStatus } from "../../generated/prisma/enums";
+import { envVars } from "../../config/env";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 587,
     secure: false,
     auth: {
-        user: process.env.APP_USER,
-        pass: process.env.APP_PASSWORD,
+        user: envVars.APP_USER,
+        pass: envVars.APP_PASSWORD,
     },
 });
 
@@ -22,7 +23,7 @@ export const auth = betterAuth({
     plugins: [
         bearer(),
     ],
-    baseURL: process.env.BETTER_AUTH_URL || "https://medigo1.vercel.app",
+    baseURL: envVars.BETTER_AUTH_URL || "https://medigo1.vercel.app",
     trustedOrigins: [
         "http://localhost:3000",
         "https://medigo1.vercel.app",
@@ -35,7 +36,7 @@ export const auth = betterAuth({
             // For localhost: use 'lax', for production: use 'none'
             sameSite: "none",
             // For localhost: false, for production: true
-            secure: process.env.NODE_ENV === "production",
+            secure: envVars.NODE_ENV === "production",
         }
     },
     user: {
@@ -90,7 +91,7 @@ export const auth = betterAuth({
         autoSignInAfterVerification: false,
         sendVerificationEmail: async ({ user, token }) => {
             try {
-                const verificationUrl = `${process.env.APP_URL}/verify-email?token=${token}`
+                const verificationUrl = `${envVars.APP_URL}/verify-email?token=${token}`
                 await transporter.sendMail({
                     from: '"MediGo" <medigo.support@gmail.com>',
                     to: user.email,
@@ -225,8 +226,8 @@ export const auth = betterAuth({
         google: {
             prompt: "select_account consent",
             accessType: "offline",
-            clientId: process.env.GOOGLE_CLIENT_ID as string,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string
+            clientId: envVars.GOOGLE_CLIENT_ID as string,
+            clientSecret: envVars.GOOGLE_CLIENT_SECRET as string
         }
     },
     session: {
@@ -237,7 +238,7 @@ export const auth = betterAuth({
     },
     advanced: {
         cookiePrefix: "better-auth",
-        useSecureCookies: process.env.NODE_ENV === "production",
+        useSecureCookies: envVars.NODE_ENV === "production",
         crossSubDomainCookies: {
             enabled: true,
         },

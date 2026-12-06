@@ -1,14 +1,15 @@
 
+import { envVars } from "../../config/env";
 import { Role } from "../../generated/prisma/enums";
 import { prisma } from "../lib/prisma";
 
 const seedAdmin = async () => {
     try {
         const adminData = {
-            name: process.env.ADMIN_NAME,
-            email: process.env.ADMIN_EMAIL as string,
+            name: envVars.ADMIN_NAME,
+            email: envVars.ADMIN_EMAIL as string,
             role: Role.ADMIN,
-            password: process.env.ADMIN_PASSWORD
+            password: envVars.ADMIN_PASSWORD
         }
 
         const existingUser = await prisma.user.findUnique({
