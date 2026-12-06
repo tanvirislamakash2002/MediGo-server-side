@@ -1,6 +1,23 @@
 import { NextFunction, Request, Response } from "express"
 import { Prisma } from "../../generated/prisma/client";
+import { envVars } from "../../config/env";
+import { StatusCodes } from "http-status-codes";
 
+export const globalErrorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
+
+    if (envVars.NODE_ENV === "development") {
+        console.log("Error from Global Error Handler", err)
+    }
+    let statusCode: number = StatusCodes.INTERNAL_SERVER_ERROR;
+    let message: string = "Internal Server Error";
+    const errorDetails = err;
+
+    res.status(500).json({
+        success: false,
+        message,
+        error: err.message
+    })
+}
 function errorHandler(
     err: unknown,
     req: Request,

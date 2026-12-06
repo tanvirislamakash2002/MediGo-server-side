@@ -1,9 +1,8 @@
-import status from "http-status";
 import z from "zod";
-import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
+import { StatusCodes } from "http-status-codes";
 
 export const handleZodError = (err: z.ZodError): TErrorResponse => {
-    const statusCode = status.BAD_REQUEST;
+    const statusCode = StatusCodes.BAD_REQUEST;
     const message = "Zod Validation Error";
     const errorSources: TErrorSources[] = [];
 

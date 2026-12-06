@@ -1,7 +1,7 @@
 import express, { Application, Request, Response } from "express"
 import cookieParser from 'cookie-parser';
 import cors from "cors"
-import errorHandler from "./app/middlewares/globalErrorHandler";
+import errorHandler, { globalErrorHandler } from "./app/middlewares/globalErrorHandler";
 import { notFound } from "./app/middlewares/notFound";
 import { IndexRoutes } from "./app/routes";
 import { envVars } from "./config/env";
@@ -57,6 +57,8 @@ app.get("/", (req, res) => {
     res.send("Hello, World!")
 })
 app.use(notFound)
+app.use(globalErrorHandler)
 app.use(errorHandler)
 
+app.use()
 export default app;
