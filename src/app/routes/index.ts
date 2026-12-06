@@ -10,13 +10,15 @@ import { ReviewRoutes } from "../modules/review/review.route";
 import { WishlistRoutes } from "../modules/wishlist/wishlist.route";
 import { AdminProfileRoutes, CustomerProfileRoutes, SellerProfileRoutes } from "../modules/profile";
 import { AuthRoutes } from "../modules/auth/auth.route";
+import { SpecialtyRoutes } from "../modules/specialty/specialty.route";
 
 const router = Router()
 
 router.use("/auth", AuthRoutes)
 router.use("/upload", UploadRoutes)
-router.use('/admin/users', UserRoutes);
+router.use('/users', UserRoutes);
 router.use('/dashboard', DashboardRoutes);
+router.use('/specialties', SpecialtyRoutes)
 router.use('/category', CategoryRoutes)
 router.use('/medicine', MedicineRoutes)
 router.use('/cart', CartRoutes);
