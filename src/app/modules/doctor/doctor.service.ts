@@ -1,4 +1,3 @@
-import status from "http-status";
 import { Doctor, Prisma } from "../../../generated/prisma/client";
 import { UserStatus } from "../../../generated/prisma/enums";
 import AppError from "../../errorHelpers/AppError";
@@ -7,9 +6,10 @@ import { prisma } from "../../lib/prisma";
 import { QueryBuilder } from "../../utils/QueryBuilder";
 import { doctorFilterableFields, doctorIncludeConfig, doctorSearchableFields } from "./doctor.constant";
 import { IUpdateDoctorPayload } from "./doctor.interface";
+import { StatusCodes } from "http-status-codes";
 
 // /doctors?specialty=cardiology&include=doctorSchedules,appointments
-const getAllDoctors = async (query : IQueryParams) => {
+const getAllDoctors = async (query: IQueryParams) => {
     // const doctors = await prisma.doctor.findMany({
     //     where: {
     //         isDeleted: false,
@@ -46,7 +46,7 @@ const getAllDoctors = async (query : IQueryParams) => {
             user: true,
             // specialties: true,
             specialties: {
-                include:{
+                include: {
                     specialty: true
                 }
             },
@@ -57,7 +57,7 @@ const getAllDoctors = async (query : IQueryParams) => {
         .fields()
         .execute();
 
-        console.log(result);
+    console.log(result);
     return result;
 }
 
@@ -76,17 +76,13 @@ const getDoctorById = async (id: string) => {
             },
             appointments: {
                 include: {
-                    patient: true,
-                    schedule: true,
-                    prescription: true,
+                    customer: true,
+                    doctorSchedule: true,
+                    // prescription: true,
                 }
             },
-            doctorSchedules: {
-                include: {
-                    schedule: true,
-                }
-            },
-            reviews: true
+            doctorSchedules: true,
+            // reviews: true
         }
     })
     return doctor;
@@ -100,7 +96,7 @@ const updateDoctor = async (id: string, payload: IUpdateDoctorPayload) => {
     })
 
     if (!isDoctorExist) {
-        throw new AppError(status.NOT_FOUND, "Doctor not found");
+        throw new AppError(statusCodes.NOT_FOUND, "Doctor not found");
     }
 
     const { doctor: doctorData, specialties } = payload;
@@ -161,7 +157,7 @@ const deleteDoctor = async (id: string) => {
     })
 
     if (!isDoctorExist) {
-        throw new AppError(status.NOT_FOUND, "Doctor not found");
+        throw new AppError(StatusCodes.NOT_FOUND, "Doctor not found");
     }
 
     await prisma.$transaction(async (tx) => {

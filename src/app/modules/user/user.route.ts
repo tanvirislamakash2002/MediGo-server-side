@@ -1,7 +1,5 @@
 import express, { Router } from "express";
 import { UserController } from "./user.controller";
-import auth from "../../middlewares/auth";
-import { Role } from "../../../generated/prisma/enums";
 import { validateRequest } from "../../middlewares/validateRequest";
 import { createDoctorZodSchema } from "./user.validation";
 
