@@ -1,14 +1,24 @@
 import { NextFunction, Request, Response } from "express";
 import { categoryService } from "./category.service";
+import { catchAsync } from "../../shared/catchAsync";
+import { sendResponse } from "../../shared/sendResponse";
 
-const createCategory = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-        const result = await categoryService.createCategory(req.body);
-        res.status(201).json(result);
-    } catch (error) {
-        next(error);
+const createCategory = catchAsync(
+    async (req: Request, res: Response) => {
+        const payload = {
+            ...req.body,
+            // icon : req.file?.path
+        };
+        const result = await categoryService.createCategory(payload);
+        sendResponse(res, {
+            httpStatusCode: 201,
+            success: true,
+            message: 'Category created successfully',
+            data: result
+        });
     }
-};
+)
+
 
 const getAllCategories = async (req: Request, res: Response, next: NextFunction) => {
     try {
