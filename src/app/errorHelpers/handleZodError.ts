@@ -1,5 +1,6 @@
 import z from "zod";
 import { StatusCodes } from "http-status-codes";
+import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
 
 export const handleZodError = (err: z.ZodError): TErrorResponse => {
     const statusCode = StatusCodes.BAD_REQUEST;

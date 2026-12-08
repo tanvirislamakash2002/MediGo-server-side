@@ -2,22 +2,37 @@ import { NextFunction, Request, Response } from "express"
 import { Prisma } from "../../generated/prisma/client";
 import { envVars } from "../config/env";
 import { StatusCodes } from "http-status-codes";
+import z from "zod";
+import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
+import { handleZodError } from "../errorHelpers/handleZodError";
 
 export const globalErrorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
 
     if (envVars.NODE_ENV === "development") {
         console.log("Error from Global Error Handler", err)
     }
+    const errorSources: TErrorSources[] = []
     let statusCode: number = StatusCodes.INTERNAL_SERVER_ERROR;
     let message: string = "Internal Server Error";
     const errorDetails = err;
 
-    res.status(500).json({
+    if (err instanceof z.ZodError) {
+        const simplifiedError = handleZodError(err)
+        statusCode = simplifiedError.statusCode as number
+        message = simplifiedError.message
+        errorSources.push(...simplifiedError.errorSources!)
+    }
+
+    const errorResponse: TErrorResponse = {
         success: false,
-        message,
-        error: err.message
-    })
+        message: message,
+        errorSources,
+        error: envVars.NODE_ENV === "development" ? err : undefined
+    }
+
+    res.status(statusCode).json(errorResponse)
 }
+
 function errorHandler(
     err: unknown,
     req: Request,
