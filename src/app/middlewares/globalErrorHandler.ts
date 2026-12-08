@@ -1,97 +1,119 @@
 import { NextFunction, Request, Response } from "express"
-import { Prisma } from "../../generated/prisma/client";
 import { envVars } from "../config/env";
 import { StatusCodes } from "http-status-codes";
 import z from "zod";
 import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
 import { handleZodError } from "../errorHelpers/handleZodError";
+import AppError from "../errorHelpers/AppError";
 
 export const globalErrorHandler = (err: any, req: Request, res: Response, next: NextFunction) => {
 
     if (envVars.NODE_ENV === "development") {
         console.log("Error from Global Error Handler", err)
     }
-    const errorSources: TErrorSources[] = []
+    let errorSources: TErrorSources[] = []
     let statusCode: number = StatusCodes.INTERNAL_SERVER_ERROR;
     let message: string = "Internal Server Error";
-    const errorDetails = err;
+    let stack: string | undefined = undefined;
 
     if (err instanceof z.ZodError) {
         const simplifiedError = handleZodError(err)
         statusCode = simplifiedError.statusCode as number
         message = simplifiedError.message
         errorSources.push(...simplifiedError.errorSources!)
+        stack = err.stack
+    } else if (err instanceof AppError) {
+        statusCode = err.statusCode;
+        message = err.message;
+        stack = err.stack;
+        errorSources = [
+            {
+                path: '',
+                message: err.message
+            }
+        ]
+    } else if (err instanceof Error) {
+        statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
+        message = err.message;
+        stack = err.stack
+        errorSources = [
+            {
+                path: '',
+                message: err.message
+            }
+        ]
     }
 
     const errorResponse: TErrorResponse = {
         success: false,
         message: message,
         errorSources,
-        error: envVars.NODE_ENV === "development" ? err : undefined
+        error: envVars.NODE_ENV === "development" ? err : undefined,
+        stack: envVars.NODE_ENV === "development" ? stack : undefined,
     }
 
     res.status(statusCode).json(errorResponse)
 }
 
-function errorHandler(
-    err: unknown,
-    req: Request,
-    res: Response,
-    next: NextFunction
-) {
-    void next;
+// function errorHandler(
+//     err: unknown,
+//     req: Request,
+//     res: Response,
+//     next: NextFunction
+// ) {
+//     void next;
 
-    let statusCode = 500;
-    let errorMessage = "Internal Server Error";
-    const errorDetails = err;
+//     let statusCode = 500;
+//     let errorMessage = "Internal Server Error";
+//     const errorDetails = err;
 
-    // PrismaClientValidationError
-    if (err instanceof Prisma.PrismaClientValidationError) {
-        statusCode = 400;
-        errorMessage = "You provide incorrect field type or missing fields!"
-    }
-    // PrismaClientKnownRequestError
-    else if (err instanceof Prisma.PrismaClientKnownRequestError) {
-        if (err.code === "P2025") {
-            statusCode = 400;
-            errorMessage = "An operation failed because it depends on one or more records that were required but not found."
-        }
-        else if (err.code === "P2002") {
-            statusCode = 400;
-            errorMessage = "Duplicate key error"
-        }
-        else if (err.code === "P2003") {
-            statusCode = 400;
-            errorMessage = "Foreign key constraint failed"
-        }
-    }
-    // PrismaClientUnknownRequestError
-    else if (err instanceof Prisma.PrismaClientUnknownRequestError) {
-        statusCode = 500;
-        errorMessage = "Error occurred during query execution"
-    }
-    // PrismaClientRustPanicError
-    else if (err instanceof Prisma.PrismaClientRustPanicError) {
-        statusCode = 500;
-        errorMessage = "Prisma internal issue"
-    }
-    // PrismaClientInitializationError
-    else if (err instanceof Prisma.PrismaClientInitializationError) {
-        if (err.errorCode === "P1000") {
-            statusCode = 401;
-            errorMessage = "Authentication failed. Please check your credential!"
-        }
-        if (err.errorCode === "P1001") {
-            statusCode = 400;
-            errorMessage = "Can't reach database server!"
-        }
-    }
+//     // PrismaClientValidationError
+//     if (err instanceof Prisma.PrismaClientValidationError) {
+//         statusCode = 400;
+//         errorMessage = "You provide incorrect field type or missing fields!"
+//     }
+//     // PrismaClientKnownRequestError
+//     else if (err instanceof Prisma.PrismaClientKnownRequestError) {
+//         if (err.code === "P2025") {
+//             statusCode = 400;
+//             errorMessage = "An operation failed because it depends on one or more records that were required but not found."
+//         }
+//         else if (err.code === "P2002") {
+//             statusCode = 400;
+//             errorMessage = "Duplicate key error"
+//         }
+//         else if (err.code === "P2003") {
+//             statusCode = 400;
+//             errorMessage = "Foreign key constraint failed"
+//         }
+//     }
+//     // PrismaClientUnknownRequestError
+//     else if (err instanceof Prisma.PrismaClientUnknownRequestError) {
+//         statusCode = 500;
+//         errorMessage = "Error occurred during query execution"
+//     }
+//     // PrismaClientRustPanicError
+//     else if (err instanceof Prisma.PrismaClientRustPanicError) {
+//         statusCode = 500;
+//         errorMessage = "Prisma internal issue"
+//     }
+//     // PrismaClientInitializationError
+//     else if (err instanceof Prisma.PrismaClientInitializationError) {
+//         if (err.errorCode === "P1000") {
+//             statusCode = 401;
+//             errorMessage = "Authentication failed. Please check your credential!"
+//         }
+//         if (err.errorCode === "P1001") {
+//             statusCode = 400;
+//             errorMessage = "Can't reach database server!"
+//         }
+//     }
 
-    res.status(statusCode)
-    res.json({
-        message: errorMessage,
-        error: errorDetails
-    })
-}
+//     res.status(statusCode)
+//     res.json({
+//         message: errorMessage,
+//         error: errorDetails
+//     })
+// }
 
-export default errorHandler;
+// export default errorHandler;

@@ -1,6 +1,9 @@
+import { StatusCodes } from "http-status-codes";
 import { Role, UserStatus } from "../../../generated/prisma/client";
+import AppError from "../../errorHelpers/AppError";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
+import { tokenUtils } from "../../utils/token";
 
 interface IRegisterCustomerPayload {
     name: string;
@@ -26,7 +29,7 @@ const registerCustomer = async (payload: IRegisterCustomerPayload) => {
     })
 
     if (!data.user) {
-        throw new Error("Failed to register customer")
+        throw new AppError(StatusCodes.BAD_REQUEST, "Failed to register customer")
     }
 
     try {
@@ -67,13 +70,37 @@ const loginUser = async (payload: ILoginUserPayload) => {
     })
 
     if (data.user.status === UserStatus.BLOCKED) {
-        throw new Error("User is blocked");
+        throw new AppError(StatusCodes.FORBIDDEN, "User is blocked");
     }
 
     if (data.user.isDeleted || data.user.status === UserStatus.DELETED) {
-        throw new Error("User is deleted")
+        throw new AppError(StatusCodes.NOT_FOUND, "User is deleted")
     }
-    return data
+
+    const accessToken = tokenUtils.getAccessToken({
+        userId: data.user.id,
+        role: data.user.role,
+        name: data.user.name,
+        email: data.user.email,
+        status: data.user.status,
+        isDeleted: data.user.isDeleted,
+        emailVerified: data.user.emailVerified,
+    })
+
+    const refreshToken = tokenUtils.getAccessToken({
+        userId: data.user.id,
+        role: data.user.role,
+        name: data.user.name,
+        email: data.user.email,
+        status: data.user.status,
+        isDeleted: data.user.isDeleted,
+        emailVerified: data.user.emailVerified,
+    })
+    return {
+        ...data,
+        accessToken,
+        refreshToken
+    }
 }
 
 export const AuthService = {
