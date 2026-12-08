@@ -43,8 +43,31 @@ const registerCustomer = async (payload: IRegisterCustomerPayload) => {
             })
             return customerTx
         })
+
+        const accessToken = tokenUtils.getAccessToken({
+            userId: data.user.id,
+            role: data.user.role,
+            name: data.user.name,
+            email: data.user.email,
+            status: data.user.status,
+            isDeleted: data.user.isDeleted,
+            emailVerified: data.user.emailVerified,
+        })
+
+        const refreshToken = tokenUtils.getAccessToken({
+            userId: data.user.id,
+            role: data.user.role,
+            name: data.user.name,
+            email: data.user.email,
+            status: data.user.status,
+            isDeleted: data.user.isDeleted,
+            emailVerified: data.user.emailVerified,
+        })
+
         return {
             ...data,
+            accessToken,
+            refreshToken,
             customer
         }
     } catch (error) {
@@ -96,6 +119,7 @@ const loginUser = async (payload: ILoginUserPayload) => {
         isDeleted: data.user.isDeleted,
         emailVerified: data.user.emailVerified,
     })
+
     return {
         ...data,
         accessToken,
