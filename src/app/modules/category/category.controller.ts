@@ -19,9 +19,8 @@ const createCategory = catchAsync(
     }
 )
 
-
-const getAllCategories = async (req: Request, res: Response, next: NextFunction) => {
-    try {
+const getAllCategories = catchAsync(
+    async (req: Request, res: Response) => {
         const search = req.query.search as string;
         const sort = req.query.sort as string;
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
@@ -34,11 +33,14 @@ const getAllCategories = async (req: Request, res: Response, next: NextFunction)
             limit
         });
 
-        res.status(200).json(result);
-    } catch (error) {
-        next(error);
+        sendResponse(res, {
+            httpStatusCode: 200,
+            success: true,
+            message: 'All Category fetched successfully',
+            data: result
+        });
     }
-};
+)
 
 const getCategoryById = async (req: Request, res: Response, next: NextFunction) => {
     try {
