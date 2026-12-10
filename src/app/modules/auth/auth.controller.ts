@@ -4,6 +4,7 @@ import { AuthService } from "./auth.service"
 import { sendResponse } from "../../shared/sendResponse"
 import { StatusCodes } from "http-status-codes"
 import { tokenUtils } from "../../utils/token"
+import { IRequestUser } from "../../interfaces/requestUser.interface"
 
 const registerCustomer = catchAsync(
     async (req: Request, res: Response) => {
@@ -59,7 +60,7 @@ const getMe = catchAsync(
     async (req: Request, res: Response) => {
         const user = req.user
 
-        const result = await AuthService.getMe(user)
+        const result = await AuthService.getMe(user as IRequestUser)
 
         sendResponse(res, {
             httpStatusCode: StatusCodes.OK,

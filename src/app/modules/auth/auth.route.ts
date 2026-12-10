@@ -1,10 +1,12 @@
 import { Router } from "express"
 import { AuthController } from "./auth.controller"
+import { checkAuth } from "../../middlewares/checkAuth"
+import { Role } from "../../../generated/prisma/enums"
 
 const router = Router()
 
 router.post("/register", AuthController.registerCustomer)
 router.post("/login", AuthController.loginUser)
-router.get("/me", AuthController.getMe)
+router.get("/me", checkAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.DOCTOR, Role.SELLER, Role.CUSTOMER), AuthController.getMe)
 
 export const AuthRoutes = router
