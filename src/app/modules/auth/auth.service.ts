@@ -4,6 +4,7 @@ import AppError from "../../errorHelpers/AppError";
 import { auth } from "../../lib/auth";
 import { prisma } from "../../lib/prisma";
 import { tokenUtils } from "../../utils/token";
+import { IRequestUser } from "../../interfaces/requestUser.interface";
 
 interface IRegisterCustomerPayload {
     name: string;
@@ -127,7 +128,42 @@ const loginUser = async (payload: ILoginUserPayload) => {
     }
 }
 
+const getMe = async (user: IRequestUser) => {
+    const isUserExist = prisma.user.findUnique({
+        where: {
+            id: user.userId,
+        },
+        include: {
+            customer: {
+                include: {
+                    appointments: true,
+                    doctorReviews: true,
+                    doctorPrescriptions: true,
+                    medicalReports: true,
+                    customerHealthData: true
+                }
+            },
+            doctor: {
+                include: {
+                    specialties: true,
+                    appointments: true,
+                    doctorReviews: true,
+                    doctorPrescriptions: true
+                },
+            },
+            admin: true
+        }
+    })
+
+    if (!isUserExist) {
+        throw new AppError(StatusCodes.NOT_FOUND, "User not found")
+    }
+
+    return isUserExist
+}
+
 export const AuthService = {
     registerCustomer,
-    loginUser
+    loginUser,
+    getMe
 }

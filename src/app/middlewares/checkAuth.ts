@@ -68,7 +68,7 @@ export const checkAuth = (...authRoles: Role[]) => async (req: Request, res: Res
                 }
 
                 req.user = {
-                    id: user.id,
+                    userId: user.id,
                     name: user.name,
                     email: user.email,
                     role: userRole,

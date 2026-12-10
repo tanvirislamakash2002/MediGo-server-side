@@ -6,7 +6,7 @@ import { Role } from '../../generated/prisma/enums';
 declare module 'express-serve-static-core' {
     interface Request {
         user?: {
-            id: string;
+            userId: string;
             email: string;
             name: string;
             role: Role;
@@ -46,7 +46,7 @@ const auth = (...roles: Role[]) => {
             //     })
             // }
             req.user = {
-                id: session.user.id,
+                userId: session.user.id,
                 email: session.user.email,
                 name: session.user.name,
                 role: session.user.role as Role,
