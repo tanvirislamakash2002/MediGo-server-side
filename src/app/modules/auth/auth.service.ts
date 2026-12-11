@@ -7,19 +7,9 @@ import { tokenUtils } from "../../utils/token";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { jwtUtils } from "../../utils/jwt";
 import { envVars } from "../../config/env";
-import { JWTPayload } from "better-auth";
+import { JwtPayload } from "jsonwebtoken";
+import { IChangePasswordPayload, ILoginUserPayload, IRegisterCustomerPayload } from "./auth.interface";
 
-interface IRegisterCustomerPayload {
-    name: string;
-    email: string;
-    password: string;
-}
-
-interface ILoginUserPayload {
-    name: string;
-    email: string;
-    password: string;
-}
 const registerCustomer = async (payload: IRegisterCustomerPayload) => {
     const { name, email, password } = payload;
 
@@ -58,7 +48,7 @@ const registerCustomer = async (payload: IRegisterCustomerPayload) => {
             emailVerified: data.user.emailVerified,
         })
 
-        const refreshToken = tokenUtils.getAccessToken({
+        const refreshToken = tokenUtils.getRefreshToken({
             userId: data.user.id,
             role: data.user.role,
             name: data.user.name,
@@ -114,7 +104,7 @@ const loginUser = async (payload: ILoginUserPayload) => {
         emailVerified: data.user.emailVerified,
     })
 
-    const refreshToken = tokenUtils.getAccessToken({
+    const refreshToken = tokenUtils.getRefreshToken({
         userId: data.user.id,
         role: data.user.role,
         name: data.user.name,
@@ -181,31 +171,25 @@ const getNewToken = async (refreshToken: string, sessionToken: string) => {
     }
     const verifiedRefreshToken = jwtUtils.verifyToken(refreshToken, envVars.REFRESH_TOKEN_SECRET)
 
-    if (!verifiedRefreshToken.success && verifiedRefreshToken.error) {
+    if (!verifiedRefreshToken.success || !verifiedRefreshToken.data) {
         throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid refresh token")
     }
 
-    const data = verifiedRefreshToken.data as JWTPayload
+    const data = verifiedRefreshToken.data as JwtPayload & IRequestUser;
 
-    const newAccessToken = tokenUtils.getAccessToken({
-        userId: data.user.id,
-        role: data.user.role,
-        name: data.user.name,
-        email: data.user.email,
-        status: data.user.status,
-        isDeleted: data.user.isDeleted,
-        emailVerified: data.user.emailVerified,
-    })
+    const tokenPayload = {
+        userId: data.userId,
+        role: data.role,
+        name: data.name,
+        email: data.email,
+        status: data.status,
+        isDeleted: data.isDeleted,
+        emailVerified: data.emailVerified,
+    };
 
-    const newRefreshToken = tokenUtils.getAccessToken({
-        userId: data.user.id,
-        role: data.user.role,
-        name: data.user.name,
-        email: data.user.email,
-        status: data.user.status,
-        isDeleted: data.user.isDeleted,
-        emailVerified: data.user.emailVerified,
-    })
+    const newAccessToken = tokenUtils.getAccessToken(tokenPayload)
+
+    const newRefreshToken = tokenUtils.getRefreshToken(tokenPayload)
 
     const { token } = await prisma.session.update({
         where: {
@@ -213,7 +197,7 @@ const getNewToken = async (refreshToken: string, sessionToken: string) => {
         },
         data: {
             token: sessionToken,
-            expiresAt: new Date(Date.now() + 60 * 60 * 60 * 24 * 7),
+            expiresAt: new Date(Date.now() + 60 * 60 * 60 * 24 * 7 * 1000),
             updatedAt: new Date()
         }
     })
@@ -224,9 +208,38 @@ const getNewToken = async (refreshToken: string, sessionToken: string) => {
     }
 }
 
+const changePassword = async (payload: IChangePasswordPayload, sessionToken: string) => {
+    const session = await auth.api.getSession({
+        headers: new Headers({
+            Authorization: `Bearer ${sessionToken}`
+        })
+    })
+
+    if (!session) {
+        throw new AppError(StatusCodes.UNAUTHORIZED, "Invalid session token")
+    }
+
+    const { currentPassword, newPassword } = payload;
+
+    const result = await auth.api.changePassword({
+        body: {
+            currentPassword,
+            newPassword,
+            revokeOtherSessions: true
+        },
+
+        headers: new Headers({
+            Authorization: `Bearer ${sessionToken}`
+        })
+    })
+
+    return result
+}
+
 export const AuthService = {
     registerCustomer,
     loginUser,
     getMe,
-    getNewToken
+    getNewToken,
+    changePassword
 }
