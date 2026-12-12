@@ -233,7 +233,25 @@ const changePassword = async (payload: IChangePasswordPayload, sessionToken: str
         })
     })
 
-    return result
+    const tokenPayload = {
+        userId: session.user.id,
+        role: session.user.role,
+        name: session.user.name,
+        email: session.user.email,
+        status: session.user.status,
+        isDeleted: session.user.isDeleted,
+        emailVerified: session.user.emailVerified,
+    };
+
+    const accessToken = tokenUtils.getAccessToken(tokenPayload)
+
+    const refreshToken = tokenUtils.getRefreshToken(tokenPayload)
+
+    return {
+        ...result,
+        accessToken,
+        refreshToken
+    }
 }
 
 export const AuthService = {
