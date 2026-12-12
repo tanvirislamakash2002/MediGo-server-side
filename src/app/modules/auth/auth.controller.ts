@@ -6,6 +6,7 @@ import { StatusCodes } from "http-status-codes"
 import { tokenUtils } from "../../utils/token"
 import { IRequestUser } from "../../interfaces/requestUser.interface"
 import AppError from "../../errorHelpers/AppError"
+import { CookieUtils } from "../../utils/cookie"
 
 const registerCustomer = catchAsync(
     async (req: Request, res: Response) => {
@@ -124,10 +125,43 @@ const changePassword = catchAsync(
     }
 )
 
+const logoutUser = catchAsync(
+    async (req: Request, res: Response) => {
+        const betterAuthSessionToken = req.cookies["better-auth.session_token"];
+        const result = await AuthService.logoutUser(betterAuthSessionToken);
+
+        CookieUtils.clearCookie(res, "accessToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        })
+
+        CookieUtils.clearCookie(res, "refreshToken", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        })
+
+        CookieUtils.clearCookie(res, "better-auth.session_token", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        })
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.OK,
+            success: true,
+            message: "User logged out successfully",
+            data: result
+        })
+    }
+)
+
 export const AuthController = {
     registerCustomer,
     loginUser,
     getMe,
     getNewToken,
-    changePassword
+    changePassword,
+    logoutUser
 }
