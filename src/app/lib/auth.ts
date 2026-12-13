@@ -2,9 +2,10 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import nodemailer from "nodemailer"
-import { bearer } from "better-auth/plugins";
+import { bearer, emailOTP } from "better-auth/plugins";
 import { Role, UserStatus } from "../../generated/prisma/enums";
 import { envVars } from "../config/env";
+import { sendEmail } from "../utils/email";
 
 const transporter = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -22,6 +23,32 @@ export const auth = betterAuth({
     }),
     plugins: [
         bearer(),
+        emailOTP({
+            overrideDefaultEmailVerification: true,
+            async sendVerificationOTP({ email, otp, type }) {
+                if (type === "email-verification") {
+                    const user = await prisma.user.findUnique({
+                        where: {
+                            email
+                        }
+                    })
+
+                    if (user && !user.emailVerified) {
+                        sendEmail({
+                            to: email,
+                            subject: "Verify your email",
+                            templateName: "otp",
+                            templateData: {
+                                name: user.name,
+                                otp,
+                            }
+                        })
+                    }
+                }
+            },
+            expiresIn: 2 * 60,
+            otpLength: 6
+        })
     ],
     baseURL: envVars.BETTER_AUTH_URL || "https://medigo1.vercel.app",
     trustedOrigins: [
@@ -84,11 +111,12 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
         autoSignIn: true,
-        requireEmailVerification: false
+        requireEmailVerification: true
     },
     emailVerification: {
-        sendOnSignUp: false,
-        autoSignInAfterVerification: false,
+        sendOnSignUp: true,
+        sendOnSignIn: true,
+        autoSignInAfterVerification: true,
         sendVerificationEmail: async ({ user, token }) => {
             try {
                 const verificationUrl = `${envVars.APP_URL}/verify-email?token=${token}`
