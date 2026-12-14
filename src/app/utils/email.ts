@@ -6,14 +6,16 @@ import { envVars } from "../config/env";
 import AppError from "../errorHelpers/AppError";
 import { StatusCodes } from "http-status-codes";
 
+const smtpPort = Number(envVars.EMAIL_SENDER.SMTP_PORT);
+
 const transporter = nodemailer.createTransport({
     host: envVars.EMAIL_SENDER.SMTP_HOST,
-    secure: true,
+    secure: smtpPort === 465,
     auth: {
         user: envVars.EMAIL_SENDER.SMTP_USER,
         pass: envVars.EMAIL_SENDER.SMTP_PASS
     },
-    port: Number(envVars.EMAIL_SENDER.SMTP_PORT)
+    port: smtpPort
 })
 
 interface SendEmailOptions {
@@ -21,6 +23,7 @@ interface SendEmailOptions {
     subject: string;
     templateName: string;
     templateData: Record<string, any>;
+    from?: string | { name: string; address: string };
     text?: string;
     attachments?: {
         filename: string;
@@ -28,6 +31,17 @@ interface SendEmailOptions {
         contentType: string;
     }[]
 }
+
+const formatFromAddress = (rawFrom: string) => {
+    const trimmed = rawFrom.trim();
+    if (trimmed.includes("<") && trimmed.includes(">")) {
+        return trimmed;
+    }
+    return {
+        name: "MediGo",
+        address: trimmed,
+    };
+};
 
 const stripHtmlToText = (html: string): string => {
     return html
@@ -44,7 +58,7 @@ const stripHtmlToText = (html: string): string => {
         .trim();
 };
 
-export const sendEmail = async ({ subject, templateData, templateName, to, text, attachments }: SendEmailOptions) => {
+export const sendEmail = async ({ subject, templateData, templateName, to, from, text, attachments }: SendEmailOptions) => {
 
 
     try {
@@ -52,9 +66,10 @@ export const sendEmail = async ({ subject, templateData, templateName, to, text,
 
         const html = await ejs.renderFile(templatePath, templateData);
         const plainText = text || stripHtmlToText(html);
+        const senderFrom = from ?? formatFromAddress(envVars.EMAIL_SENDER.SMTP_FROM);
 
         const info = await transporter.sendMail({
-            from: envVars.EMAIL_SENDER.SMTP_FROM,
+            from: senderFrom,
             to: to,
             subject: subject,
             text: plainText,

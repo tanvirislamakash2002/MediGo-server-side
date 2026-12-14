@@ -46,6 +46,23 @@ export const auth = betterAuth({
                             text: `Hello ${user.name},\n\nYour MediGo email verification code is: ${otp}\n\nThis code expires in 2 minutes. For your security, please do not share it with anyone.\n\nIf you did not request this code, you can safely ignore this email.`,
                         })
                     }
+                } else if (type === "forget-password") {
+                    const user = await prisma.user.findUnique({
+                        where: {
+                            email,
+                        }
+                    })
+                    if (user) {
+                        sendEmail({
+                            to: email,
+                            subject: "Password Reset OTP",
+                            templateName: "otp",
+                            templateData: {
+                                name: user.name,
+                                otp
+                            }
+                        })
+                    }
                 }
             },
             expiresIn: 2 * 60,
