@@ -263,11 +263,32 @@ const logoutUser = async (sessionToken: string) => {
     return result
 }
 
+const verifyEmail = async (email: string, otp: string) => {
+    const result = auth.api.verifyEmailOTP({
+        body: {
+            email,
+            otp
+        }
+    })
+
+    if ((await result).status && !(await result).user.emailVerified) {
+        await prisma.user.update({
+            where: {
+                email,
+            },
+            data: {
+                emailVerified: true
+            }
+        })
+    }
+}
+
 export const AuthService = {
     registerCustomer,
     loginUser,
     getMe,
     getNewToken,
     changePassword,
-    logoutUser
+    logoutUser,
+    verifyEmail
 }
