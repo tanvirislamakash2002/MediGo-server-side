@@ -157,11 +157,26 @@ const logoutUser = catchAsync(
     }
 )
 
+const verifyEmail = catchAsync(
+    async (req: Request, res: Response) => {
+        const { email, otp } = req.body;
+        const result = await AuthService.verifyEmail(email, otp)
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.OK,
+            success: true,
+            message: "Email verified successfully",
+            data: result
+        })
+    }
+)
+
 export const AuthController = {
     registerCustomer,
     loginUser,
     getMe,
     getNewToken,
     changePassword,
-    logoutUser
+    logoutUser,
+    verifyEmail
 }
