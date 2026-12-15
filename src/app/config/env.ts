@@ -24,6 +24,8 @@ interface EnvConfig {
     APP_PASSWORD: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
+    GOOGLE_CALLBACK_URL: string;
+    FRONTEND_URL: string;
     IMGBB_API_KEY: string;
     ADMIN_NAME: string;
     ADMIN_EMAIL: string;
@@ -61,6 +63,8 @@ const loadEnvVariables = (): EnvConfig => {
         'APP_PASSWORD',
         'GOOGLE_CLIENT_ID',
         'GOOGLE_CLIENT_SECRET',
+        'GOOGLE_CALLBACK_URL',
+        'FRONTEND_URL',
         'IMGBB_API_KEY',
         'ADMIN_NAME',
         'ADMIN_EMAIL',
@@ -100,6 +104,8 @@ const loadEnvVariables = (): EnvConfig => {
         APP_PASSWORD: process.env.APP_PASSWORD as string,
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
         GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
+        GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL as string,
+        FRONTEND_URL: process.env.FRONTEND_URL as string,
         IMGBB_API_KEY: process.env.IMGBB_API_KEY as string,
         ADMIN_NAME: process.env.ADMIN_NAME as string,
         ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,

@@ -12,5 +12,7 @@ router.post("/refresh-token", AuthController.getNewToken)
 router.post("/change-password", checkAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.DOCTOR, Role.SELLER, Role.CUSTOMER), AuthController.changePassword)
 router.post("/logout", checkAuth(Role.SUPER_ADMIN, Role.ADMIN, Role.DOCTOR, Role.SELLER, Role.CUSTOMER), AuthController.logoutUser)
 router.post("/verify-email", AuthController.verifyEmail)
+router.post("/forget-password", AuthController.forgetPassword)
+router.post("/reset-password", AuthController.resetPassword)
 
 export const AuthRoutes = router
