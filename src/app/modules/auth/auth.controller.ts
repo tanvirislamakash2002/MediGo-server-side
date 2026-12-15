@@ -196,6 +196,19 @@ const resetPassword = catchAsync(
     }
 )
 
+const googleLogin = catchAsync(
+    async (req: Request, res: Response) => {
+
+
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.OK,
+            success: true,
+            message: "Google login successfully"
+        })
+    }
+)
+
 export const AuthController = {
     registerCustomer,
     loginUser,
@@ -205,5 +218,6 @@ export const AuthController = {
     logoutUser,
     verifyEmail,
     forgetPassword,
-    resetPassword
+    resetPassword,
+    googleLogin
 }

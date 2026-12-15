@@ -70,6 +70,7 @@ export const auth = betterAuth({
         })
     ],
     baseURL: envVars.BETTER_AUTH_URL || "https://medigo1.vercel.app",
+    secret: envVars.BETTER_AUTH_SECRET,
     trustedOrigins: [
         "http://localhost:3000",
         "https://medigo1.vercel.app",
