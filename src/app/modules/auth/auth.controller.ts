@@ -183,6 +183,19 @@ const forgetPassword = catchAsync(
     }
 )
 
+const resetPassword = catchAsync(
+    async (req: Request, res: Response) => {
+        const { email, otp, newPassword } = req.body;
+        await AuthService.resetPassword(email, otp, newPassword)
+
+        sendResponse(res, {
+            httpStatusCode: StatusCodes.OK,
+            success: true,
+            message: "Password reset successfully"
+        })
+    }
+)
+
 export const AuthController = {
     registerCustomer,
     loginUser,
@@ -191,5 +204,6 @@ export const AuthController = {
     changePassword,
     logoutUser,
     verifyEmail,
-    forgetPassword
+    forgetPassword,
+    resetPassword
 }
