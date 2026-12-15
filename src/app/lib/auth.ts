@@ -270,11 +270,27 @@ export const auth = betterAuth({
     //         },
     //     },
     socialProviders: {
+        // google: {
+        //     prompt: "select_account consent",
+        //     accessType: "offline",
+        //     clientId: envVars.GOOGLE_CLIENT_ID as string,
+        //     clientSecret: envVars.GOOGLE_CLIENT_SECRET as string
+        // }
+
         google: {
-            prompt: "select_account consent",
-            accessType: "offline",
-            clientId: envVars.GOOGLE_CLIENT_ID as string,
-            clientSecret: envVars.GOOGLE_CLIENT_SECRET as string
+            clientId: envVars.GOOGLE_CLIENT_ID,
+            clientSecret: envVars.GOOGLE_CLIENT_SECRET,
+
+            mapProfileToUser: () => {
+                return {
+                    role: Role.CUSTOMER,
+                    status: UserStatus.ACTIVE,
+                    needPasswordChange: false,
+                    emailVerified: true,
+                    isDeleted: false,
+                    deletedAt: null
+                }
+            }
         }
     },
     session: {
@@ -290,6 +306,24 @@ export const auth = betterAuth({
             enabled: true,
         },
         disableCSRFCheck: true,
+        cookies: {
+            state: {
+                attributes: {
+                    sameSite: "none",
+                    secure: true,
+                    httpOnly: true,
+                    path: "/"
+                }
+            },
+            sessionToken: {
+                attributes: {
+                    sameSite: "none",
+                    secure: true,
+                    httpOnly: true,
+                    path: "/"
+                }
+            }
+        },
     },
 });
 
