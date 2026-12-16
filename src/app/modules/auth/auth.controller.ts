@@ -8,6 +8,7 @@ import { IRequestUser } from "../../interfaces/requestUser.interface"
 import AppError from "../../errorHelpers/AppError"
 import { CookieUtils } from "../../utils/cookie"
 import { envVars } from "../../config/env"
+import { auth } from "../../lib/auth"
 
 const registerCustomer = catchAsync(
     async (req: Request, res: Response) => {
@@ -209,6 +210,39 @@ const googleLogin = catchAsync(
             callbackURL,
             betterAuthUrl: envVars.BETTER_AUTH_URL
         })
+    }
+)
+
+const googleLoginSuccess = catchAsync(
+    async (req: Request, res: Response) => {
+        const redirectPath = req.query.redirect as string || "/dashboard"
+
+        const sessionToken = req.cookies["better-auth.session_token"];
+        if (!sessionToken) {
+            return res.redirect(`${envVars.FRONTEND_URL}/login?error=oauth_failed`)
+        }
+
+        const session = await auth.api.getSession({
+            headers: {
+                "Cookie": `better-auth.session_token=${sessionToken}`
+            }
+        })
+
+        if (session && !session.user) {
+            return res.redirect(`${envVars.FRONTEND_URL}/login?error=no_user_found`)
+        }
+
+        const result = await AuthService.googleLoginSuccess(session)
+
+        const { accessToken, refreshToken } = result
+
+        tokenUtils.setAccessTokenCookie(res, accessToken)
+        tokenUtils.setRefreshTokenCookie(res, refreshToken)
+
+        const isValidRedirectPath = redirectPath.startsWith("/") && !redirectPath.startsWith("//")
+        const finalRedirectPath = isValidRedirectPath ? redirectPath : "/dashboard"
+
+        res.redirect(`${envVars.FRONTEND_URL}${finalRedirectPath}`)
     }
 )
 

@@ -365,9 +365,9 @@ const resetPassword = async (email: string, otp: string, newPassword: string) =>
     })
 }
 
-// const googleLoginSuccess = async () => {
+const googleLoginSuccess = async () => {
 
-// }
+}
 
 export const AuthService = {
     registerCustomer,
@@ -379,5 +379,5 @@ export const AuthService = {
     verifyEmail,
     forgetPassword,
     resetPassword,
-    // googleLoginSuccess
+    googleLoginSuccess
 }
