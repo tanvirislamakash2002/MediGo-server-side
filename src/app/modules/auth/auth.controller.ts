@@ -7,6 +7,7 @@ import { tokenUtils } from "../../utils/token"
 import { IRequestUser } from "../../interfaces/requestUser.interface"
 import AppError from "../../errorHelpers/AppError"
 import { CookieUtils } from "../../utils/cookie"
+import { envVars } from "../../config/env"
 
 const registerCustomer = catchAsync(
     async (req: Request, res: Response) => {
@@ -198,13 +199,15 @@ const resetPassword = catchAsync(
 
 const googleLogin = catchAsync(
     async (req: Request, res: Response) => {
+        const redirectPath = req.query.redirect || "/dashboard"
 
+        const encodeRedirectPath = encodeURIComponent(redirectPath as string)
 
+        const callbackURL = `${envVars.BETTER_AUTH_URL}/api/v1/auth/google/success?redirect=${encodeRedirectPath}`
 
-        sendResponse(res, {
-            httpStatusCode: StatusCodes.OK,
-            success: true,
-            message: "Google login successfully"
+        res.render("googleRedirect", {
+            callbackURL,
+            betterAuthUrl: envVars.BETTER_AUTH_URL
         })
     }
 )
