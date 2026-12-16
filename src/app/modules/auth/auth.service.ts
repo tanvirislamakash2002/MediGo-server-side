@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { StatusCodes } from "http-status-codes";
 import { Role, UserStatus } from "../../../generated/prisma/client";
 import AppError from "../../errorHelpers/AppError";
@@ -365,8 +366,39 @@ const resetPassword = async (email: string, otp: string, newPassword: string) =>
     })
 }
 
-const googleLoginSuccess = async () => {
+const googleLoginSuccess = async (session: Record<string, any>) => {
+    const isCustomerExists = await prisma.customer.findUnique({
+        where: {
+            userId: sessionStorage.user.id
+        }
+    })
 
+    if (!isCustomerExists) {
+        await prisma.customer.create({
+            data: {
+                userId: session.user.id,
+                name: session.user.name,
+                email: session.user.email,
+            }
+        })
+    }
+
+    const accessToken = tokenUtils.getAccessToken({
+        userId: session.user.id,
+        role: session.user.role,
+        name: session.user.name
+    })
+
+    const refreshToken = tokenUtils.getRefreshToken({
+        userId: session.user.id,
+        role: session.user.role,
+        name: session.user.name
+    })
+
+    return {
+        accessToken,
+        refreshToken
+    }
 }
 
 export const AuthService = {
