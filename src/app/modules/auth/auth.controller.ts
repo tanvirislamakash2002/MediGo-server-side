@@ -227,6 +227,9 @@ const googleLoginSuccess = catchAsync(
                 "Cookie": `better-auth.session_token=${sessionToken}`
             }
         })
+        if (!session) {
+            return res.redirect(`${envVars.FRONTEND_URL}/login?error=no_session_found`)
+        }
 
         if (session && !session.user) {
             return res.redirect(`${envVars.FRONTEND_URL}/login?error=no_user_found`)
@@ -246,6 +249,11 @@ const googleLoginSuccess = catchAsync(
     }
 )
 
+const handleOAuthError = catchAsync((req: Request, res: Response) => {
+    const error = req.query.error as string || "oauth_failed";
+    res.redirect(`${envVars.FRONTEND_URL}/login?error=${error}`)
+})
+
 export const AuthController = {
     registerCustomer,
     loginUser,
@@ -256,5 +264,7 @@ export const AuthController = {
     verifyEmail,
     forgetPassword,
     resetPassword,
-    googleLogin
+    googleLogin,
+    googleLoginSuccess,
+    handleOAuthError
 }
