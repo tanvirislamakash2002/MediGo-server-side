@@ -300,6 +300,9 @@ export const auth = betterAuth({
             maxAge: 5 * 60, // 5 minutes
         },
     },
+    redirectURLs: {
+        signIn: `${envVars.BETTER_AUTH_URL}/api/v1/auth/google/success`
+    },
     advanced: {
         cookiePrefix: "better-auth",
         useSecureCookies: envVars.NODE_ENV === "production",

@@ -369,7 +369,7 @@ const resetPassword = async (email: string, otp: string, newPassword: string) =>
 const googleLoginSuccess = async (session: Record<string, any>) => {
     const isCustomerExists = await prisma.customer.findUnique({
         where: {
-            userId: sessionStorage.user.id
+            userId: session.user.id
         }
     })
 
