@@ -40,36 +40,33 @@ TInclude = Record<string, unknown>
         const { searchableFields} = this.config;
         // doctorSearchableFields = ['user.name', 'user.email', 'specialties.specialty.title' , 'specialties.specialty.description']
         if(searchTerm && searchableFields && searchableFields.length > 0){
+            const stringFilter : PrismaStringFilter = {
+                contains : searchTerm,
+                mode : 'insensitive' as const,
+            }
+
             const searchConditions : Record<string, unknown>[] = searchableFields.map((field) => {
                 if(field.includes(".")){
                     const parts = field.split(".");
 
                     if(parts.length === 2){
                         const [relation, nestedField] = parts;
-
-                        const stringFilter : PrismaStringFilter = {
-                            contains : searchTerm,
-                            mode : 'insensitive' as const,
-                        }
-
-                        return {
-                            [relation] : {
-                                [nestedField] : stringFilter
+                        if(relation && nestedField){
+                            return {
+                                [relation] : {
+                                    [nestedField] : stringFilter
+                                }
                             }
                         }
                     }else if(parts.length === 3){
                         const [relation, nestedRelation, nestedField] = parts;
-
-                        const stringFilter : PrismaStringFilter = {
-                            contains : searchTerm,
-                            mode : 'insensitive' as const,
-                        }
-
-                        return {
-                            [relation] : {
-                                some :{
-                                    [nestedRelation]: {
-                                        [nestedField]: stringFilter
+                        if(relation && nestedRelation && nestedField){
+                            return {
+                                [relation] : {
+                                    some :{
+                                        [nestedRelation]: {
+                                            [nestedField]: stringFilter
+                                        }
                                     }
                                 }
                             }
@@ -78,11 +75,6 @@ TInclude = Record<string, unknown>
                     
                 }
                 // direct field
-                const stringFilter: PrismaStringFilter = {
-                    contains: searchTerm,
-                    mode: 'insensitive' as const,
-                }
-
                 return {
                     [field]: stringFilter
                 }
@@ -142,6 +134,9 @@ TInclude = Record<string, unknown>
 
                 if(parts.length === 2){
                     const [relation, nestedField] = parts;
+                    if(!relation || !nestedField){
+                        return;
+                    }
 
                     if(!queryWhere[relation]){
                         queryWhere[relation] = {};
@@ -157,6 +152,9 @@ TInclude = Record<string, unknown>
                 }
                 else if(parts.length === 3){
                     const [relation, nestedRelation, nestedField] = parts;
+                    if(!relation || !nestedRelation || !nestedField){
+                        return;
+                    }
 
                     if(!queryWhere[relation]){
                         queryWhere[relation] = {
@@ -245,19 +243,21 @@ TInclude = Record<string, unknown>
 
             if(parts.length === 2){
                 const [relation, nestedField] = parts;
-
-                this.query.orderBy = {
-                    [relation] : {
-                        [nestedField] : sortOrder
+                if(relation && nestedField){
+                    this.query.orderBy = {
+                        [relation] : {
+                            [nestedField] : sortOrder
+                        }
                     }
                 }
             }else if(parts.length === 3){
                 const [relation, nestedRelation, nestedField] = parts;
-
-                this.query.orderBy = {
-                    [relation] : {
-                        [nestedRelation] : {
-                            [nestedField] : sortOrder
+                if(relation && nestedRelation && nestedField){
+                    this.query.orderBy = {
+                        [relation] : {
+                            [nestedRelation] : {
+                                [nestedField] : sortOrder
+                            }
                         }
                     }
                 }
@@ -422,7 +422,9 @@ TInclude = Record<string, unknown>
 
         Object.keys(value).forEach((operator) => {
             const operatorValue = value[operator];
-
+            if(operatorValue === undefined){
+                return;
+            }
 
             const parsedValue : string | number = typeof operatorValue === 'string' && !isNaN(Number(operatorValue)) ? Number(operatorValue) : operatorValue;
 

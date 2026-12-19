@@ -46,7 +46,7 @@ export const uploadFileToCloudinary = async (
 
             (error, result) => {
                 if (error) {
-                    return reject(new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "FFailed to upload fifle to Cloudinary"))
+                    return reject(new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "Failed to upload file to Cloudinary"))
                 }
                 resolve(result as UploadApiResponse)
             }
