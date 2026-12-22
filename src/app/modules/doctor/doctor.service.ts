@@ -10,31 +10,18 @@ import { StatusCodes } from "http-status-codes";
 
 // /doctors?specialty=cardiology&include=doctorSchedules,appointments
 const getAllDoctors = async (query: IQueryParams) => {
-    // const doctors = await prisma.doctor.findMany({
-    //     where: {
-    //         isDeleted: false,
-    //     },
-    //     include: {
-    //         user: true,
-    //         specialties: {
-    //             include: {
-    //                 specialty: true
-    //             }
-    //         }
-    //     }
-    // })
 
-    // // const query = new QueryBuilder().paginate().search().filter();
-    // return doctors;
-
-    const queryBuilder = new QueryBuilder<Doctor, Prisma.DoctorWhereInput, Prisma.DoctorInclude>(
-        prisma.doctor,
-        query,
-        {
-            searchableFields: doctorSearchableFields,
-            filterableFields: doctorFilterableFields,
-        }
-    )
+    const queryBuilder = new QueryBuilder<
+        Doctor,
+        Prisma.DoctorWhereInput,
+        Prisma.DoctorInclude>(
+            prisma.doctor,
+            query,
+            {
+                searchableFields: doctorSearchableFields,
+                filterableFields: doctorFilterableFields,
+            }
+        )
 
     const result = await queryBuilder
         .search()
