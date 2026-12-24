@@ -14,7 +14,9 @@ const getAllDoctors = async (query: IQueryParams) => {
     const queryBuilder = new QueryBuilder<
         Doctor,
         Prisma.DoctorWhereInput,
-        Prisma.DoctorInclude>(
+        Prisma.DoctorInclude
+    >
+        (
             prisma.doctor,
             query,
             {
@@ -44,7 +46,7 @@ const getAllDoctors = async (query: IQueryParams) => {
         .fields()
         .execute();
 
-    console.log(result);
+    // console.log(result);
     return result;
 }
 
@@ -83,7 +85,7 @@ const updateDoctor = async (id: string, payload: IUpdateDoctorPayload) => {
     })
 
     if (!isDoctorExist) {
-        throw new AppError(statusCodes.NOT_FOUND, "Doctor not found");
+        throw new AppError(StatusCodes.NOT_FOUND, "Doctor not found");
     }
 
     const { doctor: doctorData, specialties } = payload;
