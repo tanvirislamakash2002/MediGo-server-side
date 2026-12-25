@@ -1,452 +1,537 @@
-import status from "http-status";
-// import { uuidv7 } from "zod/mini";
-import { v7 as uuidv7 } from "uuid";
-import { PaymentStatus, Role } from "../../../generated/prisma/enums";
+import { randomUUID } from "crypto";
+import { StatusCodes } from "http-status-codes";
+import { Appointment, Prisma } from "../../../generated/prisma/client";
+import { AppointmentStatus, PaymentStatus, Role } from "../../../generated/prisma/enums";
 import { envVars } from "../../config/env";
 import { stripe } from "../../config/stripe.config";
 import AppError from "../../errorHelpers/AppError";
+import { IQueryParams } from "../../interfaces/query.interface";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
-import { AppointmentStatus } from './../../../generated/prisma/enums';
-import { IBookAppointmentPayload } from "./appointment.interface";
+import { QueryBuilder } from "../../utils/QueryBuilder";
+import {
+    IBookAppointmentPayload,
+    IChangeAppointmentStatusPayload,
+} from "./appointment.interface";
 
-// Pay Now Book Appointment
-const bookAppointment = async (payload : IBookAppointmentPayload, user : IRequestUser) => {
-   const patientData = await prisma.patient.findUniqueOrThrow({
-    where : {
-        email : user.email,
+const getCustomerByUser = async (user: IRequestUser) => {
+    const customer = await prisma.customer.findFirst({
+        where: {
+            userId: user.userId,
+            isDeleted: false,
+        },
+    });
+
+    if (!customer) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Customer profile not found");
     }
-   });
 
-   const doctorData = await prisma.doctor.findUniqueOrThrow({
-    where : {
-        id : payload.doctorId,
-        isDeleted : false,
+    return customer;
+};
+
+const getDoctorByUser = async (user: IRequestUser) => {
+    const doctor = await prisma.doctor.findFirst({
+        where: {
+            userId: user.userId,
+            isDeleted: false,
+        },
+    });
+
+    if (!doctor) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Doctor profile not found");
     }
-   });
 
-   const scheduleData = await prisma.schedule.findUniqueOrThrow({
-    where : {
-        id : payload.scheduleId,
-    }
-   });
+    return doctor;
+};
 
-   const doctorSchedule = await prisma.doctorSchedules.findUniqueOrThrow({
-    where : {
-        doctorId_scheduleId:{
-            doctorId : doctorData.id,
-            scheduleId : scheduleData.id,   
-        }
-    }
-   });
-   
-    const videoCallingId = String(uuidv7());
-
-    const result = await prisma.$transaction(async (tx) => {
-        const appointmentData = await tx.appointment.create({
-            data : {
-                doctorId : payload.doctorId,
-                patientId : patientData.id,
-                scheduleId : doctorSchedule.scheduleId,
-                videoCallingId,
-            }
-        });
-
-        await tx.doctorSchedules.update({
-            where : {
-                doctorId_scheduleId:{
-                    doctorId : payload.doctorId,
-                    scheduleId : payload.scheduleId,
-                }
-            },
-            data : {
-                isBooked : true,
-            }
-        });
-
-        //TODO : Payment Integration will be here
-
-        const transactionId = String(uuidv7());
-
-        const paymentData = await tx.payment.create({
-            data : {
-                appointmentId : appointmentData.id,
-                amount : doctorData.appointmentFee,
-                transactionId
-            }
-        });
-        
-        const session = await stripe.checkout.sessions.create({
-            payment_method_types: ['card'],
-            mode: 'payment',
-            line_items :[
-                {
-                    price_data:{
-                        currency:"bdt",
-                        product_data:{
-                            name : `Appointment with Dr. ${doctorData.name}`,
-                        },
-                        unit_amount : doctorData.appointmentFee * 100,
+const createStripeCheckoutSession = async (params: {
+    appointmentId: string;
+    paymentId: string;
+    doctorName: string;
+    amount: number;
+    currency: string;
+}) => {
+    return await stripe.checkout.sessions.create({
+        mode: "payment",
+        line_items: [
+            {
+                price_data: {
+                    currency: params.currency,
+                    product_data: {
+                        name: `Appointment with Dr. ${params.doctorName}`,
                     },
-                    quantity : 1,
-                }
-            ],
-            metadata:{
-                appointmentId : appointmentData.id,
-                paymentId : paymentData.id,
+                    unit_amount: Math.round(params.amount * 100),
+                },
+                quantity: 1,
             },
-
-            success_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success`,
-
-            // cancel_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-failed`,
-            cancel_url: `${envVars.FRONTEND_URL}/dashboard/appointments`,
-        })
-
-        return {
-            appointmentData,
-            paymentData,
-            paymentUrl : session.url,
-        };
-    });
-
-    return {
-        appointment : result.appointmentData,
-        payment : result.paymentData,
-        paymentUrl : result.paymentUrl,
-    };
-}
-
-const getMyAppointments = async (user: IRequestUser) => {
-    //user can be patient or doctor, so we need to check both
-    const patientData = await prisma.patient.findUnique({
-        where: {
-            email: user?.email
-        }
-    });
-
-    const doctorData = await prisma.doctor.findUnique({
-        where: {
-            email: user?.email
-        }
-    });
-
-    let appointments = [];
-
-    if (patientData) {
-        appointments = await prisma.appointment.findMany({
-            where: {
-                patientId: patientData.id
-            },
-            include: {
-                doctor: true,
-                schedule: true
-            }
-        });
-    } else if (doctorData) {
-        appointments = await prisma.appointment.findMany({
-            where: {
-                doctorId: doctorData.id
-            },
-            include: {
-                patient: true,
-                schedule: true
-            }
-        });
-    } else {
-        throw new Error("User not found");
-    }
-
-    return appointments;
-
-}
-
-// 1. Completed Or Cancelled Appointments should not be allowed to update status
-// 2. Doctors can only update Appoinment status from schedule to inprogress or inprogress to complted or schedule to cancelled.
-// 3. Patients can only cancel the scheduled appointment if it scheduled not completed or cancelled or inprogress. 
-// 4. Admin and Super admin can update to any status.
-
-const changeAppointmentStatus = async (appointmentId: string, appointmentStatus: AppointmentStatus, user: IRequestUser) => {
-    const appointmentData = await prisma.appointment.findUniqueOrThrow({
-        where: {
-            id: appointmentId,
-            // status: AppointmentStatus.SCHEDULED
+        ],
+        metadata: {
+            appointmentId: params.appointmentId,
+            paymentId: params.paymentId,
         },
-        include: {
-            doctor: true
-        }
-    });
-
-    // if (!appointmentData) {
-    //     throw new AppError(status.NOT_FOUND, "Appointment not found or already completed/cancelled");
-    // }
-
-    if (user?.role === Role.DOCTOR) {
-        if (!(user?.email === appointmentData.doctor.email))
-            throw new AppError(status.BAD_REQUEST, "This is not your appointment")
-    }
-
-    return await prisma.appointment.update({
-        where: {
-            id: appointmentId
+        payment_intent_data: {
+            metadata: {
+                appointmentId: params.appointmentId,
+                paymentId: params.paymentId,
+            },
         },
-        data: {
-            status: appointmentStatus
-        }
-    })
-
-}
-
-// refactoring on include of doctor and patient data in appointment details, we can use query builder to get the data in single query instead of multiple queries in case of doctor and patient both
-const getMySingleAppointment = async (appointmentId: string, user: IRequestUser) => {
-
-    const patientData = await prisma.patient.findUnique({
-        where: {
-            email: user?.email
-        }
+        success_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success?appointment_id=${params.appointmentId}&payment_id=${params.paymentId}`,
+        cancel_url: `${envVars.FRONTEND_URL}/dashboard/appointments?error=payment_cancelled`,
     });
+};
 
-    const doctorData = await prisma.doctor.findUnique({
-        where: {
-            email: user?.email
-        }
-    });
-
-    let appointment;
-
-    if (patientData) {
-        appointment = await prisma.appointment.findFirst({
-            where: {
-                id: appointmentId,
-                patientId: patientData.id
-            },
-            include: {
-                doctor: true,
-                schedule: true
-            }
-        });
-    } else if (doctorData) {
-        appointment = await prisma.appointment.findFirst({
-            where: {
-                id: appointmentId,
-                doctorId: doctorData.id
-            },
-            include: {
-                patient: true,
-                schedule: true
-            }
-        });
-    }
-
-    if (!appointment) {
-        throw new AppError(status.NOT_FOUND, "Appointment not found");
-    }
-
-    return appointment;
-}
-
-// integrate query builder
-const getAllAppointments = async () => {
-    const appointments = await prisma.appointment.findMany({
-        include: {
-            doctor: true,
-            patient: true,
-            schedule: true
-        }
-    });
-    return appointments;
-}
-
-const bookAppointmentWithPayLater = async (payload : IBookAppointmentPayload, user : IRequestUser) => {
-    const patientData = await prisma.patient.findUniqueOrThrow({
-        where: {
-            email: user.email,
-        }
-    });
-
-    const doctorData = await prisma.doctor.findUniqueOrThrow({
+const createBookedAppointmentInTx = async (
+    payload: IBookAppointmentPayload,
+    customerId: string
+) => {
+    const doctorData = await prisma.doctor.findFirst({
         where: {
             id: payload.doctorId,
             isDeleted: false,
-        }
+        },
     });
 
-    const scheduleData = await prisma.schedule.findUniqueOrThrow({
+    if (!doctorData) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Doctor not found");
+    }
+
+    const doctorSchedule = await prisma.doctorSchedule.findFirst({
         where: {
-            id: payload.scheduleId,
-        }
+            id: payload.doctorScheduleId,
+            doctorId: doctorData.id,
+        },
     });
 
-    const doctorSchedule = await prisma.doctorSchedules.findUniqueOrThrow({
-        where: {
-            doctorId_scheduleId: {
-                doctorId: doctorData.id,
-                scheduleId: scheduleData.id,
-            }
-        }
-    });
+    if (!doctorSchedule) {
+        throw new AppError(
+            StatusCodes.NOT_FOUND,
+            "Doctor schedule slot not found for this doctor"
+        );
+    }
 
-    const videoCallingId = String(uuidv7());
+    if (doctorSchedule.startDateTime <= new Date()) {
+        throw new AppError(
+            StatusCodes.BAD_REQUEST,
+            "Cannot book an appointment for a past schedule slot"
+        );
+    }
 
-    const result = await prisma.$transaction(async (tx) => {
-        const appointmentData = await tx.appointment.create({
-            data: {
-                doctorId: payload.doctorId,
-                patientId: patientData.id,
-                scheduleId: doctorSchedule.scheduleId,
-                videoCallingId,
-            }
-        });
+    if (doctorSchedule.isBooked) {
+        throw new AppError(StatusCodes.CONFLICT, "This schedule slot is already booked");
+    }
 
-        await tx.doctorSchedules.update({
+    return await prisma.$transaction(async (tx) => {
+        const lockResult = await tx.doctorSchedule.updateMany({
             where: {
-                doctorId_scheduleId: {
-                    doctorId: payload.doctorId,
-                    scheduleId: payload.scheduleId,
-                }
+                id: doctorSchedule.id,
+                doctorId: doctorData.id,
+                isBooked: false,
             },
             data: {
                 isBooked: true,
-            }
+            },
         });
 
-        const transactionId = String(uuidv7());
+        if (lockResult.count === 0) {
+            throw new AppError(StatusCodes.CONFLICT, "This schedule slot is already booked");
+        }
 
-        const paymentData = await tx.payment.create({
+        const appointmentData = await tx.appointment.create({
+            data: {
+                customerId,
+                doctorId: doctorData.id,
+                doctorScheduleId: doctorSchedule.id,
+                appointmentFee: doctorData.appointmentFee,
+                symptoms: payload.symptoms ?? null,
+                videoCallingId: randomUUID(),
+            },
+            include: {
+                doctor: true,
+                doctorSchedule: true,
+            },
+        });
+
+        const paymentData = await tx.appointmentPayment.create({
             data: {
                 appointmentId: appointmentData.id,
                 amount: doctorData.appointmentFee,
-                transactionId,
-             }
+                currency: "usd",
+                transactionId: randomUUID(),
+            },
+        });
+
+        return {
+            doctorData,
+            appointmentData,
+            paymentData,
+        };
+    });
+};
+
+// Pay Now Book Appointment
+const bookAppointment = async (payload: IBookAppointmentPayload, user: IRequestUser) => {
+    const customerData = await getCustomerByUser(user);
+
+    const { doctorData, appointmentData, paymentData } = await createBookedAppointmentInTx(
+        payload,
+        customerData.id
+    );
+
+    try {
+        const session = await createStripeCheckoutSession({
+            appointmentId: appointmentData.id,
+            paymentId: paymentData.id,
+            doctorName: doctorData.name,
+            amount: doctorData.appointmentFee,
+            currency: paymentData.currency,
+        });
+
+        const updatedPayment = await prisma.appointmentPayment.update({
+            where: { id: paymentData.id },
+            data: { stripeSessionId: session.id },
         });
 
         return {
             appointment: appointmentData,
-            payment: paymentData
+            payment: updatedPayment,
+            paymentUrl: session.url,
+        };
+    } catch (error) {
+        // Roll back booked slot and unpaid appointment if Stripe session creation fails
+        await prisma.$transaction(async (tx) => {
+            await tx.doctorSchedule.update({
+                where: { id: appointmentData.doctorScheduleId },
+                data: { isBooked: false },
+            });
+            await tx.appointment.delete({
+                where: { id: appointmentData.id },
+            });
+        });
+        throw error;
+    }
+};
+
+const bookAppointmentWithPayLater = async (
+    payload: IBookAppointmentPayload,
+    user: IRequestUser
+) => {
+    const customerData = await getCustomerByUser(user);
+
+    const { appointmentData, paymentData } = await createBookedAppointmentInTx(
+        payload,
+        customerData.id
+    );
+
+    return {
+        appointment: appointmentData,
+        payment: paymentData,
+    };
+};
+
+const getMyAppointments = async (user: IRequestUser) => {
+    if (user.role === Role.CUSTOMER) {
+        const customerData = await getCustomerByUser(user);
+        return await prisma.appointment.findMany({
+            where: {
+                customerId: customerData.id,
+            },
+            include: {
+                doctor: true,
+                doctorSchedule: true,
+                appointmentPayment: true,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+    }
+
+    if (user.role === Role.DOCTOR) {
+        const doctorData = await getDoctorByUser(user);
+        return await prisma.appointment.findMany({
+            where: {
+                doctorId: doctorData.id,
+            },
+            include: {
+                customer: true,
+                doctorSchedule: true,
+                appointmentPayment: true,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+    }
+
+    throw new AppError(StatusCodes.FORBIDDEN, "Invalid role for viewing personal appointments");
+};
+
+const changeAppointmentStatus = async (
+    appointmentId: string,
+    payload: IChangeAppointmentStatusPayload,
+    user: IRequestUser
+) => {
+    const appointmentData = await prisma.appointment.findUnique({
+        where: { id: appointmentId },
+        include: {
+            doctor: true,
+            customer: true,
+        },
+    });
+
+    if (!appointmentData) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Appointment not found");
+    }
+
+    if (
+        appointmentData.status === AppointmentStatus.COMPLETED ||
+        appointmentData.status === AppointmentStatus.CANCELED
+    ) {
+        throw new AppError(
+            StatusCodes.BAD_REQUEST,
+            `Cannot change status of an appointment that is already ${appointmentData.status.toLowerCase()}`
+        );
+    }
+
+    if (user.role === Role.CUSTOMER) {
+        if (appointmentData.customer.userId !== user.userId) {
+            throw new AppError(StatusCodes.FORBIDDEN, "This is not your appointment");
+        }
+        if (
+            appointmentData.status !== AppointmentStatus.SCHEDULED ||
+            payload.status !== AppointmentStatus.CANCELED
+        ) {
+            throw new AppError(
+                StatusCodes.BAD_REQUEST,
+                "Customers can only cancel scheduled appointments"
+            );
+        }
+    } else if (user.role === Role.DOCTOR) {
+        if (appointmentData.doctor.userId !== user.userId) {
+            throw new AppError(StatusCodes.FORBIDDEN, "This is not your appointment");
+        }
+
+        const isValidDoctorTransition =
+            (appointmentData.status === AppointmentStatus.SCHEDULED &&
+                (payload.status === AppointmentStatus.IN_PROGRESS ||
+                    payload.status === AppointmentStatus.CANCELED)) ||
+            (appointmentData.status === AppointmentStatus.IN_PROGRESS &&
+                payload.status === AppointmentStatus.COMPLETED);
+
+        if (!isValidDoctorTransition) {
+            throw new AppError(
+                StatusCodes.BAD_REQUEST,
+                `Invalid status transition from ${appointmentData.status} to ${payload.status}`
+            );
+        }
+    }
+
+    return await prisma.$transaction(async (tx) => {
+        const updateData: Prisma.AppointmentUpdateInput = {
+            status: payload.status,
         };
 
-    });
-
-    return result;
-}  
-
-const initiatePayment = async (appointmentId: string, user : IRequestUser) => {
-    const patientData = await prisma.patient.findUniqueOrThrow({
-        where: {
-            email: user.email,
+        if (payload.status === AppointmentStatus.IN_PROGRESS && !appointmentData.callStartedAt) {
+            updateData.callStartedAt = new Date();
         }
+
+        if (payload.status === AppointmentStatus.COMPLETED && !appointmentData.callEndedAt) {
+            updateData.callEndedAt = new Date();
+        }
+
+        if (payload.status === AppointmentStatus.CANCELED) {
+            updateData.cancelledBy = user.userId;
+            if (payload.cancellationReason !== undefined) {
+                updateData.cancellationReason = payload.cancellationReason;
+            }
+
+            await tx.doctorSchedule.update({
+                where: { id: appointmentData.doctorScheduleId },
+                data: { isBooked: false },
+            });
+        }
+
+        return await tx.appointment.update({
+            where: { id: appointmentId },
+            data: updateData,
+            include: {
+                doctor: true,
+                customer: true,
+                doctorSchedule: true,
+                appointmentPayment: true,
+            },
+        });
+    });
+};
+
+const getMySingleAppointment = async (appointmentId: string, user: IRequestUser) => {
+    let appointment = null;
+
+    if (user.role === Role.CUSTOMER) {
+        const customerData = await getCustomerByUser(user);
+        appointment = await prisma.appointment.findFirst({
+            where: {
+                id: appointmentId,
+                customerId: customerData.id,
+            },
+            include: {
+                doctor: true,
+                doctorSchedule: true,
+                appointmentPayment: true,
+            },
+        });
+    } else if (user.role === Role.DOCTOR) {
+        const doctorData = await getDoctorByUser(user);
+        appointment = await prisma.appointment.findFirst({
+            where: {
+                id: appointmentId,
+                doctorId: doctorData.id,
+            },
+            include: {
+                customer: true,
+                doctorSchedule: true,
+                appointmentPayment: true,
+            },
+        });
+    }
+
+    if (!appointment) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Appointment not found");
+    }
+
+    return appointment;
+};
+
+const getAllAppointments = async (query: IQueryParams) => {
+    const queryBuilder = new QueryBuilder<
+        Appointment,
+        Prisma.AppointmentWhereInput,
+        Prisma.AppointmentInclude
+    >(prisma.appointment, query, {
+        searchableFields: ["doctor.name", "customer.name", "customer.email"],
+        filterableFields: ["status", "paymentStatus", "doctorId", "customerId"],
     });
 
-    const appointmentData = await prisma.appointment.findUniqueOrThrow({
+    return await queryBuilder
+        .search()
+        .filter()
+        .paginate()
+        .include({
+            doctor: true,
+            customer: true,
+            doctorSchedule: true,
+            appointmentPayment: true,
+        })
+        .sort()
+        .execute();
+};
+
+const initiatePayment = async (appointmentId: string, user: IRequestUser) => {
+    const customerData = await getCustomerByUser(user);
+
+    const appointmentData = await prisma.appointment.findFirst({
         where: {
             id: appointmentId,
-            patientId: patientData.id,
+            customerId: customerData.id,
         },
         include: {
             doctor: true,
-            payment : true,
-        }
+            appointmentPayment: true,
+        },
     });
 
-    if(!appointmentData){
-        throw new AppError(status.NOT_FOUND, "Appointment not found");
+    if (!appointmentData) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Appointment not found");
     }
 
-    if(!appointmentData.payment){
-        throw new AppError(status.NOT_FOUND, "Payment data not found for this appointment");
+    if (!appointmentData.appointmentPayment) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Payment data not found for this appointment");
     }
 
-    if(appointmentData.payment?.status === PaymentStatus.PAID){
-        throw new AppError(status.BAD_REQUEST, "Payment already completed for this appointment");
-    };
-
-    if(appointmentData.status === AppointmentStatus.CANCELED){
-        throw new AppError(status.BAD_REQUEST, "Appointment is canceled");
+    if (appointmentData.appointmentPayment.status === PaymentStatus.PAID) {
+        throw new AppError(
+            StatusCodes.BAD_REQUEST,
+            "Payment already completed for this appointment"
+        );
     }
 
-    const session = await stripe.checkout.sessions.create({
-        payment_method_types: ["card"],
-        mode: 'payment',
-        line_items: [
-            {
-                price_data: {
-                    currency: "bdt",
-                    product_data: {
-                        name: `Appointment with Dr. ${appointmentData.doctor.name}`,
-                    },
-                    unit_amount: appointmentData.doctor.appointmentFee * 100,
-                },
-                quantity: 1,
-            }
-        ],
-        metadata: {
-            appointmentId: appointmentData.id,
-            paymentId: appointmentData.payment.id,
-        },
+    if (appointmentData.status === AppointmentStatus.CANCELED) {
+        throw new AppError(StatusCodes.BAD_REQUEST, "Appointment is canceled");
+    }
 
-        success_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success?appointment_id=${appointmentData.id}&payment_id=${appointmentData.payment.id}`,
+    const session = await createStripeCheckoutSession({
+        appointmentId: appointmentData.id,
+        paymentId: appointmentData.appointmentPayment.id,
+        doctorName: appointmentData.doctor.name,
+        amount: appointmentData.appointmentFee,
+        currency: appointmentData.appointmentPayment.currency,
+    });
 
-        // cancel_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-failed`,
-        cancel_url: `${envVars.FRONTEND_URL}/dashboard/appointments?error=payment_cancelled`,
-    })
+    await prisma.appointmentPayment.update({
+        where: { id: appointmentData.appointmentPayment.id },
+        data: { stripeSessionId: session.id },
+    });
 
     return {
         paymentUrl: session.url,
-    }
-}
+    };
+};
 
 const cancelUnpaidAppointments = async () => {
     const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
 
     const unpaidAppointments = await prisma.appointment.findMany({
         where: {
-            // status: AppointmentStatus.SCHEDULED,
+            status: AppointmentStatus.SCHEDULED,
             createdAt: {
                 lte: thirtyMinutesAgo,
             },
             paymentStatus: PaymentStatus.UNPAID,
         },
+        select: {
+            id: true,
+            doctorScheduleId: true,
+        },
     });
 
-    const appointmentToCancel = unpaidAppointments.map(appointment => appointment.id);
+    if (unpaidAppointments.length === 0) {
+        return;
+    }
+
+    const appointmentIds = unpaidAppointments.map((appointment) => appointment.id);
+    const scheduleIds = unpaidAppointments.map((appointment) => appointment.doctorScheduleId);
 
     await prisma.$transaction(async (tx) => {
-
         await tx.appointment.updateMany({
             where: {
-                id: {
-                    in: appointmentToCancel,
-                },
+                id: { in: appointmentIds },
             },
             data: {
                 status: AppointmentStatus.CANCELED,
+                cancellationReason: "Automatically canceled due to unpaid timeout",
             },
         });
 
-        await tx.payment.deleteMany({
+        await tx.appointmentPayment.updateMany({
             where: {
-                appointmentId: {
-                    in: appointmentToCancel,
-                },
+                appointmentId: { in: appointmentIds },
+                status: PaymentStatus.UNPAID,
+            },
+            data: {
+                status: PaymentStatus.FAILED,
             },
         });
 
-        for(const unpaidAppointment of unpaidAppointments){
-            await tx.doctorSchedules.update({
-                where: {
-                    doctorId_scheduleId: {
-                        doctorId: unpaidAppointment.doctorId,
-                        scheduleId: unpaidAppointment.scheduleId,
-                    },
-                },
-                data: {
-                    isBooked: false,
-                },
-            });
-        }
+        await tx.doctorSchedule.updateMany({
+            where: {
+                id: { in: scheduleIds },
+            },
+            data: {
+                isBooked: false,
+            },
+        });
     });
-}
-
-
+};
 
 export const AppointmentService = {
     bookAppointment,
@@ -457,4 +542,4 @@ export const AppointmentService = {
     bookAppointmentWithPayLater,
     initiatePayment,
     cancelUnpaidAppointments,
-}
+};

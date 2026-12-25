@@ -7,6 +7,7 @@ import { IndexRoutes } from "./app/routes";
 import { envVars } from "./app/config/env";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./app/lib/auth";
+import { PaymentController } from "./app/modules/payment/payment.controller";
 import path from "path";
 import qs from "qs";
 
@@ -22,10 +23,11 @@ const allowedOrigins = [
     envVars.PROD_APP_URL,
 ].filter(Boolean);
 
-app.post("/webhook", express.raw({ type: "application/json" }), async (req: Request, res: Response) => {
-    console.log("Webhook received:", req.body)
-    res.status(200).json({ received: true })
-})
+app.post(
+    "/webhook",
+    express.raw({ type: "application/json" }),
+    PaymentController.handleStripeWebhookEvent
+);
 
 app.use(
     cors({

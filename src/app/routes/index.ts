@@ -13,6 +13,7 @@ import { AuthRoutes } from "../modules/auth/auth.route";
 import { SpecialtyRoutes } from "../modules/specialty/specialty.route";
 import { DoctorRoutes } from "../modules/doctor/doctor.route";
 import { DoctorScheduleRoutes } from "../modules/doctorSchedule/doctorSchedule.route";
+import { AppointmentRoutes } from "../modules/appointment/appointment.route";
 
 const router = Router()
 
@@ -21,6 +22,7 @@ router.use("/upload", UploadRoutes)
 router.use('/users', UserRoutes);
 router.use('/doctors', DoctorRoutes);
 router.use('/doctor-schedules', DoctorScheduleRoutes);
+router.use('/appointments', AppointmentRoutes);
 router.use('/dashboard', DashboardRoutes);
 router.use('/specialties', SpecialtyRoutes)
 router.use('/category', CategoryRoutes)
