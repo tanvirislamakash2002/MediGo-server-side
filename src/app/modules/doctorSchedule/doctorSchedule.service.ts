@@ -105,6 +105,7 @@ const getDoctorScheduleById = async (doctorId: string, scheduleId: string) => {
     return doctorSchedule;
 }
 
+
 const updateMyDoctorSchedule = async (user: IRequestUser, payload: IUpdateDoctorSchedulePayload) => {
     const doctorData = await prisma.doctor.findUniqueOrThrow({
         where: {
@@ -143,10 +144,29 @@ const updateMyDoctorSchedule = async (user: IRequestUser, payload: IUpdateDoctor
     return result;
 }
 
+const deleteMyDoctorSchedule = async (id: string, user: IRequestUser) => {
+    const doctorData = await prisma.doctor.findUniqueOrThrow({
+        where: {
+            email: user.email
+        }
+    });
+
+    await prisma.doctorSchedules.deleteMany({
+        where: {
+            isBooked: false,
+            doctorId: doctorData.id,
+            scheduleId: id
+        }
+    });
+}
+
+
+
 export const DoctorScheduleService = {
     createMyDoctorSchedule,
-    getMyDoctorSchedules,
     getAllDoctorSchedules,
     getDoctorScheduleById,
-    updateMyDoctorSchedule
+    updateMyDoctorSchedule,
+    deleteMyDoctorSchedule,
+    getMyDoctorSchedules
 }
