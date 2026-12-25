@@ -1,4 +1,4 @@
-import { DoctorSchedules, Prisma } from "../../../generated/prisma/client";
+import { DoctorSchedule, Prisma } from "../../../generated/prisma/client";
 import { IQueryParams } from "../../interfaces/query.interface";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
@@ -18,11 +18,11 @@ const createMyDoctorSchedule = async (user: IRequestUser, payload: ICreateDoctor
         scheduleId
     }))
 
-    await prisma.doctorSchedules.createMany({
+    await prisma.doctorSchedule.createMany({
         data: doctorScheduleData
     });
 
-    const result = await prisma.doctorSchedules.findMany({
+    const result = await prisma.doctorSchedule.findMany({
         where: {
             doctorId: doctorData.id,
             scheduleId: {
@@ -44,7 +44,7 @@ const getMyDoctorSchedules = async (user: IRequestUser, query: IQueryParams) => 
             email: user.email
         }
     });
-    const queryBuilder = new QueryBuilder<DoctorSchedules, Prisma.DoctorSchedulesWhereInput, Prisma.DoctorSchedulesInclude>(prisma.doctorSchedules,
+    const queryBuilder = new QueryBuilder<DoctorSchedule, Prisma.DoctorScheduleWhereInput, Prisma.DoctorScheduleInclude>(prisma.doctorSchedule,
         {
             doctorId: doctorData.id,
             ...query
@@ -73,7 +73,7 @@ const getMyDoctorSchedules = async (user: IRequestUser, query: IQueryParams) => 
 }
 
 const getAllDoctorSchedules = async (query: IQueryParams) => {
-    const queryBuilder = new QueryBuilder<DoctorSchedules, Prisma.DoctorSchedulesWhereInput, Prisma.DoctorSchedulesInclude>(prisma.doctorSchedules, query, {
+    const queryBuilder = new QueryBuilder<DoctorSchedule, Prisma.DoctorScheduleWhereInput, Prisma.DoctorScheduleInclude>(prisma.doctorSchedule, query, {
         filterableFields: doctorScheduleFilterableFields,
         searchableFields: doctorScheduleSearchableFields
     })
@@ -90,7 +90,7 @@ const getAllDoctorSchedules = async (query: IQueryParams) => {
 }
 
 const getDoctorScheduleById = async (doctorId: string, scheduleId: string) => {
-    const doctorSchedule = await prisma.doctorSchedules.findUnique({
+    const doctorSchedule = await prisma.doctorSchedule.findUnique({
         where: {
             doctorId_scheduleId: {
                 doctorId: doctorId,
@@ -119,7 +119,7 @@ const updateMyDoctorSchedule = async (user: IRequestUser, payload: IUpdateDoctor
 
     const result = await prisma.$transaction(async (tx) => {
 
-        await tx.doctorSchedules.deleteMany({
+        await tx.doctorSchedule.deleteMany({
             where: {
                 isBooked: false,
                 doctorId: doctorData.id,
@@ -134,7 +134,7 @@ const updateMyDoctorSchedule = async (user: IRequestUser, payload: IUpdateDoctor
             scheduleId
         }))
 
-        const result = await tx.doctorSchedules.createMany({
+        const result = await tx.doctorSchedule.createMany({
             data: doctorScheduleData
         });
 
@@ -151,7 +151,7 @@ const deleteMyDoctorSchedule = async (id: string, user: IRequestUser) => {
         }
     });
 
-    await prisma.doctorSchedules.deleteMany({
+    await prisma.doctorSchedule.deleteMany({
         where: {
             isBooked: false,
             doctorId: doctorData.id,

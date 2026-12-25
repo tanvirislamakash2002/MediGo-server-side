@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { Role } from "../../../generated/prisma/enums";
-import { checkAuth } from "../../middleware/checkAuth";
 import { DoctorScheduleController } from "./doctorSchedule.controller";
+import { checkAuth } from "../../middlewares/checkAuth";
 
 const router = Router();
 
