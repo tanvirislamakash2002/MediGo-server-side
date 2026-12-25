@@ -1,10 +1,11 @@
 export interface ICreateDoctorSchedulePayload {
-    scheduleIds : string[];
+    startDate: string; // YYYY-MM-DD
+    endDate: string;   // YYYY-MM-DD
+    startTime: string; // HH:mm
+    endTime: string;   // HH:mm
 }
 
 export interface IUpdateDoctorSchedulePayload {
-    scheduleIds :{
-        shouldDelete : boolean;
-        id : string;
-    }[]
+    startDateTime: string;
+    endDateTime: string;
 }

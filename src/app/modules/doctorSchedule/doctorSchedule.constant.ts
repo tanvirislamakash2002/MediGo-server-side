@@ -1,30 +1,35 @@
-import { Prisma } from "../../../generated/prisma/client"
+import { Prisma } from "../../../generated/prisma/client";
 
 export const doctorScheduleSearchableFields = [
-    'id',
-    'doctorId',
-    'scheduleId',
-]
+    "doctor.name",
+    "doctor.email",
+];
 
 export const doctorScheduleFilterableFields = [
-    'id',
-    'doctorId',
-    'scheduleId',
-    'createdAt',
-    'updatedAt',
-    'isBooked',
-    'schedule.startDateTime',
-    'schedule.endDateTime',
-]
+    "id",
+    "doctorId",
+    "isBooked",
+    "startDateTime",
+    "endDateTime",
+    "createdAt",
+    "updatedAt",
+];
 
-export const doctorScheduleIncludeConfig : Partial<Record<keyof Prisma.DoctorSchedulesInclude, Prisma.DoctorSchedulesInclude[keyof Prisma.DoctorSchedulesInclude]>> ={
+export const doctorScheduleIncludeConfig: Partial<
+    Record<
+        keyof Prisma.DoctorScheduleInclude,
+        Prisma.DoctorScheduleInclude[keyof Prisma.DoctorScheduleInclude]
+    >
+> = {
     doctor: {
         include: {
             user: true,
-            appointments: true,
-            specialties: true,
-        }
+            specialties: {
+                include: {
+                    specialty: true,
+                },
+            },
+        },
     },
-    schedule: true
-
-}
+    appointments: true,
+};
