@@ -14,6 +14,7 @@ import {
     ICreateDoctorSchedulePayload,
     IUpdateDoctorSchedulePayload,
 } from "./doctorSchedule.interface";
+import { parseTimeParts, parseUtcDateParts } from "./doctorSchedule.utils";
 
 const getAuthenticatedDoctor = async (user: IRequestUser) => {
     const doctor = await prisma.doctor.findFirst({
@@ -28,16 +29,6 @@ const getAuthenticatedDoctor = async (user: IRequestUser) => {
     }
 
     return doctor;
-};
-
-const parseUtcDateParts = (dateStr: string): [number, number, number] => {
-    const [yearStr, monthStr, dayStr] = dateStr.split("-");
-    return [Number(yearStr), Number(monthStr), Number(dayStr)];
-};
-
-const parseTimeParts = (timeStr: string): [number, number] => {
-    const [hourStr, minuteStr] = timeStr.split(":");
-    return [Number(hourStr), Number(minuteStr)];
 };
 
 const createMyDoctorSchedule = async (

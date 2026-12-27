@@ -3,12 +3,12 @@ import { StatusCodes } from "http-status-codes";
 import { Appointment, Prisma } from "../../../generated/prisma/client";
 import { AppointmentStatus, PaymentStatus, Role } from "../../../generated/prisma/enums";
 import { envVars } from "../../config/env";
-import { stripe } from "../../config/stripe.config";
 import AppError from "../../errorHelpers/AppError";
 import { IQueryParams } from "../../interfaces/query.interface";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
 import { QueryBuilder } from "../../utils/QueryBuilder";
+import { createStripeCheckoutSession } from "../payment/payment.utils";
 import {
     IBookAppointmentPayload,
     IChangeAppointmentStatusPayload,
@@ -44,16 +44,15 @@ const getDoctorByUser = async (user: IRequestUser) => {
     return doctor;
 };
 
-const createStripeCheckoutSession = async (params: {
+const createAppointmentCheckoutSession = async (params: {
     appointmentId: string;
     paymentId: string;
     doctorName: string;
     amount: number;
     currency: string;
 }) => {
-    return await stripe.checkout.sessions.create({
-        mode: "payment",
-        line_items: [
+    return await createStripeCheckoutSession({
+        lineItems: [
             {
                 price_data: {
                     currency: params.currency,
@@ -66,17 +65,12 @@ const createStripeCheckoutSession = async (params: {
             },
         ],
         metadata: {
+            paymentType: "APPOINTMENT",
             appointmentId: params.appointmentId,
             paymentId: params.paymentId,
         },
-        payment_intent_data: {
-            metadata: {
-                appointmentId: params.appointmentId,
-                paymentId: params.paymentId,
-            },
-        },
-        success_url: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success?appointment_id=${params.appointmentId}&payment_id=${params.paymentId}`,
-        cancel_url: `${envVars.FRONTEND_URL}/dashboard/appointments?error=payment_cancelled`,
+        successUrl: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success?appointment_id=${params.appointmentId}&payment_id=${params.paymentId}`,
+        cancelUrl: `${envVars.FRONTEND_URL}/dashboard/appointments?error=payment_cancelled`,
     });
 };
 
@@ -178,7 +172,7 @@ const bookAppointment = async (payload: IBookAppointmentPayload, user: IRequestU
     );
 
     try {
-        const session = await createStripeCheckoutSession({
+        const session = await createAppointmentCheckoutSession({
             appointmentId: appointmentData.id,
             paymentId: paymentData.id,
             doctorName: doctorData.name,
@@ -459,7 +453,7 @@ const initiatePayment = async (appointmentId: string, user: IRequestUser) => {
         throw new AppError(StatusCodes.BAD_REQUEST, "Appointment is canceled");
     }
 
-    const session = await createStripeCheckoutSession({
+    const session = await createAppointmentCheckoutSession({
         appointmentId: appointmentData.id,
         paymentId: appointmentData.appointmentPayment.id,
         doctorName: appointmentData.doctor.name,

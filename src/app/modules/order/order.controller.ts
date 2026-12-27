@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { GetMyOrdersParams, orderService } from "./order.service";
 import paginationSortingHelper from "../../helpers/paginationSortingHelper";
-import { OrderStatus } from "../../../generated/prisma/enums";
+import { OrderStatus, PaymentMethod } from "../../../generated/prisma/enums";
 
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -20,7 +20,8 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             promoCode,
             discountAmount,
             discountCode,
-            prescriptionUrls
+            prescriptionUrls,
+            paymentMethod
         } = req.body;
 
         // Validate required fields
@@ -52,6 +53,17 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             });
         }
 
+        if (
+            paymentMethod !== undefined &&
+            paymentMethod !== PaymentMethod.STRIPE &&
+            paymentMethod !== PaymentMethod.CASH_ON_DELIVERY
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment method. Must be STRIPE or CASH_ON_DELIVERY"
+            });
+        }
+
         const orderData = {
             customerId: user.id,
             items,
@@ -60,7 +72,8 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
             promoCode: promoCode || null,
             discountAmount: discountAmount || 0,
             discountCode: discountCode || null,
-            prescriptionUrls: prescriptionUrls || []
+            prescriptionUrls: prescriptionUrls || [],
+            paymentMethod: paymentMethod || PaymentMethod.CASH_ON_DELIVERY
         };
 
         const result = await orderService.createOrder(orderData);
@@ -545,9 +558,45 @@ const adminCancelOrder = async (req: Request, res: Response, next: NextFunction)
     }
 };
 
+const initiateOrderPayment = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const user = req.user;
+        const { orderId } = req.params;
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+
+        if (!orderId) {
+            return res.status(400).json({
+                success: false,
+                message: "Order ID is required"
+            });
+        }
+
+        const result = await orderService.initiateOrderPayment(orderId as string, user.id);
+
+        if (result.success) {
+            return res.status(200).json(result);
+        }
+
+        const errorMessage = result.message || "Failed to initiate payment";
+        if (errorMessage.includes("not found")) {
+            return res.status(404).json(result);
+        }
+        return res.status(400).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 // Add to exports
 export const orderController = {
     createOrder,
+    initiateOrderPayment,
     getMyOrders,
     getOrderById,
     getSellerOrders,

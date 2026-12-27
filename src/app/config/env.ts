@@ -18,8 +18,10 @@ interface EnvConfig {
     BETTER_AUTH_URL: string;
     PROD_APP_URL: string;
     APP_URL: string;
-    STRIPE_SECRET_KEY: string;
-    STRIPE_WEBHOOK_SECRET: string;
+    STRIPE:{
+        STRIPE_SECRET_KEY: string;
+        STRIPE_WEBHOOK_SECRET: string;
+    }
     APP_USER: string;
     APP_PASSWORD: string;
     GOOGLE_CLIENT_ID: string;
@@ -106,8 +108,10 @@ const loadEnvVariables = (): EnvConfig => {
         BETTER_AUTH_URL: process.env.BETTER_AUTH_URL as string,
         PROD_APP_URL: process.env.PROD_APP_URL as string,
         APP_URL: process.env.APP_URL as string,
-        STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
-        STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string,
+        STRIPE:{
+            STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
+            STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string
+        }
         APP_USER: process.env.APP_USER as string,
         APP_PASSWORD: process.env.APP_PASSWORD as string,
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,

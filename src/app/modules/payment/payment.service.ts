@@ -2,15 +2,287 @@ import Stripe from "stripe";
 import { Prisma } from "../../../generated/prisma/client";
 import { AppointmentStatus, PaymentStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { PaymentType } from "./payment.interface";
 
-const handleStripeWebhookEvent = async (event: Stripe.Event) => {
-    const existingPayment = await prisma.appointmentPayment.findFirst({
-        where: {
-            stripeEventId: event.id,
-        },
+const resolvePaymentType = (metadata?: Stripe.Metadata | null): PaymentType | null => {
+    if (metadata?.paymentType === "APPOINTMENT" || metadata?.paymentType === "ORDER") {
+        return metadata.paymentType;
+    }
+    if (metadata?.appointmentId) {
+        return "APPOINTMENT";
+    }
+    if (metadata?.orderId) {
+        return "ORDER";
+    }
+    return null;
+};
+
+const handleAppointmentCheckoutCompleted = async (
+    event: Stripe.Event,
+    session: Stripe.Checkout.Session
+) => {
+    const appointmentId = session.metadata?.appointmentId;
+    const paymentId = session.metadata?.paymentId;
+
+    if (!appointmentId || !paymentId) {
+        console.error("Missing appointmentId or paymentId in session metadata");
+        return { message: "Missing appointmentId or paymentId in session metadata" };
+    }
+
+    const appointment = await prisma.appointment.findUnique({
+        where: { id: appointmentId },
     });
 
-    if (existingPayment) {
+    if (!appointment) {
+        console.error(`Appointment with id ${appointmentId} not found`);
+        return { message: `Appointment with id ${appointmentId} not found` };
+    }
+
+    const isPaid = session.payment_status === "paid";
+
+    await prisma.$transaction(async (tx) => {
+        await tx.appointment.update({
+            where: { id: appointmentId },
+            data: {
+                paymentStatus: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
+            },
+        });
+
+        await tx.appointmentPayment.update({
+            where: { id: paymentId },
+            data: {
+                stripeEventId: event.id,
+                stripeSessionId: session.id,
+                status: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
+                paidAt: isPaid ? new Date() : null,
+                paymentGatewayData: session as unknown as Prisma.InputJsonValue,
+            },
+        });
+    });
+
+    console.log(
+        `Processed checkout.session.completed for appointment ${appointmentId} and payment ${paymentId}`
+    );
+    return null;
+};
+
+const handleOrderCheckoutCompleted = async (
+    event: Stripe.Event,
+    session: Stripe.Checkout.Session
+) => {
+    const orderId = session.metadata?.orderId;
+    const paymentId = session.metadata?.paymentId;
+
+    if (!orderId || !paymentId) {
+        console.error("Missing orderId or paymentId in session metadata");
+        return { message: "Missing orderId or paymentId in session metadata" };
+    }
+
+    const order = await prisma.order.findUnique({
+        where: { id: orderId },
+    });
+
+    if (!order) {
+        console.error(`Order with id ${orderId} not found`);
+        return { message: `Order with id ${orderId} not found` };
+    }
+
+    const isPaid = session.payment_status === "paid";
+
+    await prisma.$transaction(async (tx) => {
+        await tx.order.update({
+            where: { id: orderId },
+            data: {
+                paymentStatus: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
+            },
+        });
+
+        await tx.orderPayment.update({
+            where: { id: paymentId },
+            data: {
+                stripeEventId: event.id,
+                stripeSessionId: session.id,
+                status: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
+                paidAt: isPaid ? new Date() : null,
+                paymentGatewayData: session as unknown as Prisma.InputJsonValue,
+            },
+        });
+    });
+
+    console.log(
+        `Processed checkout.session.completed for order ${orderId} and payment ${paymentId}`
+    );
+    return null;
+};
+
+const handleAppointmentSessionExpired = async (
+    event: Stripe.Event,
+    session: Stripe.Checkout.Session
+) => {
+    const appointmentId = session.metadata?.appointmentId;
+    const paymentId = session.metadata?.paymentId;
+
+    if (!appointmentId || !paymentId) {
+        return;
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.appointmentPayment.updateMany({
+            where: {
+                id: paymentId,
+                status: PaymentStatus.UNPAID,
+            },
+            data: {
+                stripeEventId: event.id,
+                stripeSessionId: session.id,
+                status: PaymentStatus.FAILED,
+                paymentGatewayData: session as unknown as Prisma.InputJsonValue,
+            },
+        });
+
+        const appointment = await tx.appointment.findUnique({
+            where: { id: appointmentId },
+        });
+
+        if (
+            appointment &&
+            appointment.paymentStatus === PaymentStatus.UNPAID &&
+            appointment.status === AppointmentStatus.SCHEDULED
+        ) {
+            await tx.appointment.update({
+                where: { id: appointmentId },
+                data: {
+                    paymentStatus: PaymentStatus.FAILED,
+                    status: AppointmentStatus.CANCELED,
+                    cancellationReason: "Checkout session expired",
+                },
+            });
+
+            await tx.doctorSchedule.update({
+                where: { id: appointment.doctorScheduleId },
+                data: { isBooked: false },
+            });
+        }
+    });
+};
+
+const handleOrderSessionExpired = async (
+    event: Stripe.Event,
+    session: Stripe.Checkout.Session
+) => {
+    const orderId = session.metadata?.orderId;
+    const paymentId = session.metadata?.paymentId;
+
+    if (!orderId || !paymentId) {
+        return;
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.orderPayment.updateMany({
+            where: {
+                id: paymentId,
+                status: PaymentStatus.UNPAID,
+            },
+            data: {
+                stripeEventId: event.id,
+                stripeSessionId: session.id,
+                status: PaymentStatus.FAILED,
+                paymentGatewayData: session as unknown as Prisma.InputJsonValue,
+            },
+        });
+
+        await tx.order.updateMany({
+            where: {
+                id: orderId,
+                paymentStatus: PaymentStatus.UNPAID,
+            },
+            data: {
+                paymentStatus: PaymentStatus.FAILED,
+            },
+        });
+    });
+};
+
+const handlePaymentIntentFailed = async (
+    event: Stripe.Event,
+    paymentIntent: Stripe.PaymentIntent
+) => {
+    const paymentType = resolvePaymentType(paymentIntent.metadata);
+    const paymentId = paymentIntent.metadata?.paymentId;
+
+    if (!paymentType || !paymentId) {
+        return;
+    }
+
+    if (paymentType === "APPOINTMENT") {
+        const appointmentId = paymentIntent.metadata?.appointmentId;
+        if (!appointmentId) return;
+
+        await prisma.$transaction(async (tx) => {
+            await tx.appointmentPayment.updateMany({
+                where: {
+                    id: paymentId,
+                    status: PaymentStatus.UNPAID,
+                },
+                data: {
+                    stripeEventId: event.id,
+                    status: PaymentStatus.FAILED,
+                    paymentGatewayData: paymentIntent as unknown as Prisma.InputJsonValue,
+                },
+            });
+
+            await tx.appointment.updateMany({
+                where: {
+                    id: appointmentId,
+                    paymentStatus: PaymentStatus.UNPAID,
+                },
+                data: {
+                    paymentStatus: PaymentStatus.FAILED,
+                },
+            });
+        });
+        return;
+    }
+
+    const orderId = paymentIntent.metadata?.orderId;
+    if (!orderId) return;
+
+    await prisma.$transaction(async (tx) => {
+        await tx.orderPayment.updateMany({
+            where: {
+                id: paymentId,
+                status: PaymentStatus.UNPAID,
+            },
+            data: {
+                stripeEventId: event.id,
+                status: PaymentStatus.FAILED,
+                paymentGatewayData: paymentIntent as unknown as Prisma.InputJsonValue,
+            },
+        });
+
+        await tx.order.updateMany({
+            where: {
+                id: orderId,
+                paymentStatus: PaymentStatus.UNPAID,
+            },
+            data: {
+                paymentStatus: PaymentStatus.FAILED,
+            },
+        });
+    });
+};
+
+const handleStripeWebhookEvent = async (event: Stripe.Event) => {
+    const [existingAppointmentPayment, existingOrderPayment] = await Promise.all([
+        prisma.appointmentPayment.findFirst({
+            where: { stripeEventId: event.id },
+        }),
+        prisma.orderPayment.findFirst({
+            where: { stripeEventId: event.id },
+        }),
+    ]);
+
+    if (existingAppointmentPayment || existingOrderPayment) {
         console.log(`Event ${event.id} already processed. Skipping.`);
         return { message: `Event ${event.id} already processed. Skipping` };
     }
@@ -18,95 +290,29 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
     switch (event.type) {
         case "checkout.session.completed": {
             const session = event.data.object as Stripe.Checkout.Session;
-            const appointmentId = session.metadata?.appointmentId;
-            const paymentId = session.metadata?.paymentId;
+            const paymentType = resolvePaymentType(session.metadata);
 
-            if (!appointmentId || !paymentId) {
-                console.error("Missing appointmentId or paymentId in session metadata");
-                return { message: "Missing appointmentId or paymentId in session metadata" };
+            if (paymentType === "APPOINTMENT") {
+                const earlyReturn = await handleAppointmentCheckoutCompleted(event, session);
+                if (earlyReturn) return earlyReturn;
+            } else if (paymentType === "ORDER") {
+                const earlyReturn = await handleOrderCheckoutCompleted(event, session);
+                if (earlyReturn) return earlyReturn;
+            } else {
+                console.error("Missing paymentType/target ID in checkout session metadata");
+                return { message: "Missing paymentType/target ID in session metadata" };
             }
-
-            const appointment = await prisma.appointment.findUnique({
-                where: { id: appointmentId },
-            });
-
-            if (!appointment) {
-                console.error(`Appointment with id ${appointmentId} not found`);
-                return { message: `Appointment with id ${appointmentId} not found` };
-            }
-
-            const isPaid = session.payment_status === "paid";
-
-            await prisma.$transaction(async (tx) => {
-                await tx.appointment.update({
-                    where: { id: appointmentId },
-                    data: {
-                        paymentStatus: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
-                    },
-                });
-
-                await tx.appointmentPayment.update({
-                    where: { id: paymentId },
-                    data: {
-                        stripeEventId: event.id,
-                        stripeSessionId: session.id,
-                        status: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
-                        paidAt: isPaid ? new Date() : null,
-                        paymentGatewayData: session as unknown as Prisma.InputJsonValue,
-                    },
-                });
-            });
-
-            console.log(
-                `Processed checkout.session.completed for appointment ${appointmentId} and payment ${paymentId}`
-            );
             break;
         }
 
         case "checkout.session.expired": {
             const session = event.data.object as Stripe.Checkout.Session;
-            const appointmentId = session.metadata?.appointmentId;
-            const paymentId = session.metadata?.paymentId;
+            const paymentType = resolvePaymentType(session.metadata);
 
-            if (appointmentId && paymentId) {
-                await prisma.$transaction(async (tx) => {
-                    await tx.appointmentPayment.updateMany({
-                        where: {
-                            id: paymentId,
-                            status: PaymentStatus.UNPAID,
-                        },
-                        data: {
-                            stripeEventId: event.id,
-                            stripeSessionId: session.id,
-                            status: PaymentStatus.FAILED,
-                            paymentGatewayData: session as unknown as Prisma.InputJsonValue,
-                        },
-                    });
-
-                    const appointment = await tx.appointment.findUnique({
-                        where: { id: appointmentId },
-                    });
-
-                    if (
-                        appointment &&
-                        appointment.paymentStatus === PaymentStatus.UNPAID &&
-                        appointment.status === AppointmentStatus.SCHEDULED
-                    ) {
-                        await tx.appointment.update({
-                            where: { id: appointmentId },
-                            data: {
-                                paymentStatus: PaymentStatus.FAILED,
-                                status: AppointmentStatus.CANCELED,
-                                cancellationReason: "Checkout session expired",
-                            },
-                        });
-
-                        await tx.doctorSchedule.update({
-                            where: { id: appointment.doctorScheduleId },
-                            data: { isBooked: false },
-                        });
-                    }
-                });
+            if (paymentType === "APPOINTMENT") {
+                await handleAppointmentSessionExpired(event, session);
+            } else if (paymentType === "ORDER") {
+                await handleOrderSessionExpired(event, session);
             }
 
             console.log(`Checkout session ${session.id} expired.`);
@@ -115,35 +321,7 @@ const handleStripeWebhookEvent = async (event: Stripe.Event) => {
 
         case "payment_intent.payment_failed": {
             const paymentIntent = event.data.object as Stripe.PaymentIntent;
-            const appointmentId = paymentIntent.metadata?.appointmentId;
-            const paymentId = paymentIntent.metadata?.paymentId;
-
-            if (appointmentId && paymentId) {
-                await prisma.$transaction(async (tx) => {
-                    await tx.appointmentPayment.updateMany({
-                        where: {
-                            id: paymentId,
-                            status: PaymentStatus.UNPAID,
-                        },
-                        data: {
-                            stripeEventId: event.id,
-                            status: PaymentStatus.FAILED,
-                            paymentGatewayData: paymentIntent as unknown as Prisma.InputJsonValue,
-                        },
-                    });
-
-                    await tx.appointment.updateMany({
-                        where: {
-                            id: appointmentId,
-                            paymentStatus: PaymentStatus.UNPAID,
-                        },
-                        data: {
-                            paymentStatus: PaymentStatus.FAILED,
-                        },
-                    });
-                });
-            }
-
+            await handlePaymentIntentFailed(event, paymentIntent);
             console.log(`Payment intent ${paymentIntent.id} failed.`);
             break;
         }

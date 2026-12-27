@@ -1,6 +1,9 @@
+import { randomUUID } from "crypto";
 import { Prisma } from "../../../generated/prisma/client";
-import { OrderStatus } from "../../../generated/prisma/enums";
+import { OrderStatus, PaymentMethod, PaymentStatus } from "../../../generated/prisma/enums";
+import { envVars } from "../../config/env";
 import { prisma } from "../../lib/prisma";
+import { createStripeCheckoutSession } from "../payment/payment.utils";
 
 
 export interface CreateOrderInput {
@@ -24,6 +27,7 @@ export interface CreateOrderInput {
     discountAmount?: number;
     discountCode?: string;
     prescriptionUrls?: string[];
+    paymentMethod?: PaymentMethod;
 }
 
 export interface GetMyOrdersParams {
@@ -42,9 +46,47 @@ export interface GetMyOrdersParams {
     sortOrder: string;
 }
 
+const createOrderCheckoutSession = async (params: {
+    orderId: string;
+    paymentId: string;
+    amount: number;
+    currency: string;
+    customerEmail?: string;
+}) => {
+    return await createStripeCheckoutSession({
+        lineItems: [
+            {
+                price_data: {
+                    currency: params.currency,
+                    product_data: {
+                        name: `MediGo Order #${params.orderId.slice(0, 8)}`,
+                    },
+                    unit_amount: Math.round(params.amount * 100),
+                },
+                quantity: 1,
+            },
+        ],
+        metadata: {
+            paymentType: "ORDER",
+            orderId: params.orderId,
+            paymentId: params.paymentId,
+        },
+        successUrl: `${envVars.FRONTEND_URL}/dashboard/payment/payment-success?order_id=${params.orderId}&payment_id=${params.paymentId}`,
+        cancelUrl: `${envVars.FRONTEND_URL}/dashboard/orders?error=payment_cancelled`,
+        ...(params.customerEmail ? { customerEmail: params.customerEmail } : {}),
+    });
+};
+
 const createOrder = async (data: CreateOrderInput) => {
     try {
-        const { customerId, shippingAddress, items, discountAmount, prescriptionUrls } = data;
+        const {
+            customerId,
+            shippingAddress,
+            items,
+            discountAmount,
+            prescriptionUrls,
+            paymentMethod = PaymentMethod.CASH_ON_DELIVERY,
+        } = data;
         // Validate required data
         if (!customerId) {
             return {
@@ -145,16 +187,30 @@ const createOrder = async (data: CreateOrderInput) => {
             // Format shipping address as string
             const shippingAddressString = `${shippingAddress.addressLine1}${shippingAddress.addressLine2 ? ', ' + shippingAddress.addressLine2 : ''}, ${shippingAddress.city}, ${shippingAddress.postalCode}`;
 
-            // Create order
+            // Create order + initial OrderPayment record
             const order = await tx.order.create({
                 data: {
                     customerId,
                     totalAmount: finalTotalAmount,
                     shippingAddress: shippingAddressString,
                     phone: shippingAddress.phone,
-                    orderItems: { create: orderItems }
+                    paymentStatus: PaymentStatus.UNPAID,
+                    orderItems: { create: orderItems },
+                    orderPayment: {
+                        create: {
+                            amount: finalTotalAmount,
+                            currency: "usd",
+                            paymentMethod,
+                            transactionId: randomUUID(),
+                            status: PaymentStatus.UNPAID,
+                        },
+                    },
                 },
-                include: { orderItems: { include: { medicine: true } } }
+                include: {
+                    orderItems: { include: { medicine: true } },
+                    orderPayment: true,
+                    customer: { select: { email: true } },
+                },
             });
             if (prescriptionUrls && prescriptionUrls.length > 0) {
 
@@ -189,7 +245,63 @@ const createOrder = async (data: CreateOrderInput) => {
             timeout: 15000
         });
 
-        return result;
+        if (
+            !result.success ||
+            !("data" in result) ||
+            !result.data ||
+            paymentMethod !== PaymentMethod.STRIPE ||
+            !("orderPayment" in result.data) ||
+            !result.data.orderPayment ||
+            result.data.totalAmount <= 0
+        ) {
+            return result;
+        }
+
+        const createdOrder = result.data;
+        const orderPayment = createdOrder.orderPayment!;
+
+        try {
+            const session = await createOrderCheckoutSession({
+                orderId: createdOrder.id,
+                paymentId: orderPayment.id,
+                amount: createdOrder.totalAmount,
+                currency: orderPayment.currency,
+                ...(createdOrder.customer?.email
+                    ? { customerEmail: createdOrder.customer.email }
+                    : {}),
+            });
+
+            const updatedPayment = await prisma.orderPayment.update({
+                where: { id: orderPayment.id },
+                data: { stripeSessionId: session.id },
+            });
+
+            return {
+                success: true,
+                data: {
+                    ...createdOrder,
+                    orderPayment: updatedPayment,
+                    paymentUrl: session.url,
+                },
+            };
+        } catch (stripeError) {
+            console.error("Create Stripe session for order error:", stripeError);
+            // Roll back order & restore stock if Stripe checkout creation fails
+            await prisma.$transaction(async (tx) => {
+                for (const item of createdOrder.orderItems) {
+                    await tx.medicine.update({
+                        where: { id: item.medicineId },
+                        data: { stock: { increment: item.quantity } },
+                    });
+                }
+                await tx.order.delete({ where: { id: createdOrder.id } });
+            });
+
+            return {
+                success: false,
+                message: "Failed to initiate Stripe payment for order. Please try again.",
+            };
+        }
     } catch (error) {
         console.error("Create order error:", error);
         return {
@@ -1385,6 +1497,109 @@ const adminUpdateOrderStatus = async (orderId: string, status: string, reason?: 
     }
 };
 
+const initiateOrderPayment = async (orderId: string, customerId: string) => {
+    try {
+        if (!orderId || !customerId) {
+            return {
+                success: false,
+                message: "Order ID and Customer ID are required",
+            };
+        }
+
+        const order = await prisma.order.findFirst({
+            where: {
+                id: orderId,
+                customerId,
+            },
+            include: {
+                orderItems: true,
+                orderPayment: true,
+                customer: {
+                    select: { email: true },
+                },
+            },
+        });
+
+        if (!order) {
+            return {
+                success: false,
+                message: "Order not found",
+            };
+        }
+
+        if (order.paymentStatus === PaymentStatus.PAID || order.orderPayment?.status === PaymentStatus.PAID) {
+            return {
+                success: false,
+                message: "Payment already completed for this order",
+            };
+        }
+
+        const isAllCancelled =
+            order.orderItems.length > 0 &&
+            order.orderItems.every((item) => item.status === OrderStatus.CANCELLED);
+
+        if (isAllCancelled) {
+            return {
+                success: false,
+                message: "Cannot pay for a cancelled order",
+            };
+        }
+
+        if (order.totalAmount <= 0) {
+            return {
+                success: false,
+                message: "Order total amount must be greater than 0",
+            };
+        }
+
+        const orderPayment =
+            order.orderPayment && order.orderPayment.paymentMethod === PaymentMethod.STRIPE
+                ? order.orderPayment
+                : await prisma.orderPayment.upsert({
+                      where: { orderId: order.id },
+                      create: {
+                          orderId: order.id,
+                          amount: order.totalAmount,
+                          currency: "usd",
+                          paymentMethod: PaymentMethod.STRIPE,
+                          transactionId: randomUUID(),
+                          status: PaymentStatus.UNPAID,
+                      },
+                      update: {
+                          amount: order.totalAmount,
+                          paymentMethod: PaymentMethod.STRIPE,
+                          status: PaymentStatus.UNPAID,
+                      },
+                  });
+
+        const session = await createOrderCheckoutSession({
+            orderId: order.id,
+            paymentId: orderPayment.id,
+            amount: order.totalAmount,
+            currency: orderPayment.currency,
+            ...(order.customer?.email ? { customerEmail: order.customer.email } : {}),
+        });
+
+        await prisma.orderPayment.update({
+            where: { id: orderPayment.id },
+            data: { stripeSessionId: session.id },
+        });
+
+        return {
+            success: true,
+            data: {
+                paymentUrl: session.url,
+            },
+        };
+    } catch (error) {
+        console.error("Initiate order payment error:", error);
+        return {
+            success: false,
+            message: "Failed to initiate payment. Please try again.",
+        };
+    }
+};
+
 const adminCancelOrder = async (orderId: string, reason?: string, adminId?: string) => {
     return await adminUpdateOrderStatus(orderId, "CANCELLED", reason, adminId);
 };
@@ -1392,6 +1607,7 @@ const adminCancelOrder = async (orderId: string, reason?: string, adminId?: stri
 // Add to exports
 export const orderService = {
     createOrder,
+    initiateOrderPayment,
     getMyOrders,
     getOrderById,
     getSellerOrders,

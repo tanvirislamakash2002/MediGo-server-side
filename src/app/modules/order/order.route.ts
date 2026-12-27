@@ -24,6 +24,12 @@ router.post(
     orderController.createOrder
 );
 
+router.post(
+    '/:orderId/initiate-payment',
+    auth(Role.CUSTOMER),
+    orderController.initiateOrderPayment
+);
+
 // Seller routes
 router.get(
     '/seller/orders',
