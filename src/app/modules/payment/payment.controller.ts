@@ -8,7 +8,7 @@ import { PaymentService } from "./payment.service";
 
 const handleStripeWebhookEvent = catchAsync(async (req: Request, res: Response) => {
     const signature = req.headers["stripe-signature"] as string;
-    const webhookSecret = envVars.STRIPE_WEBHOOK_SECRET;
+    const webhookSecret = envVars.STRIPE.STRIPE_WEBHOOK_SECRET;
 
     if (!signature || !webhookSecret) {
         console.error("Missing Stripe signature or webhook secret");
