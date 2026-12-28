@@ -18,7 +18,7 @@ interface EnvConfig {
     BETTER_AUTH_URL: string;
     PROD_APP_URL: string;
     APP_URL: string;
-    STRIPE:{
+    STRIPE: {
         STRIPE_SECRET_KEY: string;
         STRIPE_WEBHOOK_SECRET: string;
     }
@@ -29,6 +29,9 @@ interface EnvConfig {
     GOOGLE_CALLBACK_URL: string;
     FRONTEND_URL: string;
     IMGBB_API_KEY: string;
+    SUPER_ADMIN_NAME: string;
+    SUPER_ADMIN_EMAIL: string;
+    SUPER_ADMIN_PASSWORD: string;
     ADMIN_NAME: string;
     ADMIN_EMAIL: string;
     ADMIN_PASSWORD: string;
@@ -73,6 +76,9 @@ const loadEnvVariables = (): EnvConfig => {
         'GOOGLE_CALLBACK_URL',
         'FRONTEND_URL',
         'IMGBB_API_KEY',
+        'SUPER_ADMIN_NAME',
+        'SUPER_ADMIN_EMAIL',
+        'SUPER_ADMIN_PASSWORD',
         'ADMIN_NAME',
         'ADMIN_EMAIL',
         'ADMIN_PASSWORD',
@@ -108,10 +114,10 @@ const loadEnvVariables = (): EnvConfig => {
         BETTER_AUTH_URL: process.env.BETTER_AUTH_URL as string,
         PROD_APP_URL: process.env.PROD_APP_URL as string,
         APP_URL: process.env.APP_URL as string,
-        STRIPE:{
+        STRIPE: {
             STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
             STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string
-        }
+        },
         APP_USER: process.env.APP_USER as string,
         APP_PASSWORD: process.env.APP_PASSWORD as string,
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
@@ -119,6 +125,9 @@ const loadEnvVariables = (): EnvConfig => {
         GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL as string,
         FRONTEND_URL: process.env.FRONTEND_URL as string,
         IMGBB_API_KEY: process.env.IMGBB_API_KEY as string,
+        SUPER_ADMIN_NAME: process.env.SUPER_ADMIN_NAME as string,
+        SUPER_ADMIN_EMAIL: process.env.SUPER_ADMIN_EMAIL as string,
+        SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD as string,
         ADMIN_NAME: process.env.ADMIN_NAME as string,
         ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,
         ADMIN_PASSWORD: process.env.ADMIN_PASSWORD as string,

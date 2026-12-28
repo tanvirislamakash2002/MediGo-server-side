@@ -33,6 +33,14 @@ export const auth = betterAuth({
                         }
                     })
 
+                    if (!user) {
+                        console.error(`User with email ${email} not found. Cannot send verification OTP.`)
+                    }
+
+                    if (user && user.role === Role.SUPER_ADMIN) {
+                        console.error(`User with email ${email} is a super admin. Skipping sending verification OTP.`)
+                    }
+
                     if (user && !user.emailVerified) {
                         await sendEmail({
                             to: email,
