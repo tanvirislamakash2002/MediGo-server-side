@@ -1,14 +1,14 @@
 import { BloodGroup, Gender } from "../../../generated/prisma/enums";
 
 
-export interface IUpdatePatientInfoPayload {
+export interface IUpdateCustomerInfoPayload {
     name?: string;
     profilePhoto?: string;
     contactNumber?: string;
     address?: string;
 }
 
-export interface IUpdatePatientHealthDataPayload {
+export interface IUpdateCustomerHealthDataPayload {
     gender: Gender;
     dateOfBirth: Date;
     bloodGroup: BloodGroup;
@@ -27,15 +27,15 @@ export interface IUpdatePatientHealthDataPayload {
     maritalStatus?: string;
 }
 
-export interface IUpdatePatientMedicalReportPayload {
+export interface IUpdateCustomerMedicalReportPayload {
     reportName?: string;
     reportLink?: string;
     shouldDelete?: boolean;
     reportId?: string;
 }
 
-export interface IUpdatePatientProfilePayload {
-    patientInfo?: IUpdatePatientInfoPayload;
-    patientHealthData?: IUpdatePatientHealthDataPayload;
-    medicalReports?: IUpdatePatientMedicalReportPayload[];
+export interface IUpdateCustomerProfilePayload {
+    customerInfo?: IUpdateCustomerInfoPayload;
+    customerHealthData?: IUpdateCustomerHealthDataPayload;
+    medicalReports?: IUpdateCustomerMedicalReportPayload[];
 }

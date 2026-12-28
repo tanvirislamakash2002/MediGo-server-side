@@ -1,40 +1,40 @@
 import { deleteFileFromCloudinary } from "../../config/cloudinary.config";
 import { IRequestUser } from "../../interfaces/requestUser.interface";
 import { prisma } from "../../lib/prisma";
-import { IUpdatePatientHealthDataPayload, IUpdatePatientProfilePayload } from "./patient.interface";
-import { convertToDateTime } from "./patient.utils";
+import { IUpdateCustomerHealthDataPayload, IUpdateCustomerProfilePayload } from "./customer.interface";
+import { convertToDateTime } from "./customer.utils";
 
-const updateMyProfile = async (user: IRequestUser, payload: IUpdatePatientProfilePayload) => {
+const updateMyProfile = async (user: IRequestUser, payload: IUpdateCustomerProfilePayload) => {
     // throw new Error("This is an intentional error to test Sentry integration in the backend.");
-    const patientData = await prisma.patient.findUniqueOrThrow({
+    const customerData = await prisma.customer.findUniqueOrThrow({
         where: {
             email: user.email
         },
         include: {
-            patientHealthData: true,
+            customerHealthData: true,
             medicalReports: true,
         }
     });
 
     await prisma.$transaction(async (tx) => {
-        if (payload.patientInfo) {
-            await tx.patient.update({
+        if (payload.customerInfo) {
+            await tx.customer.update({
                 where: {
-                    id: patientData.id
+                    id: customerData.id
                 },
                 data: {
-                    ...payload.patientInfo
+                    ...payload.customerInfo
                 }
             });
 
-            if (payload.patientInfo.name || payload.patientInfo.profilePhoto) {
+            if (payload.customerInfo.name || payload.customerInfo.profilePhoto) {
                 const userData = {
-                    name: payload.patientInfo.name ? payload.patientInfo.name : patientData.name,
-                    image: payload.patientInfo.profilePhoto ? payload.patientInfo.profilePhoto : patientData.profilePhoto,
+                    name: payload.customerInfo.name ? payload.customerInfo.name : customerData.name,
+                    image: payload.customerInfo.profilePhoto ? payload.customerInfo.profilePhoto : customerData.profilePhoto,
                 }
                 await tx.user.update({
                     where: {
-                        id: patientData.userId
+                        id: customerData.userId
                     },
                     data: {
                         ...userData
@@ -45,24 +45,24 @@ const updateMyProfile = async (user: IRequestUser, payload: IUpdatePatientProfil
 
         }
 
-        if (payload.patientHealthData) {
-            const healthDataToSave: IUpdatePatientHealthDataPayload = {
-                ...payload.patientHealthData,
+        if (payload.customerHealthData) {
+            const healthDataToSave: IUpdateCustomerHealthDataPayload = {
+                ...payload.customerHealthData,
             };
 
-            if (payload.patientHealthData.dateOfBirth) {
+            if (payload.customerHealthData.dateOfBirth) {
                 healthDataToSave.dateOfBirth = convertToDateTime(
                     typeof healthDataToSave.dateOfBirth === "string" ? healthDataToSave.dateOfBirth : undefined
                 ) as Date;
             }
 
-            await tx.patientHealthData.upsert({
+            await tx.customerHealthData.upsert({
                 where: {
-                    patientId: patientData.id
+                    customerId: customerData.id
                 },
                 update: healthDataToSave,
                 create: {
-                    patientId: patientData.id,
+                    customerId: customerData.id,
                     ...healthDataToSave
                 }
             })
@@ -83,7 +83,7 @@ const updateMyProfile = async (user: IRequestUser, payload: IUpdatePatientProfil
                 } else if (report.reportName && report.reportLink) {
                     await tx.medicalReport.create({
                         data: {
-                            patientId: patientData.id,
+                            customerId: customerData.id,
                             reportName: report.reportName,
                             reportLink: report.reportLink,
                         }
@@ -93,13 +93,13 @@ const updateMyProfile = async (user: IRequestUser, payload: IUpdatePatientProfil
         }
     });
 
-    const result = await prisma.patient.findUnique({
+    const result = await prisma.customer.findUnique({
         where: {
-            id: patientData.id
+            id: customerData.id
         },
         include: {
             user: true,
-            patientHealthData: true,
+            customerHealthData: true,
             medicalReports: true,
         }
     });
@@ -107,6 +107,6 @@ const updateMyProfile = async (user: IRequestUser, payload: IUpdatePatientProfil
     return result;
 };
 
-export const PatientService = {
+export const CustomerService = {
     updateMyProfile,
 }

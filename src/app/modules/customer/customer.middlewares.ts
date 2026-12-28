@@ -1,20 +1,20 @@
 import { NextFunction, Request, Response } from "express";
-import { IUpdatePatientInfoPayload, IUpdatePatientProfilePayload } from "./patient.interface";
+import { IUpdateCustomerInfoPayload, IUpdateCustomerProfilePayload } from "./customer.interface";
 
-export const updateMyPatientProfileMiddleware = (req: Request, res: Response, next: NextFunction) => {
+export const updateMyCustomerProfileMiddleware = (req: Request, res: Response, next: NextFunction) => {
     if (req.body.data) {
         req.body = JSON.parse(req.body.data)
     }
-    const payload: IUpdatePatientProfilePayload = req.body;
+    const payload: IUpdateCustomerProfilePayload = req.body;
 
 
     const files = req.files as { [fieldName: string]: Express.Multer.File[] | undefined };
 
     if (files?.profilePhoto?.[0]) {
-        if (!payload.patientInfo) {
-            payload.patientInfo = {} as IUpdatePatientInfoPayload;
+        if (!payload.customerInfo) {
+            payload.customerInfo = {} as IUpdateCustomerInfoPayload;
         }
-        payload.patientInfo.profilePhoto = files.profilePhoto[0].path;
+        payload.customerInfo.profilePhoto = files.profilePhoto[0].path;
     }
 
     if (files?.medicalReports && files?.medicalReports.length > 0) {
