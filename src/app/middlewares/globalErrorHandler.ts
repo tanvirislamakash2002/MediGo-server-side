@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { NextFunction, Request, Response } from "express";
-import status from "http-status";
 import z from "zod";
 import { Prisma } from "../../generated/prisma/client";
 import { envVars } from "../config/env";
@@ -9,6 +8,7 @@ import { handlePrismaClientKnownRequestError, handlePrismaClientUnknownError, ha
 import { handleZodError } from "../errorHelpers/handleZodError";
 import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
 import { deleteUploadedFilesFromGlobalErrorHandler } from "../utils/deleteUploadedFilesFromGlobalErrorHandler";
+import { StatusCodes } from "http-status-codes";
 
 
 
@@ -29,7 +29,7 @@ export const globalErrorHandler = async (err: any, req: Request, res: Response, 
     await deleteUploadedFilesFromGlobalErrorHandler(req);
 
     let errorSources: TErrorSources[] = []
-    let statusCode: number = status.INTERNAL_SERVER_ERROR;
+    let statusCode: number = StatusCodes.INTERNAL_SERVER_ERROR;
     let message: string = 'Internal Server Error';
     let stack: string | undefined = undefined;
 
@@ -100,7 +100,7 @@ export const globalErrorHandler = async (err: any, req: Request, res: Response, 
         ]
     }
     else if (err instanceof Error) {
-        statusCode = status.INTERNAL_SERVER_ERROR;
+        statusCode = StatusCodes.INTERNAL_SERVER_ERROR;
         message = err.message
         stack = err.stack;
         errorSources = [

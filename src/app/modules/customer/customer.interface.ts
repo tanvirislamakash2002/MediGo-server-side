@@ -1,29 +1,31 @@
 import { BloodGroup, Gender } from "../../../generated/prisma/enums";
 
-
 export interface IUpdateCustomerInfoPayload {
     name?: string;
     profilePhoto?: string;
     contactNumber?: string;
     address?: string;
+    emergencyContactName?: string;
+    emergencyContactPhone?: string;
 }
 
 export interface IUpdateCustomerHealthDataPayload {
-    gender: Gender;
-    dateOfBirth: Date;
-    bloodGroup: BloodGroup;
-    hasAllergies: boolean;
-    hasDiabetes: boolean;
-    height: string;
-    weight: string;
-    smokingStatus: boolean;
-    dietaryPreference?: string;
-    pregnancyStatus: boolean;
+    gender?: Gender;
+    dateOfBirth?: string;
+    bloodGroup?: BloodGroup;
+    hasAllergies?: boolean;
+    allergies?: string;
+    hasDiabetes?: boolean;
+    height?: string;
+    weight?: string;
+    smokingStatus?: boolean;
+    dietaryPreferences?: string;
+    pregnancyStatus?: boolean;
     mentalHealthHistory?: string;
     immunizationStatus?: string;
-    hasPastSurgeries: boolean;
-    recentAnxiety: boolean;
-    recentDepression: boolean;
+    hasPastSurgeries?: boolean;
+    recentAnxiety?: boolean;
+    recentDepression?: boolean;
     maritalStatus?: string;
 }
 
