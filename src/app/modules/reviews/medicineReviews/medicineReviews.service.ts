@@ -1,18 +1,13 @@
-import { Prisma } from "../../../generated/prisma/client";
-import { ReviewStatus } from "../../../generated/prisma/enums";
-import { prisma } from "../../lib/prisma";
+import { Prisma } from "../../../../generated/prisma/client";
+import { ReviewStatus } from "../../../../generated/prisma/enums";
+import { prisma } from "../../../lib/prisma";
+import { CreateOrderReviewsInput } from "./medicineReviews.interface";
 
-interface CreateReviewInput {
-    customerId: string;
-    medicineId: string;
-    rating: number;
-    comment: string;
-}
 
-const createReview = async (data: CreateReviewInput) => {
+const createMedicineReviews = async (data: CreateOrderReviewsInput) => {
     try {
         // Check if user has already reviewed this medicine
-        const existingReview = await prisma.review.findUnique({
+        const existingReview = await prisma.medicineReviews.findUnique({
             where: {
                 customerId_medicineId: {
                     customerId: data.customerId,
@@ -48,7 +43,7 @@ const createReview = async (data: CreateReviewInput) => {
             };
         }
 
-        const review = await prisma.review.create({
+        const review = await prisma.medicineReviews.create({
             data: {
                 customerId: data.customerId,
                 medicineId: data.medicineId,
@@ -80,12 +75,12 @@ const createReview = async (data: CreateReviewInput) => {
     }
 };
 
-const getMyReviews = async (customerId: string, page: number = 1, limit: number = 10) => {
+const getMyMedicineReviews = async (customerId: string, page: number = 1, limit: number = 10) => {
     try {
         const skip = (page - 1) * limit;
 
         const [reviews, total] = await Promise.all([
-            prisma.review.findMany({
+            prisma.medicineReviews.findMany({
                 where: { customerId },
                 include: {
                     medicine: {
@@ -108,7 +103,7 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
                 skip,
                 take: limit
             }),
-            prisma.review.count({ where: { customerId } })
+            prisma.medicineReviews.count({ where: { customerId } })
         ]);
 
         const transformedReviews = reviews.map(review => ({
@@ -151,10 +146,10 @@ const getMyReviews = async (customerId: string, page: number = 1, limit: number 
     }
 };
 
-const updateReview = async (reviewId: string, customerId: string, rating: number, comment: string) => {
+const updateMedicineReviews = async (reviewId: string, customerId: string, rating: number, comment: string) => {
     try {
         // Verify review exists and belongs to the user
-        const existingReview = await prisma.review.findFirst({
+        const existingReview = await prisma.medicineReviews.findFirst({
             where: {
                 id: reviewId,
                 customerId
@@ -169,7 +164,7 @@ const updateReview = async (reviewId: string, customerId: string, rating: number
         }
 
         // Update the review
-        const updatedReview = await prisma.review.update({
+        const updatedReview = await prisma.medicineReviews.update({
             where: { id: reviewId },
             data: {
                 rating,
@@ -207,9 +202,9 @@ const updateReview = async (reviewId: string, customerId: string, rating: number
     }
 };
 
-const deleteReview = async (reviewId: string, customerId: string) => {
+const deleteMedicineReviews = async (reviewId: string, customerId: string) => {
     try {
-        const review = await prisma.review.findFirst({
+        const review = await prisma.medicineReviews.findFirst({
             where: {
                 id: reviewId,
                 customerId
@@ -223,7 +218,7 @@ const deleteReview = async (reviewId: string, customerId: string) => {
             };
         }
 
-        await prisma.review.delete({
+        await prisma.medicineReviews.delete({
             where: { id: reviewId }
         });
 
@@ -245,7 +240,7 @@ const getMedicineReviews = async (medicineId: string, page: number = 1, limit: n
         const skip = (page - 1) * limit;
 
         const [reviews, total] = await Promise.all([
-            prisma.review.findMany({
+            prisma.medicineReviews.findMany({
                 where: { medicineId },
                 include: {
                     customer: {
@@ -260,7 +255,7 @@ const getMedicineReviews = async (medicineId: string, page: number = 1, limit: n
                 skip,
                 take: limit
             }),
-            prisma.review.count({ where: { medicineId } })
+            prisma.medicineReviews.count({ where: { medicineId } })
         ]);
 
         return {
@@ -286,7 +281,7 @@ const getMedicineReviews = async (medicineId: string, page: number = 1, limit: n
 
 const getMedicineRating = async (medicineId: string) => {
     try {
-        const result = await prisma.review.aggregate({
+        const result = await prisma.medicineReviews.aggregate({
             where: { medicineId },
             _avg: { rating: true },
             _count: { rating: true }
@@ -313,9 +308,9 @@ const checkUserPurchased = async (userId: string, medicineId: string) => {
         const orderItem = await prisma.orderItem.findFirst({
             where: {
                 medicineId,
+                status: "DELIVERED",
                 order: {
                     customerId: userId,
-                    status: "DELIVERED"
                 }
             }
         });
@@ -327,9 +322,9 @@ const checkUserPurchased = async (userId: string, medicineId: string) => {
     }
 };
 
-const getUserReview = async (userId: string, medicineId: string) => {
+const getUserReviewsOfMedicine = async (userId: string, medicineId: string) => {
     try {
-        const review = await prisma.review.findFirst({
+        const review = await prisma.medicineReviews.findFirst({
             where: {
                 customerId: userId,
                 medicineId
@@ -346,7 +341,7 @@ const getUserReview = async (userId: string, medicineId: string) => {
 // Also add a function to get reviews with limit (for product page)
 const getRecentMedicineReviews = async (medicineId: string, limit: number = 5) => {
     try {
-        const reviews = await prisma.review.findMany({
+        const reviews = await prisma.medicineReviews.findMany({
             where: { medicineId },
             include: {
                 customer: {
@@ -370,7 +365,7 @@ const getRecentMedicineReviews = async (medicineId: string, limit: number = 5) =
 
 const getUserReviewsForOrder = async (customerId: string, medicineIds: string[]) => {
     try {
-        const reviews = await prisma.review.findMany({
+        const reviews = await prisma.medicineReviews.findMany({
             where: {
                 customerId,
                 medicineId: {
@@ -390,7 +385,7 @@ const getUserReviewsForOrder = async (customerId: string, medicineIds: string[])
         // Convert to object for easy lookup
         const reviewsMap: Record<string, {
             rating: number;
-            comment: string;
+            comment: string | null;
             createdAt: Date;
             status: ReviewStatus;
             suspendReason: string | null;
@@ -434,7 +429,7 @@ const getSellerReviews = async (
         const skip = (page - 1) * limit;
 
         // Build where conditions
-        const whereConditions: Prisma.ReviewWhereInput[] = [
+        const whereConditions: Prisma.MedicineReviewsWhereInput[] = [
             { medicine: { sellerId } }
         ];
 
@@ -476,7 +471,7 @@ const getSellerReviews = async (
         }
 
         // Build order by
-        let orderBy: Prisma.ReviewOrderByWithRelationInput = {};
+        let orderBy: Prisma.MedicineReviewsOrderByWithRelationInput = {};
         switch (sort) {
             case "oldest":
                 orderBy = { createdAt: "asc" };
@@ -493,7 +488,7 @@ const getSellerReviews = async (
 
         // Execute queries
         const [reviews, total] = await Promise.all([
-            prisma.review.findMany({
+            prisma.medicineReviews.findMany({
                 where: { AND: whereConditions },
                 include: {
                     customer: {
@@ -528,7 +523,7 @@ const getSellerReviews = async (
                 skip,
                 take: limit,
             }),
-            prisma.review.count({
+            prisma.medicineReviews.count({
                 where: { AND: whereConditions }
             })
         ]);
@@ -583,7 +578,7 @@ const getSellerReviews = async (
 const getSellerReviewStats = async (sellerId: string) => {
     try {
         // Get all reviews for seller's products
-        const reviews = await prisma.review.findMany({
+        const reviews = await prisma.medicineReviews.findMany({
             where: {
                 medicine: { sellerId }
             },
@@ -667,7 +662,7 @@ const getSellerReviewStats = async (sellerId: string) => {
 const respondToReview = async (reviewId: string, sellerId: string, responseText: string) => {
     try {
         // Verify the review belongs to a product owned by this seller
-        const review = await prisma.review.findFirst({
+        const review = await prisma.medicineReviews.findFirst({
             where: {
                 id: reviewId,
                 medicine: { sellerId }
@@ -731,7 +726,7 @@ const respondToReview = async (reviewId: string, sellerId: string, responseText:
 };
 
 //Get all reviews for admin with filters
-const getAllReviewsForAdmin = async (
+const getAllMedicineReviewsForAdmin = async (
     page: number = 1,
     limit: number = 20,
     status?: string,
@@ -746,7 +741,7 @@ const getAllReviewsForAdmin = async (
         const skip = (page - 1) * limit;
 
         // Build where conditions
-        const whereConditions: Prisma.ReviewWhereInput[] = [];
+        const whereConditions: Prisma.MedicineReviewsWhereInput[] = [];
 
         // Status filter
         if (status && status !== "all") {
@@ -785,7 +780,7 @@ const getAllReviewsForAdmin = async (
         }
 
         // Build order by
-        let orderBy: Prisma.ReviewOrderByWithRelationInput = {};
+        let orderBy: Prisma.MedicineReviewsOrderByWithRelationInput = {};
         switch (sort) {
             case "oldest":
                 orderBy = { createdAt: "asc" };
@@ -802,7 +797,7 @@ const getAllReviewsForAdmin = async (
 
         // First, get reviews with basic info
         const [reviews, total] = await Promise.all([
-            prisma.review.findMany({
+            prisma.medicineReviews.findMany({
                 where: { AND: whereConditions },
                 include: {
                     customer: {
@@ -841,7 +836,7 @@ const getAllReviewsForAdmin = async (
                 skip,
                 take: limit,
             }),
-            prisma.review.count({ where: { AND: whereConditions } })
+            prisma.medicineReviews.count({ where: { AND: whereConditions } })
         ]);
 
         // Get seller info for all unique sellerIds from Seller model
@@ -893,17 +888,17 @@ const getAllReviewsForAdmin = async (
         });
 
         // Calculate summary stats
-        const stats = await prisma.review.aggregate({
+        const stats = await prisma.medicineReviews.aggregate({
             _count: { id: true },
             _avg: { rating: true },
         });
 
-        const statusCounts = await prisma.review.groupBy({
+        const statusCounts = await prisma.medicineReviews.groupBy({
             by: ["status"],
             _count: { status: true },
         });
 
-        const ratingDistribution = await prisma.review.groupBy({
+        const ratingDistribution = await prisma.medicineReviews.groupBy({
             by: ["rating"],
             _count: { rating: true },
         });
@@ -954,23 +949,23 @@ const getAllReviewsForAdmin = async (
     }
 };
 
-const getAdminReviewStats = async () => {
+const getAdminMedicineReviewStats = async () => {
     try {
-        const totalReviews = await prisma.review.count();
+        const totalReviews = await prisma.medicineReviews.count();
 
-        const approvedCount = await prisma.review.count({
+        const approvedCount = await prisma.medicineReviews.count({
             where: { status: "APPROVED" }
         });
 
-        const suspendedCount = await prisma.review.count({
+        const suspendedCount = await prisma.medicineReviews.count({
             where: { status: "SUSPENDED" }
         });
 
-        const averageRating = await prisma.review.aggregate({
+        const averageRating = await prisma.medicineReviews.aggregate({
             _avg: { rating: true }
         });
 
-        const ratingDistribution = await prisma.review.groupBy({
+        const ratingDistribution = await prisma.medicineReviews.groupBy({
             by: ["rating"],
             _count: { rating: true }
         });
@@ -1002,7 +997,7 @@ const getAdminReviewStats = async () => {
 };
 
 // Update review status (approve/suspend)
-const updateReviewStatus = async (
+const updateMedicineReviewStatus = async (
     reviewId: string,
     status: string,
     suspendReason?: string,
@@ -1011,7 +1006,7 @@ const updateReviewStatus = async (
     void adminId;
     try {
         // Check if review exists
-        const existingReview = await prisma.review.findUnique({
+        const existingReview = await prisma.medicineReviews.findUnique({
             where: { id: reviewId },
             include: {
                 customer: true,
@@ -1040,7 +1035,7 @@ const updateReviewStatus = async (
         }
 
         // Build update data
-        const updateData: Prisma.ReviewUpdateInput = {
+        const updateData: Prisma.MedicineReviewsUpdateInput = {
             status: status as ReviewStatus,
         };
 
@@ -1053,7 +1048,7 @@ const updateReviewStatus = async (
         }
 
         // Update review status
-        const updatedReview = await prisma.review.update({
+        const updatedReview = await prisma.medicineReviews.update({
             where: { id: reviewId },
             data: updateData,
         });
@@ -1102,7 +1097,7 @@ const updateReviewStatus = async (
 };
 
 // Bulk update review status
-const bulkUpdateReviewStatus = async (
+const bulkUpdateMedicineReviewStatus = async (
     reviewIds: string[],
     status: string,
     suspendReason?: string,
@@ -1111,7 +1106,7 @@ const bulkUpdateReviewStatus = async (
     void adminId;
     try {
         // Build the update data object properly
-        const updateData: Prisma.ReviewUpdateManyMutationInput = {
+        const updateData: Prisma.MedicineReviewsUpdateManyMutationInput = {
             status: status as ReviewStatus,
         };
 
@@ -1125,7 +1120,7 @@ const bulkUpdateReviewStatus = async (
         }
 
         const result = await prisma.$transaction(async (tx) => {
-            const updatedCount = await tx.review.updateMany({
+            const updatedCount = await tx.medicineReviews.updateMany({
                 where: {
                     id: { in: reviewIds },
                 },
@@ -1152,21 +1147,21 @@ const bulkUpdateReviewStatus = async (
 };
 
 export const reviewService = {
-    createReview,
-    getMyReviews,
-    updateReview,
-    deleteReview,
+    createMedicineReviews,
+    getMyMedicineReviews,
+    updateMedicineReviews,
+    deleteMedicineReviews,
     getMedicineReviews,
     getMedicineRating,
     checkUserPurchased,
-    getUserReview,
+    getUserReviewsOfMedicine,
     getRecentMedicineReviews,
     getUserReviewsForOrder,
     getSellerReviews,
     getSellerReviewStats,
     respondToReview,
-    getAllReviewsForAdmin,
-    getAdminReviewStats,
-    updateReviewStatus,
-    bulkUpdateReviewStatus
+    getAllMedicineReviewsForAdmin,
+    getAdminMedicineReviewStats,
+    updateMedicineReviewStatus,
+    bulkUpdateMedicineReviewStatus
 };

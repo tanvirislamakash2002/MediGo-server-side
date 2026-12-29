@@ -24,7 +24,7 @@ model Appointment {
 
   doctorPrescription DoctorPrescription?
   appointmentPayment AppointmentPayment?
-  doctorReview       DoctorReview?
+  doctorReview       DoctorReviews?
 
   @@index([customerId])
   @@index([doctorId])

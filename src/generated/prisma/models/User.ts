@@ -32,7 +32,7 @@ export type UserMinAggregateOutputType = {
   image: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  role: string | null
+  role: $Enums.Role | null
   phone: string | null
   address: string | null
   isActive: boolean | null
@@ -50,7 +50,7 @@ export type UserMaxAggregateOutputType = {
   image: string | null
   createdAt: Date | null
   updatedAt: Date | null
-  role: string | null
+  role: $Enums.Role | null
   phone: string | null
   address: string | null
   isActive: boolean | null
@@ -217,7 +217,7 @@ export type UserGroupByOutputType = {
   image: string | null
   createdAt: Date
   updatedAt: Date
-  role: string | null
+  role: $Enums.Role
   phone: string | null
   address: string | null
   isActive: boolean | null
@@ -257,7 +257,7 @@ export type UserWhereInput = {
   image?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  role?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableFilter<"User"> | boolean | null
@@ -274,7 +274,7 @@ export type UserWhereInput = {
   medicines?: Prisma.MedicineListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
-  reviews?: Prisma.ReviewListRelationFilter
+  reviews?: Prisma.MedicineReviewsListRelationFilter
   cart?: Prisma.XOR<Prisma.CartNullableScalarRelationFilter, Prisma.CartWhereInput> | null
   admin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
   doctor?: Prisma.XOR<Prisma.DoctorNullableScalarRelationFilter, Prisma.DoctorWhereInput> | null
@@ -289,7 +289,7 @@ export type UserOrderByWithRelationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
+  role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -306,7 +306,7 @@ export type UserOrderByWithRelationInput = {
   medicines?: Prisma.MedicineOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
-  reviews?: Prisma.ReviewOrderByRelationAggregateInput
+  reviews?: Prisma.MedicineReviewsOrderByRelationAggregateInput
   cart?: Prisma.CartOrderByWithRelationInput
   admin?: Prisma.AdminOrderByWithRelationInput
   doctor?: Prisma.DoctorOrderByWithRelationInput
@@ -324,7 +324,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   image?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
-  role?: Prisma.StringNullableFilter<"User"> | string | null
+  role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   address?: Prisma.StringNullableFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableFilter<"User"> | boolean | null
@@ -341,7 +341,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   medicines?: Prisma.MedicineListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
-  reviews?: Prisma.ReviewListRelationFilter
+  reviews?: Prisma.MedicineReviewsListRelationFilter
   cart?: Prisma.XOR<Prisma.CartNullableScalarRelationFilter, Prisma.CartWhereInput> | null
   admin?: Prisma.XOR<Prisma.AdminNullableScalarRelationFilter, Prisma.AdminWhereInput> | null
   doctor?: Prisma.XOR<Prisma.DoctorNullableScalarRelationFilter, Prisma.DoctorWhereInput> | null
@@ -356,7 +356,7 @@ export type UserOrderByWithAggregationInput = {
   image?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
+  role?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -381,7 +381,7 @@ export type UserScalarWhereWithAggregatesInput = {
   image?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
-  role?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   isActive?: Prisma.BoolNullableWithAggregatesFilter<"User"> | boolean | null
@@ -400,7 +400,7 @@ export type UserCreateInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -417,7 +417,7 @@ export type UserCreateInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -432,7 +432,7 @@ export type UserUncheckedCreateInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -449,7 +449,7 @@ export type UserUncheckedCreateInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -464,7 +464,7 @@ export type UserUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -481,7 +481,7 @@ export type UserUpdateInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -496,7 +496,7 @@ export type UserUncheckedUpdateInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -513,7 +513,7 @@ export type UserUncheckedUpdateInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -528,7 +528,7 @@ export type UserCreateManyInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -547,7 +547,7 @@ export type UserUpdateManyMutationInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -566,7 +566,7 @@ export type UserUncheckedUpdateManyInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -649,6 +649,10 @@ export type UserUpdateOneRequiredWithoutAdminNestedInput = {
   upsert?: Prisma.UserUpsertWithoutAdminInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminInput, Prisma.UserUpdateWithoutAdminInput>, Prisma.UserUncheckedUpdateWithoutAdminInput>
+}
+
+export type EnumRoleFieldUpdateOperationsInput = {
+  set?: $Enums.Role
 }
 
 export type NullableBoolFieldUpdateOperationsInput = {
@@ -835,7 +839,7 @@ export type UserCreateWithoutAdminInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -852,7 +856,7 @@ export type UserCreateWithoutAdminInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerCreateNestedOneWithoutUserInput
@@ -866,7 +870,7 @@ export type UserUncheckedCreateWithoutAdminInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -883,7 +887,7 @@ export type UserUncheckedCreateWithoutAdminInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerUncheckedCreateNestedOneWithoutUserInput
@@ -913,7 +917,7 @@ export type UserUpdateWithoutAdminInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -930,7 +934,7 @@ export type UserUpdateWithoutAdminInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutUserNestedInput
@@ -944,7 +948,7 @@ export type UserUncheckedUpdateWithoutAdminInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -961,7 +965,7 @@ export type UserUncheckedUpdateWithoutAdminInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUncheckedUpdateOneWithoutUserNestedInput
@@ -975,7 +979,7 @@ export type UserCreateWithoutSessionsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -991,7 +995,7 @@ export type UserCreateWithoutSessionsInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1006,7 +1010,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1022,7 +1026,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -1053,7 +1057,7 @@ export type UserUpdateWithoutSessionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1069,7 +1073,7 @@ export type UserUpdateWithoutSessionsInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -1084,7 +1088,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1100,7 +1104,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -1115,7 +1119,7 @@ export type UserCreateWithoutAccountsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1131,7 +1135,7 @@ export type UserCreateWithoutAccountsInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1146,7 +1150,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1162,7 +1166,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -1193,7 +1197,7 @@ export type UserUpdateWithoutAccountsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1209,7 +1213,7 @@ export type UserUpdateWithoutAccountsInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -1224,7 +1228,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1240,7 +1244,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -1255,7 +1259,7 @@ export type UserCreateWithoutCartInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1272,7 +1276,7 @@ export type UserCreateWithoutCartInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerCreateNestedOneWithoutUserInput
@@ -1286,7 +1290,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1303,7 +1307,7 @@ export type UserUncheckedCreateWithoutCartInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerUncheckedCreateNestedOneWithoutUserInput
@@ -1333,7 +1337,7 @@ export type UserUpdateWithoutCartInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1350,7 +1354,7 @@ export type UserUpdateWithoutCartInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutUserNestedInput
@@ -1364,7 +1368,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1381,7 +1385,7 @@ export type UserUncheckedUpdateWithoutCartInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUncheckedUpdateOneWithoutUserNestedInput
@@ -1395,7 +1399,7 @@ export type UserCreateWithoutCustomerInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1412,7 +1416,7 @@ export type UserCreateWithoutCustomerInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1426,7 +1430,7 @@ export type UserUncheckedCreateWithoutCustomerInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1443,7 +1447,7 @@ export type UserUncheckedCreateWithoutCustomerInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -1473,7 +1477,7 @@ export type UserUpdateWithoutCustomerInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1490,7 +1494,7 @@ export type UserUpdateWithoutCustomerInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -1504,7 +1508,7 @@ export type UserUncheckedUpdateWithoutCustomerInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1521,7 +1525,7 @@ export type UserUncheckedUpdateWithoutCustomerInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -1535,7 +1539,7 @@ export type UserCreateWithoutCustomerAddressesInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1551,7 +1555,7 @@ export type UserCreateWithoutCustomerAddressesInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1566,7 +1570,7 @@ export type UserUncheckedCreateWithoutCustomerAddressesInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1582,7 +1586,7 @@ export type UserUncheckedCreateWithoutCustomerAddressesInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -1613,7 +1617,7 @@ export type UserUpdateWithoutCustomerAddressesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1629,7 +1633,7 @@ export type UserUpdateWithoutCustomerAddressesInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -1644,7 +1648,7 @@ export type UserUncheckedUpdateWithoutCustomerAddressesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1660,7 +1664,7 @@ export type UserUncheckedUpdateWithoutCustomerAddressesInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -1675,7 +1679,7 @@ export type UserCreateWithoutDoctorInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1692,7 +1696,7 @@ export type UserCreateWithoutDoctorInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerCreateNestedOneWithoutUserInput
@@ -1706,7 +1710,7 @@ export type UserUncheckedCreateWithoutDoctorInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1723,7 +1727,7 @@ export type UserUncheckedCreateWithoutDoctorInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   customer?: Prisma.CustomerUncheckedCreateNestedOneWithoutUserInput
@@ -1753,7 +1757,7 @@ export type UserUpdateWithoutDoctorInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1770,7 +1774,7 @@ export type UserUpdateWithoutDoctorInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutUserNestedInput
@@ -1784,7 +1788,7 @@ export type UserUncheckedUpdateWithoutDoctorInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1801,7 +1805,7 @@ export type UserUncheckedUpdateWithoutDoctorInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   customer?: Prisma.CustomerUncheckedUpdateOneWithoutUserNestedInput
@@ -1815,7 +1819,7 @@ export type UserCreateWithoutMedicinesInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1831,7 +1835,7 @@ export type UserCreateWithoutMedicinesInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1846,7 +1850,7 @@ export type UserUncheckedCreateWithoutMedicinesInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1862,7 +1866,7 @@ export type UserUncheckedCreateWithoutMedicinesInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -1893,7 +1897,7 @@ export type UserUpdateWithoutMedicinesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1909,7 +1913,7 @@ export type UserUpdateWithoutMedicinesInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -1924,7 +1928,7 @@ export type UserUncheckedUpdateWithoutMedicinesInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -1940,7 +1944,7 @@ export type UserUncheckedUpdateWithoutMedicinesInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -1955,7 +1959,7 @@ export type UserCreateWithoutOrdersInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -1971,7 +1975,7 @@ export type UserCreateWithoutOrdersInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -1986,7 +1990,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2002,7 +2006,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -2033,7 +2037,7 @@ export type UserUpdateWithoutOrdersInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2049,7 +2053,7 @@ export type UserUpdateWithoutOrdersInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -2064,7 +2068,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2080,7 +2084,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -2095,7 +2099,7 @@ export type UserCreateWithoutOrderItemsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2111,7 +2115,7 @@ export type UserCreateWithoutOrderItemsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -2126,7 +2130,7 @@ export type UserUncheckedCreateWithoutOrderItemsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2142,7 +2146,7 @@ export type UserUncheckedCreateWithoutOrderItemsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -2173,7 +2177,7 @@ export type UserUpdateWithoutOrderItemsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2189,7 +2193,7 @@ export type UserUpdateWithoutOrderItemsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -2204,7 +2208,7 @@ export type UserUncheckedUpdateWithoutOrderItemsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2220,7 +2224,7 @@ export type UserUncheckedUpdateWithoutOrderItemsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -2235,7 +2239,7 @@ export type UserCreateWithoutReviewsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2266,7 +2270,7 @@ export type UserUncheckedCreateWithoutReviewsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2313,7 +2317,7 @@ export type UserUpdateWithoutReviewsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2344,7 +2348,7 @@ export type UserUncheckedUpdateWithoutReviewsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2375,7 +2379,7 @@ export type UserCreateWithoutSellerInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2391,7 +2395,7 @@ export type UserCreateWithoutSellerInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -2406,7 +2410,7 @@ export type UserUncheckedCreateWithoutSellerInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2422,7 +2426,7 @@ export type UserUncheckedCreateWithoutSellerInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -2453,7 +2457,7 @@ export type UserUpdateWithoutSellerInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2469,7 +2473,7 @@ export type UserUpdateWithoutSellerInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -2484,7 +2488,7 @@ export type UserUncheckedUpdateWithoutSellerInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2500,7 +2504,7 @@ export type UserUncheckedUpdateWithoutSellerInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -2515,7 +2519,7 @@ export type UserCreateWithoutWishlistsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2531,7 +2535,7 @@ export type UserCreateWithoutWishlistsInput = {
   medicines?: Prisma.MedicineCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorCreateNestedOneWithoutUserInput
@@ -2546,7 +2550,7 @@ export type UserUncheckedCreateWithoutWishlistsInput = {
   image?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  role?: string | null
+  role?: $Enums.Role
   phone?: string | null
   address?: string | null
   isActive?: boolean | null
@@ -2562,7 +2566,7 @@ export type UserUncheckedCreateWithoutWishlistsInput = {
   medicines?: Prisma.MedicineUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutCustomerInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutSellerInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutCustomerInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutCustomerInput
   cart?: Prisma.CartUncheckedCreateNestedOneWithoutUserInput
   admin?: Prisma.AdminUncheckedCreateNestedOneWithoutUserInput
   doctor?: Prisma.DoctorUncheckedCreateNestedOneWithoutUserInput
@@ -2593,7 +2597,7 @@ export type UserUpdateWithoutWishlistsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2609,7 +2613,7 @@ export type UserUpdateWithoutWishlistsInput = {
   medicines?: Prisma.MedicineUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUpdateOneWithoutUserNestedInput
@@ -2624,7 +2628,7 @@ export type UserUncheckedUpdateWithoutWishlistsInput = {
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
@@ -2640,7 +2644,7 @@ export type UserUncheckedUpdateWithoutWishlistsInput = {
   medicines?: Prisma.MedicineUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutCustomerNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutSellerNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutCustomerNestedInput
   cart?: Prisma.CartUncheckedUpdateOneWithoutUserNestedInput
   admin?: Prisma.AdminUncheckedUpdateOneWithoutUserNestedInput
   doctor?: Prisma.DoctorUncheckedUpdateOneWithoutUserNestedInput
@@ -2737,7 +2741,7 @@ export type UserCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.Types
  * UserCountOutputType without action
  */
 export type UserCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ReviewWhereInput
+  where?: Prisma.MedicineReviewsWhereInput
 }
 
 
@@ -2862,7 +2866,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     medicines: Prisma.$MedicinePayload<ExtArgs>[]
     orders: Prisma.$OrderPayload<ExtArgs>[]
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
-    reviews: Prisma.$ReviewPayload<ExtArgs>[]
+    reviews: Prisma.$MedicineReviewsPayload<ExtArgs>[]
     cart: Prisma.$CartPayload<ExtArgs> | null
     admin: Prisma.$AdminPayload<ExtArgs> | null
     doctor: Prisma.$DoctorPayload<ExtArgs> | null
@@ -2876,7 +2880,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     image: string | null
     createdAt: Date
     updatedAt: Date
-    role: string | null
+    role: $Enums.Role
     phone: string | null
     address: string | null
     isActive: boolean | null
@@ -3287,7 +3291,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   medicines<T extends Prisma.User$medicinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$medicinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orders<T extends Prisma.User$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderItems<T extends Prisma.User$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  reviews<T extends Prisma.User$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.User$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicineReviewsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cart<T extends Prisma.User$cartArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$cartArgs<ExtArgs>>): Prisma.Prisma__CartClient<runtime.Types.Result.GetResult<Prisma.$CartPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   admin<T extends Prisma.User$adminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminArgs<ExtArgs>>): Prisma.Prisma__AdminClient<runtime.Types.Result.GetResult<Prisma.$AdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   doctor<T extends Prisma.User$doctorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$doctorArgs<ExtArgs>>): Prisma.Prisma__DoctorClient<runtime.Types.Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3328,7 +3332,7 @@ export interface UserFieldRefs {
   readonly image: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
-  readonly role: Prisma.FieldRef<"User", 'String'>
+  readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly address: Prisma.FieldRef<"User", 'String'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
@@ -3921,23 +3925,23 @@ export type User$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.Interna
  */
 export type User$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Review
+   * Select specific fields to fetch from the MedicineReviews
    */
-  select?: Prisma.ReviewSelect<ExtArgs> | null
+  select?: Prisma.MedicineReviewsSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Review
+   * Omit specific fields from the MedicineReviews
    */
-  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  omit?: Prisma.MedicineReviewsOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ReviewInclude<ExtArgs> | null
-  where?: Prisma.ReviewWhereInput
-  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
-  cursor?: Prisma.ReviewWhereUniqueInput
+  include?: Prisma.MedicineReviewsInclude<ExtArgs> | null
+  where?: Prisma.MedicineReviewsWhereInput
+  orderBy?: Prisma.MedicineReviewsOrderByWithRelationInput | Prisma.MedicineReviewsOrderByWithRelationInput[]
+  cursor?: Prisma.MedicineReviewsWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+  distinct?: Prisma.MedicineReviewsScalarFieldEnum | Prisma.MedicineReviewsScalarFieldEnum[]
 }
 
 /**

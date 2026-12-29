@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
-import { reviewService } from "./review.service";
+import { reviewService } from "./medicineReviews.service";
 
-const createReview = async (req: Request, res: Response, next: NextFunction) => {
+const createMedicineReviews = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         if (!user) {
@@ -27,8 +27,8 @@ const createReview = async (req: Request, res: Response, next: NextFunction) => 
             });
         }
 
-        const result = await reviewService.createReview({
-            customerId: user.id,
+        const result = await reviewService.createMedicineReviews({
+            customerId: user.userId,
             medicineId,
             rating,
             comment: comment || ""
@@ -44,7 +44,7 @@ const createReview = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
-const getMyReviews = async (req: Request, res: Response, next: NextFunction) => {
+const getMyMedicineReviews = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         if (!user) {
@@ -57,14 +57,14 @@ const getMyReviews = async (req: Request, res: Response, next: NextFunction) => 
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
-        const result = await reviewService.getMyReviews(user.id, page, limit);
+        const result = await reviewService.getMyMedicineReviews(user.userId, page, limit);
         res.status(200).json(result);
     } catch (error) {
         next(error);
     }
 };
 
-const updateReview = async (req: Request, res: Response, next: NextFunction) => {
+const updateMedicineReviews = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { reviewId } = req.params;
@@ -97,7 +97,7 @@ const updateReview = async (req: Request, res: Response, next: NextFunction) => 
             });
         }
 
-        const result = await reviewService.updateReview(reviewId as string, user.id, rating, comment);
+        const result = await reviewService.updateMedicineReviews(reviewId as string, user.userId, rating, comment);
 
         if (result.success) {
             return res.status(200).json(result);
@@ -109,7 +109,7 @@ const updateReview = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
-const deleteReview = async (req: Request, res: Response, next: NextFunction) => {
+const deleteMedicineReviews = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { reviewId } = req.params;
@@ -128,7 +128,7 @@ const deleteReview = async (req: Request, res: Response, next: NextFunction) => 
             });
         }
 
-        const result = await reviewService.deleteReview(reviewId as string, user.id);
+        const result = await reviewService.deleteMedicineReviews(reviewId as string, user.userId);
 
         if (result.success) {
             return res.status(200).json(result);
@@ -178,7 +178,7 @@ const getMedicineRating = async (req: Request, res: Response, next: NextFunction
     }
 };
 
-const getUserReviewsForOrder = async (req: Request, res: Response, next: NextFunction) => {
+const getUserReviewsOfMedicine = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         if (!user) {
@@ -196,7 +196,7 @@ const getUserReviewsForOrder = async (req: Request, res: Response, next: NextFun
             });
         }
 
-        const result = await reviewService.getUserReviewsForOrder(user.id, medicineIds);
+        const result = await reviewService.getUserReviewsForOrder(user.userId, medicineIds);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -231,7 +231,7 @@ const getSellerReviews = async (req: Request, res: Response, next: NextFunction)
         const sort = req.query.sort as string || "newest";
 
         const result = await reviewService.getSellerReviews(
-            user.id,
+            user.userId,
             page,
             limit,
             rating,
@@ -266,7 +266,7 @@ const getSellerReviewStats = async (req: Request, res: Response, next: NextFunct
             });
         }
 
-        const result = await reviewService.getSellerReviewStats(user.id);
+        const result = await reviewService.getSellerReviewStats(user.userId);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -308,7 +308,7 @@ const respondToReview = async (req: Request, res: Response, next: NextFunction) 
             });
         }
 
-        const result = await reviewService.respondToReview(reviewId as string, user.id, response);
+        const result = await reviewService.respondToReview(reviewId as string, user.userId, response);
 
         if (result.success) {
             res.status(200).json(result);
@@ -320,10 +320,10 @@ const respondToReview = async (req: Request, res: Response, next: NextFunction) 
     }
 };
 // Get all reviews for admin (with filters)
-const getAllReviewsForAdmin = async (req: Request, res: Response, next: NextFunction) => {
+const getAllMedicineReviewsForAdmin = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        if (!user || user.role !== "ADMIN") {
+        if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
@@ -340,7 +340,7 @@ const getAllReviewsForAdmin = async (req: Request, res: Response, next: NextFunc
         const toDate = req.query.toDate ? new Date(req.query.toDate as string) : undefined;
         const sort = req.query.sort as string || "newest";
 
-        const result = await reviewService.getAllReviewsForAdmin(
+        const result = await reviewService.getAllMedicineReviewsForAdmin(
             page,
             limit,
             status,
@@ -358,17 +358,17 @@ const getAllReviewsForAdmin = async (req: Request, res: Response, next: NextFunc
     }
 };
 
-const getAdminReviewStats = async (req: Request, res: Response, next: NextFunction) => {
+const getAdminMedicineReviewStats = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
-        if (!user || user.role !== "ADMIN") {
+        if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
             });
         }
 
-        const result = await reviewService.getAdminReviewStats();
+        const result = await reviewService.getAdminMedicineReviewStats();
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -376,13 +376,13 @@ const getAdminReviewStats = async (req: Request, res: Response, next: NextFuncti
 };
 
 // Update review status (approve/suspend)
-const updateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
+const updateMedicineReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { reviewId } = req.params;
         const { status, suspendReason } = req.body;
 
-        if (!user || user.role !== "ADMIN") {
+        if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
@@ -411,11 +411,11 @@ const updateReviewStatus = async (req: Request, res: Response, next: NextFunctio
             });
         }
 
-        const result = await reviewService.updateReviewStatus(
+        const result = await reviewService.updateMedicineReviewStatus(
             reviewId as string,
             status,
             suspendReason,
-            user.id
+            user.userId
         );
 
         if (result.success) {
@@ -429,12 +429,12 @@ const updateReviewStatus = async (req: Request, res: Response, next: NextFunctio
 };
 
 // Bulk update review status
-const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
+const bulkUpdateMedicineReviewStatus = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.user;
         const { reviewIds, status, suspendReason } = req.body;
 
-        if (!user || user.role !== "ADMIN") {
+        if (!user || (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN")) {
             return res.status(403).json({
                 success: false,
                 message: "Access denied. Admin only."
@@ -455,11 +455,11 @@ const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFun
             });
         }
 
-        const result = await reviewService.bulkUpdateReviewStatus(
+        const result = await reviewService.bulkUpdateMedicineReviewStatus(
             reviewIds,
             status,
             suspendReason,
-            user.id
+            user.userId
         );
 
         res.status(200).json(result);
@@ -470,18 +470,18 @@ const bulkUpdateReviewStatus = async (req: Request, res: Response, next: NextFun
 
 
 export const reviewController = {
-    createReview,
-    getMyReviews,
-    updateReview,
-    deleteReview,
+    createMedicineReviews,
+    getMyMedicineReviews,
+    updateMedicineReviews,
+    deleteMedicineReviews,
     getMedicineReviews,
     getMedicineRating,
-    getUserReviewsForOrder,
+    getUserReviewsOfMedicine,
     getSellerReviews,
     getSellerReviewStats,
     respondToReview,
-    getAllReviewsForAdmin,
-    getAdminReviewStats,
-    updateReviewStatus,
-    bulkUpdateReviewStatus
+    getAllMedicineReviewsForAdmin,
+    getAdminMedicineReviewStats,
+    updateMedicineReviewStatus,
+    bulkUpdateMedicineReviewStatus
 };

@@ -182,7 +182,7 @@ export type ReviewResponseWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"ReviewResponse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReviewResponse"> | Date | string
   reviewId?: Prisma.StringFilter<"ReviewResponse"> | string
-  review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
+  review?: Prisma.XOR<Prisma.MedicineReviewsScalarRelationFilter, Prisma.MedicineReviewsWhereInput>
 }
 
 export type ReviewResponseOrderByWithRelationInput = {
@@ -191,7 +191,7 @@ export type ReviewResponseOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   reviewId?: Prisma.SortOrder
-  review?: Prisma.ReviewOrderByWithRelationInput
+  review?: Prisma.MedicineReviewsOrderByWithRelationInput
 }
 
 export type ReviewResponseWhereUniqueInput = Prisma.AtLeast<{
@@ -203,7 +203,7 @@ export type ReviewResponseWhereUniqueInput = Prisma.AtLeast<{
   comment?: Prisma.StringFilter<"ReviewResponse"> | string
   createdAt?: Prisma.DateTimeFilter<"ReviewResponse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReviewResponse"> | Date | string
-  review?: Prisma.XOR<Prisma.ReviewScalarRelationFilter, Prisma.ReviewWhereInput>
+  review?: Prisma.XOR<Prisma.MedicineReviewsScalarRelationFilter, Prisma.MedicineReviewsWhereInput>
 }, "id" | "reviewId">
 
 export type ReviewResponseOrderByWithAggregationInput = {
@@ -233,7 +233,7 @@ export type ReviewResponseCreateInput = {
   comment: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  review: Prisma.ReviewCreateNestedOneWithoutResponseInput
+  review: Prisma.MedicineReviewsCreateNestedOneWithoutResponseInput
 }
 
 export type ReviewResponseUncheckedCreateInput = {
@@ -249,7 +249,7 @@ export type ReviewResponseUpdateInput = {
   comment?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  review?: Prisma.ReviewUpdateOneRequiredWithoutResponseNestedInput
+  review?: Prisma.MedicineReviewsUpdateOneRequiredWithoutResponseNestedInput
 }
 
 export type ReviewResponseUncheckedUpdateInput = {
@@ -396,7 +396,7 @@ export type ReviewResponseSelect<ExtArgs extends runtime.Types.Extensions.Intern
   createdAt?: boolean
   updatedAt?: boolean
   reviewId?: boolean
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reviewResponse"]>
 
 export type ReviewResponseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -405,7 +405,7 @@ export type ReviewResponseSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   createdAt?: boolean
   updatedAt?: boolean
   reviewId?: boolean
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reviewResponse"]>
 
 export type ReviewResponseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -414,7 +414,7 @@ export type ReviewResponseSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   createdAt?: boolean
   updatedAt?: boolean
   reviewId?: boolean
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reviewResponse"]>
 
 export type ReviewResponseSelectScalar = {
@@ -427,19 +427,19 @@ export type ReviewResponseSelectScalar = {
 
 export type ReviewResponseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "comment" | "createdAt" | "updatedAt" | "reviewId", ExtArgs["result"]["reviewResponse"]>
 export type ReviewResponseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }
 export type ReviewResponseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }
 export type ReviewResponseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  review?: boolean | Prisma.ReviewDefaultArgs<ExtArgs>
+  review?: boolean | Prisma.MedicineReviewsDefaultArgs<ExtArgs>
 }
 
 export type $ReviewResponsePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ReviewResponse"
   objects: {
-    review: Prisma.$ReviewPayload<ExtArgs>
+    review: Prisma.$MedicineReviewsPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -841,7 +841,7 @@ readonly fields: ReviewResponseFieldRefs;
  */
 export interface Prisma__ReviewResponseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  review<T extends Prisma.ReviewDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReviewDefaultArgs<ExtArgs>>): Prisma.Prisma__ReviewClient<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  review<T extends Prisma.MedicineReviewsDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MedicineReviewsDefaultArgs<ExtArgs>>): Prisma.Prisma__MedicineReviewsClient<runtime.Types.Result.GetResult<Prisma.$MedicineReviewsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.

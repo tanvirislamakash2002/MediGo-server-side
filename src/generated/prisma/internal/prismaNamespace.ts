@@ -406,9 +406,9 @@ export const ModelName = {
   Prescription: 'Prescription',
   DoctorPrescription: 'DoctorPrescription',
   DoctorPrescriptionItem: 'DoctorPrescriptionItem',
-  Review: 'Review',
+  MedicineReviews: 'MedicineReviews',
   ReviewResponse: 'ReviewResponse',
-  DoctorReview: 'DoctorReview',
+  DoctorReviews: 'DoctorReviews',
   DoctorSchedule: 'DoctorSchedule',
   Seller: 'Seller',
   SellerDocument: 'SellerDocument',
@@ -430,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "admin" | "appointment" | "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customer" | "customerAddress" | "customerHealthData" | "doctor" | "medicalReport" | "category" | "medicine" | "order" | "orderItem" | "orderPayment" | "appointmentPayment" | "prescription" | "doctorPrescription" | "doctorPrescriptionItem" | "review" | "reviewResponse" | "doctorReview" | "doctorSchedule" | "seller" | "sellerDocument" | "specialty" | "doctorSpecialty" | "wishlist"
+    modelProps: "admin" | "appointment" | "user" | "session" | "account" | "verification" | "cart" | "cartItem" | "customer" | "customerAddress" | "customerHealthData" | "doctor" | "medicalReport" | "category" | "medicine" | "order" | "orderItem" | "orderPayment" | "appointmentPayment" | "prescription" | "doctorPrescription" | "doctorPrescriptionItem" | "medicineReviews" | "reviewResponse" | "doctorReviews" | "doctorSchedule" | "seller" | "sellerDocument" | "specialty" | "doctorSpecialty" | "wishlist"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2062,77 +2062,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Review: {
-      payload: Prisma.$ReviewPayload<ExtArgs>
-      fields: Prisma.ReviewFieldRefs
+    MedicineReviews: {
+      payload: Prisma.$MedicineReviewsPayload<ExtArgs>
+      fields: Prisma.MedicineReviewsFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.ReviewFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload> | null
+          args: Prisma.MedicineReviewsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.ReviewFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         findFirst: {
-          args: Prisma.ReviewFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload> | null
+          args: Prisma.MedicineReviewsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.ReviewFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         findMany: {
-          args: Prisma.ReviewFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>[]
+          args: Prisma.MedicineReviewsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>[]
         }
         create: {
-          args: Prisma.ReviewCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         createMany: {
-          args: Prisma.ReviewCreateManyArgs<ExtArgs>
+          args: Prisma.MedicineReviewsCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.ReviewCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>[]
+          args: Prisma.MedicineReviewsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>[]
         }
         delete: {
-          args: Prisma.ReviewDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         update: {
-          args: Prisma.ReviewUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         deleteMany: {
-          args: Prisma.ReviewDeleteManyArgs<ExtArgs>
+          args: Prisma.MedicineReviewsDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.ReviewUpdateManyArgs<ExtArgs>
+          args: Prisma.MedicineReviewsUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.ReviewUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>[]
+          args: Prisma.MedicineReviewsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>[]
         }
         upsert: {
-          args: Prisma.ReviewUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReviewPayload>
+          args: Prisma.MedicineReviewsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MedicineReviewsPayload>
         }
         aggregate: {
-          args: Prisma.ReviewAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateReview>
+          args: Prisma.MedicineReviewsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMedicineReviews>
         }
         groupBy: {
-          args: Prisma.ReviewGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ReviewGroupByOutputType>[]
+          args: Prisma.MedicineReviewsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MedicineReviewsGroupByOutputType>[]
         }
         count: {
-          args: Prisma.ReviewCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.ReviewCountAggregateOutputType> | number
+          args: Prisma.MedicineReviewsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MedicineReviewsCountAggregateOutputType> | number
         }
       }
     }
@@ -2210,77 +2210,77 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    DoctorReview: {
-      payload: Prisma.$DoctorReviewPayload<ExtArgs>
-      fields: Prisma.DoctorReviewFieldRefs
+    DoctorReviews: {
+      payload: Prisma.$DoctorReviewsPayload<ExtArgs>
+      fields: Prisma.DoctorReviewsFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.DoctorReviewFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload> | null
+          args: Prisma.DoctorReviewsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.DoctorReviewFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         findFirst: {
-          args: Prisma.DoctorReviewFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload> | null
+          args: Prisma.DoctorReviewsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.DoctorReviewFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         findMany: {
-          args: Prisma.DoctorReviewFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>[]
+          args: Prisma.DoctorReviewsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>[]
         }
         create: {
-          args: Prisma.DoctorReviewCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         createMany: {
-          args: Prisma.DoctorReviewCreateManyArgs<ExtArgs>
+          args: Prisma.DoctorReviewsCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.DoctorReviewCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>[]
+          args: Prisma.DoctorReviewsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>[]
         }
         delete: {
-          args: Prisma.DoctorReviewDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         update: {
-          args: Prisma.DoctorReviewUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         deleteMany: {
-          args: Prisma.DoctorReviewDeleteManyArgs<ExtArgs>
+          args: Prisma.DoctorReviewsDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.DoctorReviewUpdateManyArgs<ExtArgs>
+          args: Prisma.DoctorReviewsUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.DoctorReviewUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>[]
+          args: Prisma.DoctorReviewsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>[]
         }
         upsert: {
-          args: Prisma.DoctorReviewUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewPayload>
+          args: Prisma.DoctorReviewsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DoctorReviewsPayload>
         }
         aggregate: {
-          args: Prisma.DoctorReviewAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateDoctorReview>
+          args: Prisma.DoctorReviewsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDoctorReviews>
         }
         groupBy: {
-          args: Prisma.DoctorReviewGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DoctorReviewGroupByOutputType>[]
+          args: Prisma.DoctorReviewsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DoctorReviewsGroupByOutputType>[]
         }
         count: {
-          args: Prisma.DoctorReviewCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.DoctorReviewCountAggregateOutputType> | number
+          args: Prisma.DoctorReviewsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DoctorReviewsCountAggregateOutputType> | number
         }
       }
     }
@@ -3143,7 +3143,7 @@ export const DoctorPrescriptionItemScalarFieldEnum = {
 export type DoctorPrescriptionItemScalarFieldEnum = (typeof DoctorPrescriptionItemScalarFieldEnum)[keyof typeof DoctorPrescriptionItemScalarFieldEnum]
 
 
-export const ReviewScalarFieldEnum = {
+export const MedicineReviewsScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
   comment: 'comment',
@@ -3157,7 +3157,7 @@ export const ReviewScalarFieldEnum = {
   medicineId: 'medicineId'
 } as const
 
-export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+export type MedicineReviewsScalarFieldEnum = (typeof MedicineReviewsScalarFieldEnum)[keyof typeof MedicineReviewsScalarFieldEnum]
 
 
 export const ReviewResponseScalarFieldEnum = {
@@ -3171,7 +3171,7 @@ export const ReviewResponseScalarFieldEnum = {
 export type ReviewResponseScalarFieldEnum = (typeof ReviewResponseScalarFieldEnum)[keyof typeof ReviewResponseScalarFieldEnum]
 
 
-export const DoctorReviewScalarFieldEnum = {
+export const DoctorReviewsScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
   comment: 'comment',
@@ -3183,7 +3183,7 @@ export const DoctorReviewScalarFieldEnum = {
   doctorId: 'doctorId'
 } as const
 
-export type DoctorReviewScalarFieldEnum = (typeof DoctorReviewScalarFieldEnum)[keyof typeof DoctorReviewScalarFieldEnum]
+export type DoctorReviewsScalarFieldEnum = (typeof DoctorReviewsScalarFieldEnum)[keyof typeof DoctorReviewsScalarFieldEnum]
 
 
 export const DoctorScheduleScalarFieldEnum = {
@@ -3386,6 +3386,20 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Role'
+ */
+export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
+    
+
+
+/**
+ * Reference to a field of type 'Role[]'
+ */
+export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
     
 
 
@@ -3617,9 +3631,9 @@ export type GlobalOmitConfig = {
   prescription?: Prisma.PrescriptionOmit
   doctorPrescription?: Prisma.DoctorPrescriptionOmit
   doctorPrescriptionItem?: Prisma.DoctorPrescriptionItemOmit
-  review?: Prisma.ReviewOmit
+  medicineReviews?: Prisma.MedicineReviewsOmit
   reviewResponse?: Prisma.ReviewResponseOmit
-  doctorReview?: Prisma.DoctorReviewOmit
+  doctorReviews?: Prisma.DoctorReviewsOmit
   doctorSchedule?: Prisma.DoctorScheduleOmit
   seller?: Prisma.SellerOmit
   sellerDocument?: Prisma.SellerDocumentOmit

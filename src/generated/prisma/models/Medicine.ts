@@ -279,7 +279,7 @@ export type MedicineWhereInput = {
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
-  reviews?: Prisma.ReviewListRelationFilter
+  reviews?: Prisma.MedicineReviewsListRelationFilter
   cartItems?: Prisma.CartItemListRelationFilter
   wishlists?: Prisma.WishlistListRelationFilter
   prescribedInItems?: Prisma.DoctorPrescriptionItemListRelationFilter
@@ -301,7 +301,7 @@ export type MedicineOrderByWithRelationInput = {
   category?: Prisma.CategoryOrderByWithRelationInput
   seller?: Prisma.UserOrderByWithRelationInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
-  reviews?: Prisma.ReviewOrderByRelationAggregateInput
+  reviews?: Prisma.MedicineReviewsOrderByRelationAggregateInput
   cartItems?: Prisma.CartItemOrderByRelationAggregateInput
   wishlists?: Prisma.WishlistOrderByRelationAggregateInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemOrderByRelationAggregateInput
@@ -326,7 +326,7 @@ export type MedicineWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   seller?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   orderItems?: Prisma.OrderItemListRelationFilter
-  reviews?: Prisma.ReviewListRelationFilter
+  reviews?: Prisma.MedicineReviewsListRelationFilter
   cartItems?: Prisma.CartItemListRelationFilter
   wishlists?: Prisma.WishlistListRelationFilter
   prescribedInItems?: Prisma.DoctorPrescriptionItemListRelationFilter
@@ -384,7 +384,7 @@ export type MedicineCreateInput = {
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
@@ -404,7 +404,7 @@ export type MedicineUncheckedCreateInput = {
   categoryId: string
   sellerId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
@@ -424,7 +424,7 @@ export type MedicineUpdateInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
@@ -444,7 +444,7 @@ export type MedicineUncheckedUpdateInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
@@ -737,7 +737,7 @@ export type MedicineCreateWithoutSellerInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
@@ -756,7 +756,7 @@ export type MedicineUncheckedCreateWithoutSellerInput = {
   updatedAt?: Date | string
   categoryId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
@@ -820,7 +820,7 @@ export type MedicineCreateWithoutCartItemsInput = {
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
 }
@@ -839,7 +839,7 @@ export type MedicineUncheckedCreateWithoutCartItemsInput = {
   categoryId: string
   sellerId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
 }
@@ -874,7 +874,7 @@ export type MedicineUpdateWithoutCartItemsInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
 }
@@ -893,7 +893,7 @@ export type MedicineUncheckedUpdateWithoutCartItemsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
@@ -911,7 +911,7 @@ export type MedicineCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
@@ -930,7 +930,7 @@ export type MedicineUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   sellerId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
@@ -975,7 +975,7 @@ export type MedicineCreateWithoutOrderItemsInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
@@ -994,7 +994,7 @@ export type MedicineUncheckedCreateWithoutOrderItemsInput = {
   updatedAt?: Date | string
   categoryId: string
   sellerId: string
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
@@ -1029,7 +1029,7 @@ export type MedicineUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
@@ -1048,7 +1048,7 @@ export type MedicineUncheckedUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
@@ -1068,7 +1068,7 @@ export type MedicineCreateWithoutPrescribedInItemsInput = {
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistCreateNestedManyWithoutMedicineInput
 }
@@ -1087,7 +1087,7 @@ export type MedicineUncheckedCreateWithoutPrescribedInItemsInput = {
   categoryId: string
   sellerId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   wishlists?: Prisma.WishlistUncheckedCreateNestedManyWithoutMedicineInput
 }
@@ -1122,7 +1122,7 @@ export type MedicineUpdateWithoutPrescribedInItemsInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
 }
@@ -1141,7 +1141,7 @@ export type MedicineUncheckedUpdateWithoutPrescribedInItemsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
 }
@@ -1252,7 +1252,7 @@ export type MedicineCreateWithoutWishlistsInput = {
   category: Prisma.CategoryCreateNestedOneWithoutMedicinesInput
   seller: Prisma.UserCreateNestedOneWithoutMedicinesInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemCreateNestedManyWithoutMedicineInput
 }
@@ -1271,7 +1271,7 @@ export type MedicineUncheckedCreateWithoutWishlistsInput = {
   categoryId: string
   sellerId: string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutMedicineInput
-  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutMedicineInput
+  reviews?: Prisma.MedicineReviewsUncheckedCreateNestedManyWithoutMedicineInput
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutMedicineInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedCreateNestedManyWithoutMedicineInput
 }
@@ -1306,7 +1306,7 @@ export type MedicineUpdateWithoutWishlistsInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
 }
@@ -1325,7 +1325,7 @@ export type MedicineUncheckedUpdateWithoutWishlistsInput = {
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
 }
@@ -1357,7 +1357,7 @@ export type MedicineUpdateWithoutSellerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
@@ -1376,7 +1376,7 @@ export type MedicineUncheckedUpdateWithoutSellerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
@@ -1423,7 +1423,7 @@ export type MedicineUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seller?: Prisma.UserUpdateOneRequiredWithoutMedicinesNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUpdateManyWithoutMedicineNestedInput
@@ -1442,7 +1442,7 @@ export type MedicineUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sellerId?: Prisma.StringFieldUpdateOperationsInput | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutMedicineNestedInput
-  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutMedicineNestedInput
+  reviews?: Prisma.MedicineReviewsUncheckedUpdateManyWithoutMedicineNestedInput
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutMedicineNestedInput
   wishlists?: Prisma.WishlistUncheckedUpdateManyWithoutMedicineNestedInput
   prescribedInItems?: Prisma.DoctorPrescriptionItemUncheckedUpdateManyWithoutMedicineNestedInput
@@ -1504,7 +1504,7 @@ export type MedicineCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.T
  * MedicineCountOutputType without action
  */
 export type MedicineCountOutputTypeCountReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.ReviewWhereInput
+  where?: Prisma.MedicineReviewsWhereInput
 }
 
 /**
@@ -1627,7 +1627,7 @@ export type $MedicinePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     category: Prisma.$CategoryPayload<ExtArgs>
     seller: Prisma.$UserPayload<ExtArgs>
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
-    reviews: Prisma.$ReviewPayload<ExtArgs>[]
+    reviews: Prisma.$MedicineReviewsPayload<ExtArgs>[]
     cartItems: Prisma.$CartItemPayload<ExtArgs>[]
     wishlists: Prisma.$WishlistPayload<ExtArgs>[]
     prescribedInItems: Prisma.$DoctorPrescriptionItemPayload<ExtArgs>[]
@@ -2042,7 +2042,7 @@ export interface Prisma__MedicineClient<T, Null = never, ExtArgs extends runtime
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   seller<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   orderItems<T extends Prisma.Medicine$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  reviews<T extends Prisma.Medicine$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviews<T extends Prisma.Medicine$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicineReviewsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cartItems<T extends Prisma.Medicine$cartItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$cartItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CartItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wishlists<T extends Prisma.Medicine$wishlistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$wishlistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WishlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prescribedInItems<T extends Prisma.Medicine$prescribedInItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Medicine$prescribedInItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DoctorPrescriptionItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2516,23 +2516,23 @@ export type Medicine$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.Int
  */
 export type Medicine$reviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Review
+   * Select specific fields to fetch from the MedicineReviews
    */
-  select?: Prisma.ReviewSelect<ExtArgs> | null
+  select?: Prisma.MedicineReviewsSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Review
+   * Omit specific fields from the MedicineReviews
    */
-  omit?: Prisma.ReviewOmit<ExtArgs> | null
+  omit?: Prisma.MedicineReviewsOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.ReviewInclude<ExtArgs> | null
-  where?: Prisma.ReviewWhereInput
-  orderBy?: Prisma.ReviewOrderByWithRelationInput | Prisma.ReviewOrderByWithRelationInput[]
-  cursor?: Prisma.ReviewWhereUniqueInput
+  include?: Prisma.MedicineReviewsInclude<ExtArgs> | null
+  where?: Prisma.MedicineReviewsWhereInput
+  orderBy?: Prisma.MedicineReviewsOrderByWithRelationInput | Prisma.MedicineReviewsOrderByWithRelationInput[]
+  cursor?: Prisma.MedicineReviewsWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.ReviewScalarFieldEnum | Prisma.ReviewScalarFieldEnum[]
+  distinct?: Prisma.MedicineReviewsScalarFieldEnum | Prisma.MedicineReviewsScalarFieldEnum[]
 }
 
 /**

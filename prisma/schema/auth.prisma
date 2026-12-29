@@ -24,7 +24,7 @@ model User {
   medicines         Medicine[]        @relation("SellerMedicines")
   orders            Order[]           @relation("CustomerOrders")
   orderItems        OrderItem[]       @relation("SellerOrderItems")
-  reviews           Review[]
+  reviews           MedicineReviews[]
 
   cart     Cart?
   admin    Admin?

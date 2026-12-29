@@ -1,9 +1,9 @@
 model Customer {
   id String @id @default(uuid(7))
 
-  name          String
-  email         String    @unique
-  profilePhoto  String?
+  name                  String
+  email                 String    @unique
+  profilePhoto          String?
   contactNumber         String?
   address               String?
   emergencyContactName  String?
@@ -21,7 +21,7 @@ model Customer {
   doctorPrescriptions DoctorPrescription[]
   medicalReports      MedicalReport[]
   customerHealthData  CustomerHealthData?
-  doctorReviews       DoctorReview[]
+  doctorReviews       DoctorReviews[]
 
   @@index([email], name: "idx_customer_email")
   @@index([isDeleted], name: "idx_customer_isDeleted")

@@ -73,9 +73,9 @@ export const ModelName = {
   Prescription: 'Prescription',
   DoctorPrescription: 'DoctorPrescription',
   DoctorPrescriptionItem: 'DoctorPrescriptionItem',
-  Review: 'Review',
+  MedicineReviews: 'MedicineReviews',
   ReviewResponse: 'ReviewResponse',
-  DoctorReview: 'DoctorReview',
+  DoctorReviews: 'DoctorReviews',
   DoctorSchedule: 'DoctorSchedule',
   Seller: 'Seller',
   SellerDocument: 'SellerDocument',
@@ -476,7 +476,7 @@ export const DoctorPrescriptionItemScalarFieldEnum = {
 export type DoctorPrescriptionItemScalarFieldEnum = (typeof DoctorPrescriptionItemScalarFieldEnum)[keyof typeof DoctorPrescriptionItemScalarFieldEnum]
 
 
-export const ReviewScalarFieldEnum = {
+export const MedicineReviewsScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
   comment: 'comment',
@@ -490,7 +490,7 @@ export const ReviewScalarFieldEnum = {
   medicineId: 'medicineId'
 } as const
 
-export type ReviewScalarFieldEnum = (typeof ReviewScalarFieldEnum)[keyof typeof ReviewScalarFieldEnum]
+export type MedicineReviewsScalarFieldEnum = (typeof MedicineReviewsScalarFieldEnum)[keyof typeof MedicineReviewsScalarFieldEnum]
 
 
 export const ReviewResponseScalarFieldEnum = {
@@ -504,7 +504,7 @@ export const ReviewResponseScalarFieldEnum = {
 export type ReviewResponseScalarFieldEnum = (typeof ReviewResponseScalarFieldEnum)[keyof typeof ReviewResponseScalarFieldEnum]
 
 
-export const DoctorReviewScalarFieldEnum = {
+export const DoctorReviewsScalarFieldEnum = {
   id: 'id',
   rating: 'rating',
   comment: 'comment',
@@ -516,7 +516,7 @@ export const DoctorReviewScalarFieldEnum = {
   doctorId: 'doctorId'
 } as const
 
-export type DoctorReviewScalarFieldEnum = (typeof DoctorReviewScalarFieldEnum)[keyof typeof DoctorReviewScalarFieldEnum]
+export type DoctorReviewsScalarFieldEnum = (typeof DoctorReviewsScalarFieldEnum)[keyof typeof DoctorReviewsScalarFieldEnum]
 
 
 export const DoctorScheduleScalarFieldEnum = {

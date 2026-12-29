@@ -1,4 +1,4 @@
-model Review {
+model MedicineReviews {
   id            String       @id @default(uuid())
   rating        Int
   comment       String?      @db.Text
@@ -17,21 +17,21 @@ model Review {
   medicine Medicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
 
   @@unique([customerId, medicineId])
-  @@map("reviews")
+  @@map("medicine_reviews")
 }
 
 model ReviewResponse {
-  id        String   @id @default(uuid())
-  comment   String   @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  reviewId  String   @unique
-  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  id        String          @id @default(uuid())
+  comment   String          @db.Text
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  reviewId  String          @unique
+  review    MedicineReviews @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@map("review_responses")
 }
 
-model DoctorReview {
+model DoctorReviews {
   id        String       @id @default(uuid(7))
   rating    Float        @default(0.0)
   comment   String?      @db.Text

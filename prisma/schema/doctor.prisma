@@ -34,7 +34,7 @@ model Doctor {
   specialties         DoctorSpecialty[]
   appointments        Appointment[]
   doctorPrescriptions DoctorPrescription[]
-  doctorReviews       DoctorReview[]
+  doctorReviews       DoctorReviews[]
   doctorSchedules     DoctorSchedule[]
 
   @@index([email], name: "idx_doctor_email")

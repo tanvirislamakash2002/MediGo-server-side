@@ -251,7 +251,7 @@ export type CustomerWhereInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionListRelationFilter
   medicalReports?: Prisma.MedicalReportListRelationFilter
   customerHealthData?: Prisma.XOR<Prisma.CustomerHealthDataNullableScalarRelationFilter, Prisma.CustomerHealthDataWhereInput> | null
-  doctorReviews?: Prisma.DoctorReviewListRelationFilter
+  doctorReviews?: Prisma.DoctorReviewsListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -273,7 +273,7 @@ export type CustomerOrderByWithRelationInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionOrderByRelationAggregateInput
   medicalReports?: Prisma.MedicalReportOrderByRelationAggregateInput
   customerHealthData?: Prisma.CustomerHealthDataOrderByWithRelationInput
-  doctorReviews?: Prisma.DoctorReviewOrderByRelationAggregateInput
+  doctorReviews?: Prisma.DoctorReviewsOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -298,7 +298,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   doctorPrescriptions?: Prisma.DoctorPrescriptionListRelationFilter
   medicalReports?: Prisma.MedicalReportListRelationFilter
   customerHealthData?: Prisma.XOR<Prisma.CustomerHealthDataNullableScalarRelationFilter, Prisma.CustomerHealthDataWhereInput> | null
-  doctorReviews?: Prisma.DoctorReviewListRelationFilter
+  doctorReviews?: Prisma.DoctorReviewsListRelationFilter
 }, "id" | "email" | "userId">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -357,7 +357,7 @@ export type CustomerCreateInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -378,7 +378,7 @@ export type CustomerUncheckedCreateInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportUncheckedCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -399,7 +399,7 @@ export type CustomerUpdateInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -420,7 +420,7 @@ export type CustomerUncheckedUpdateInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUncheckedUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -647,7 +647,7 @@ export type CustomerCreateWithoutAppointmentsInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutAppointmentsInput = {
@@ -667,7 +667,7 @@ export type CustomerUncheckedCreateWithoutAppointmentsInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportUncheckedCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutAppointmentsInput = {
@@ -703,7 +703,7 @@ export type CustomerUpdateWithoutAppointmentsInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutAppointmentsInput = {
@@ -723,7 +723,7 @@ export type CustomerUncheckedUpdateWithoutAppointmentsInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUncheckedUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutUserInput = {
@@ -743,7 +743,7 @@ export type CustomerCreateWithoutUserInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutUserInput = {
@@ -763,7 +763,7 @@ export type CustomerUncheckedCreateWithoutUserInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportUncheckedCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutUserInput = {
@@ -799,7 +799,7 @@ export type CustomerUpdateWithoutUserInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutUserInput = {
@@ -819,7 +819,7 @@ export type CustomerUncheckedUpdateWithoutUserInput = {
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUncheckedUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutCustomerHealthDataInput = {
@@ -839,7 +839,7 @@ export type CustomerCreateWithoutCustomerHealthDataInput = {
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportCreateNestedManyWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutCustomerHealthDataInput = {
@@ -859,7 +859,7 @@ export type CustomerUncheckedCreateWithoutCustomerHealthDataInput = {
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportUncheckedCreateNestedManyWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutCustomerHealthDataInput = {
@@ -895,7 +895,7 @@ export type CustomerUpdateWithoutCustomerHealthDataInput = {
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUpdateManyWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutCustomerHealthDataInput = {
@@ -915,7 +915,7 @@ export type CustomerUncheckedUpdateWithoutCustomerHealthDataInput = {
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUncheckedUpdateManyWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutMedicalReportsInput = {
@@ -935,7 +935,7 @@ export type CustomerCreateWithoutMedicalReportsInput = {
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutMedicalReportsInput = {
@@ -955,7 +955,7 @@ export type CustomerUncheckedCreateWithoutMedicalReportsInput = {
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutMedicalReportsInput = {
@@ -991,7 +991,7 @@ export type CustomerUpdateWithoutMedicalReportsInput = {
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutMedicalReportsInput = {
@@ -1011,7 +1011,7 @@ export type CustomerUncheckedUpdateWithoutMedicalReportsInput = {
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
   doctorPrescriptions?: Prisma.DoctorPrescriptionUncheckedUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutDoctorPrescriptionsInput = {
@@ -1031,7 +1031,7 @@ export type CustomerCreateWithoutDoctorPrescriptionsInput = {
   appointments?: Prisma.AppointmentCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutDoctorPrescriptionsInput = {
@@ -1051,7 +1051,7 @@ export type CustomerUncheckedCreateWithoutDoctorPrescriptionsInput = {
   appointments?: Prisma.AppointmentUncheckedCreateNestedManyWithoutCustomerInput
   medicalReports?: Prisma.MedicalReportUncheckedCreateNestedManyWithoutCustomerInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedCreateNestedOneWithoutCustomerInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedCreateNestedManyWithoutCustomerInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutDoctorPrescriptionsInput = {
@@ -1087,7 +1087,7 @@ export type CustomerUpdateWithoutDoctorPrescriptionsInput = {
   appointments?: Prisma.AppointmentUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutDoctorPrescriptionsInput = {
@@ -1107,7 +1107,7 @@ export type CustomerUncheckedUpdateWithoutDoctorPrescriptionsInput = {
   appointments?: Prisma.AppointmentUncheckedUpdateManyWithoutCustomerNestedInput
   medicalReports?: Prisma.MedicalReportUncheckedUpdateManyWithoutCustomerNestedInput
   customerHealthData?: Prisma.CustomerHealthDataUncheckedUpdateOneWithoutCustomerNestedInput
-  doctorReviews?: Prisma.DoctorReviewUncheckedUpdateManyWithoutCustomerNestedInput
+  doctorReviews?: Prisma.DoctorReviewsUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutDoctorReviewsInput = {
@@ -1260,7 +1260,7 @@ export type CustomerCountOutputTypeCountMedicalReportsArgs<ExtArgs extends runti
  * CustomerCountOutputType without action
  */
 export type CustomerCountOutputTypeCountDoctorReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.DoctorReviewWhereInput
+  where?: Prisma.DoctorReviewsWhereInput
 }
 
 
@@ -1362,7 +1362,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     doctorPrescriptions: Prisma.$DoctorPrescriptionPayload<ExtArgs>[]
     medicalReports: Prisma.$MedicalReportPayload<ExtArgs>[]
     customerHealthData: Prisma.$CustomerHealthDataPayload<ExtArgs> | null
-    doctorReviews: Prisma.$DoctorReviewPayload<ExtArgs>[]
+    doctorReviews: Prisma.$DoctorReviewsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1777,7 +1777,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   doctorPrescriptions<T extends Prisma.Customer$doctorPrescriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$doctorPrescriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DoctorPrescriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   medicalReports<T extends Prisma.Customer$medicalReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$medicalReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MedicalReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerHealthData<T extends Prisma.Customer$customerHealthDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$customerHealthDataArgs<ExtArgs>>): Prisma.Prisma__CustomerHealthDataClient<runtime.Types.Result.GetResult<Prisma.$CustomerHealthDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  doctorReviews<T extends Prisma.Customer$doctorReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$doctorReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DoctorReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  doctorReviews<T extends Prisma.Customer$doctorReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$doctorReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DoctorReviewsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2316,23 +2316,23 @@ export type Customer$customerHealthDataArgs<ExtArgs extends runtime.Types.Extens
  */
 export type Customer$doctorReviewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the DoctorReview
+   * Select specific fields to fetch from the DoctorReviews
    */
-  select?: Prisma.DoctorReviewSelect<ExtArgs> | null
+  select?: Prisma.DoctorReviewsSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the DoctorReview
+   * Omit specific fields from the DoctorReviews
    */
-  omit?: Prisma.DoctorReviewOmit<ExtArgs> | null
+  omit?: Prisma.DoctorReviewsOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.DoctorReviewInclude<ExtArgs> | null
-  where?: Prisma.DoctorReviewWhereInput
-  orderBy?: Prisma.DoctorReviewOrderByWithRelationInput | Prisma.DoctorReviewOrderByWithRelationInput[]
-  cursor?: Prisma.DoctorReviewWhereUniqueInput
+  include?: Prisma.DoctorReviewsInclude<ExtArgs> | null
+  where?: Prisma.DoctorReviewsWhereInput
+  orderBy?: Prisma.DoctorReviewsOrderByWithRelationInput | Prisma.DoctorReviewsOrderByWithRelationInput[]
+  cursor?: Prisma.DoctorReviewsWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.DoctorReviewScalarFieldEnum | Prisma.DoctorReviewScalarFieldEnum[]
+  distinct?: Prisma.DoctorReviewsScalarFieldEnum | Prisma.DoctorReviewsScalarFieldEnum[]
 }
 
 /**

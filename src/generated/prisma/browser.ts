@@ -128,20 +128,20 @@ export type DoctorPrescription = Prisma.DoctorPrescriptionModel
  */
 export type DoctorPrescriptionItem = Prisma.DoctorPrescriptionItemModel
 /**
- * Model Review
+ * Model MedicineReviews
  * 
  */
-export type Review = Prisma.ReviewModel
+export type MedicineReviews = Prisma.MedicineReviewsModel
 /**
  * Model ReviewResponse
  * 
  */
 export type ReviewResponse = Prisma.ReviewResponseModel
 /**
- * Model DoctorReview
+ * Model DoctorReviews
  * 
  */
-export type DoctorReview = Prisma.DoctorReviewModel
+export type DoctorReviews = Prisma.DoctorReviewsModel
 /**
  * Model DoctorSchedule
  * 

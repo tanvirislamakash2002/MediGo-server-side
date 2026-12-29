@@ -254,7 +254,7 @@ const getStoreSettings = async (userId: string) => {
                 where: { sellerId: userId },
                 _sum: { price: true, quantity: true }
             }),
-            prisma.review.findMany({
+            prisma.medicineReviews.findMany({
                 where: {
                     medicine: { sellerId: userId }
                 },
