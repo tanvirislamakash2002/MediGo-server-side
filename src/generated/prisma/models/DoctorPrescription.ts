@@ -29,6 +29,7 @@ export type DoctorPrescriptionMinAggregateOutputType = {
   diagnosis: string | null
   instructions: string | null
   notes: string | null
+  pdfUrl: string | null
   followUpDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,6 +43,7 @@ export type DoctorPrescriptionMaxAggregateOutputType = {
   diagnosis: string | null
   instructions: string | null
   notes: string | null
+  pdfUrl: string | null
   followUpDate: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +57,7 @@ export type DoctorPrescriptionCountAggregateOutputType = {
   diagnosis: number
   instructions: number
   notes: number
+  pdfUrl: number
   followUpDate: number
   createdAt: number
   updatedAt: number
@@ -70,6 +73,7 @@ export type DoctorPrescriptionMinAggregateInputType = {
   diagnosis?: true
   instructions?: true
   notes?: true
+  pdfUrl?: true
   followUpDate?: true
   createdAt?: true
   updatedAt?: true
@@ -83,6 +87,7 @@ export type DoctorPrescriptionMaxAggregateInputType = {
   diagnosis?: true
   instructions?: true
   notes?: true
+  pdfUrl?: true
   followUpDate?: true
   createdAt?: true
   updatedAt?: true
@@ -96,6 +101,7 @@ export type DoctorPrescriptionCountAggregateInputType = {
   diagnosis?: true
   instructions?: true
   notes?: true
+  pdfUrl?: true
   followUpDate?: true
   createdAt?: true
   updatedAt?: true
@@ -182,6 +188,7 @@ export type DoctorPrescriptionGroupByOutputType = {
   diagnosis: string | null
   instructions: string
   notes: string | null
+  pdfUrl: string | null
   followUpDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -216,6 +223,7 @@ export type DoctorPrescriptionWhereInput = {
   diagnosis?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   instructions?: Prisma.StringFilter<"DoctorPrescription"> | string
   notes?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
+  pdfUrl?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   followUpDate?: Prisma.DateTimeNullableFilter<"DoctorPrescription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
@@ -234,6 +242,7 @@ export type DoctorPrescriptionOrderByWithRelationInput = {
   diagnosis?: Prisma.SortOrderInput | Prisma.SortOrder
   instructions?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  pdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -256,6 +265,7 @@ export type DoctorPrescriptionWhereUniqueInput = Prisma.AtLeast<{
   diagnosis?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   instructions?: Prisma.StringFilter<"DoctorPrescription"> | string
   notes?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
+  pdfUrl?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   followUpDate?: Prisma.DateTimeNullableFilter<"DoctorPrescription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
@@ -273,6 +283,7 @@ export type DoctorPrescriptionOrderByWithAggregationInput = {
   diagnosis?: Prisma.SortOrderInput | Prisma.SortOrder
   instructions?: Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  pdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -292,6 +303,7 @@ export type DoctorPrescriptionScalarWhereWithAggregatesInput = {
   diagnosis?: Prisma.StringNullableWithAggregatesFilter<"DoctorPrescription"> | string | null
   instructions?: Prisma.StringWithAggregatesFilter<"DoctorPrescription"> | string
   notes?: Prisma.StringNullableWithAggregatesFilter<"DoctorPrescription"> | string | null
+  pdfUrl?: Prisma.StringNullableWithAggregatesFilter<"DoctorPrescription"> | string | null
   followUpDate?: Prisma.DateTimeNullableWithAggregatesFilter<"DoctorPrescription"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DoctorPrescription"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DoctorPrescription"> | Date | string
@@ -305,6 +317,7 @@ export type DoctorPrescriptionCreateInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -320,6 +333,7 @@ export type DoctorPrescriptionUncheckedCreateInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -335,6 +349,7 @@ export type DoctorPrescriptionUpdateInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -350,6 +365,7 @@ export type DoctorPrescriptionUncheckedUpdateInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -365,6 +381,7 @@ export type DoctorPrescriptionCreateManyInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -378,6 +395,7 @@ export type DoctorPrescriptionUpdateManyMutationInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -388,6 +406,7 @@ export type DoctorPrescriptionUncheckedUpdateManyInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +435,7 @@ export type DoctorPrescriptionCountOrderByAggregateInput = {
   diagnosis?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  pdfUrl?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -429,6 +449,7 @@ export type DoctorPrescriptionMaxOrderByAggregateInput = {
   diagnosis?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  pdfUrl?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -442,6 +463,7 @@ export type DoctorPrescriptionMinOrderByAggregateInput = {
   diagnosis?: Prisma.SortOrder
   instructions?: Prisma.SortOrder
   notes?: Prisma.SortOrder
+  pdfUrl?: Prisma.SortOrder
   followUpDate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -606,6 +628,7 @@ export type DoctorPrescriptionCreateWithoutAppointmentInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -620,6 +643,7 @@ export type DoctorPrescriptionUncheckedCreateWithoutAppointmentInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -650,6 +674,7 @@ export type DoctorPrescriptionUpdateWithoutAppointmentInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -664,6 +689,7 @@ export type DoctorPrescriptionUncheckedUpdateWithoutAppointmentInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -678,6 +704,7 @@ export type DoctorPrescriptionCreateWithoutCustomerInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -692,6 +719,7 @@ export type DoctorPrescriptionUncheckedCreateWithoutCustomerInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -735,6 +763,7 @@ export type DoctorPrescriptionScalarWhereInput = {
   diagnosis?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   instructions?: Prisma.StringFilter<"DoctorPrescription"> | string
   notes?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
+  pdfUrl?: Prisma.StringNullableFilter<"DoctorPrescription"> | string | null
   followUpDate?: Prisma.DateTimeNullableFilter<"DoctorPrescription"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DoctorPrescription"> | Date | string
@@ -748,6 +777,7 @@ export type DoctorPrescriptionCreateWithoutDoctorInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -762,6 +792,7 @@ export type DoctorPrescriptionUncheckedCreateWithoutDoctorInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -802,6 +833,7 @@ export type DoctorPrescriptionCreateWithoutOrdersInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -816,6 +848,7 @@ export type DoctorPrescriptionUncheckedCreateWithoutOrdersInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -846,6 +879,7 @@ export type DoctorPrescriptionUpdateWithoutOrdersInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -860,6 +894,7 @@ export type DoctorPrescriptionUncheckedUpdateWithoutOrdersInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -874,6 +909,7 @@ export type DoctorPrescriptionCreateWithoutItemsInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -888,6 +924,7 @@ export type DoctorPrescriptionUncheckedCreateWithoutItemsInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -918,6 +955,7 @@ export type DoctorPrescriptionUpdateWithoutItemsInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -932,6 +970,7 @@ export type DoctorPrescriptionUncheckedUpdateWithoutItemsInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -946,6 +985,7 @@ export type DoctorPrescriptionCreateManyCustomerInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -958,6 +998,7 @@ export type DoctorPrescriptionUpdateWithoutCustomerInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -972,6 +1013,7 @@ export type DoctorPrescriptionUncheckedUpdateWithoutCustomerInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -986,6 +1028,7 @@ export type DoctorPrescriptionUncheckedUpdateManyWithoutCustomerInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -998,6 +1041,7 @@ export type DoctorPrescriptionCreateManyDoctorInput = {
   diagnosis?: string | null
   instructions: string
   notes?: string | null
+  pdfUrl?: string | null
   followUpDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1010,6 +1054,7 @@ export type DoctorPrescriptionUpdateWithoutDoctorInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1024,6 +1069,7 @@ export type DoctorPrescriptionUncheckedUpdateWithoutDoctorInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1038,6 +1084,7 @@ export type DoctorPrescriptionUncheckedUpdateManyWithoutDoctorInput = {
   diagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   instructions?: Prisma.StringFieldUpdateOperationsInput | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1090,6 +1137,7 @@ export type DoctorPrescriptionSelect<ExtArgs extends runtime.Types.Extensions.In
   diagnosis?: boolean
   instructions?: boolean
   notes?: boolean
+  pdfUrl?: boolean
   followUpDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1109,6 +1157,7 @@ export type DoctorPrescriptionSelectCreateManyAndReturn<ExtArgs extends runtime.
   diagnosis?: boolean
   instructions?: boolean
   notes?: boolean
+  pdfUrl?: boolean
   followUpDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1125,6 +1174,7 @@ export type DoctorPrescriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   diagnosis?: boolean
   instructions?: boolean
   notes?: boolean
+  pdfUrl?: boolean
   followUpDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1141,6 +1191,7 @@ export type DoctorPrescriptionSelectScalar = {
   diagnosis?: boolean
   instructions?: boolean
   notes?: boolean
+  pdfUrl?: boolean
   followUpDate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1149,7 +1200,7 @@ export type DoctorPrescriptionSelectScalar = {
   doctorId?: boolean
 }
 
-export type DoctorPrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "diagnosis" | "instructions" | "notes" | "followUpDate" | "createdAt" | "updatedAt" | "appointmentId" | "customerId" | "doctorId", ExtArgs["result"]["doctorPrescription"]>
+export type DoctorPrescriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "diagnosis" | "instructions" | "notes" | "pdfUrl" | "followUpDate" | "createdAt" | "updatedAt" | "appointmentId" | "customerId" | "doctorId", ExtArgs["result"]["doctorPrescription"]>
 export type DoctorPrescriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   appointment?: boolean | Prisma.AppointmentDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -1183,6 +1234,7 @@ export type $DoctorPrescriptionPayload<ExtArgs extends runtime.Types.Extensions.
     diagnosis: string | null
     instructions: string
     notes: string | null
+    pdfUrl: string | null
     followUpDate: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1621,6 +1673,7 @@ export interface DoctorPrescriptionFieldRefs {
   readonly diagnosis: Prisma.FieldRef<"DoctorPrescription", 'String'>
   readonly instructions: Prisma.FieldRef<"DoctorPrescription", 'String'>
   readonly notes: Prisma.FieldRef<"DoctorPrescription", 'String'>
+  readonly pdfUrl: Prisma.FieldRef<"DoctorPrescription", 'String'>
   readonly followUpDate: Prisma.FieldRef<"DoctorPrescription", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"DoctorPrescription", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DoctorPrescription", 'DateTime'>

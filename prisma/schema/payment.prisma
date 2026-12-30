@@ -31,6 +31,7 @@ model AppointmentPayment {
   stripeSessionId    String?       @unique
   stripeEventId      String?       @unique
   status             PaymentStatus @default(UNPAID)
+  invoiceUrl         String?
   paymentGatewayData Json?
   paidAt             DateTime?
   refundedAt         DateTime?

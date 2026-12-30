@@ -18,6 +18,7 @@ model DoctorPrescription {
   diagnosis    String?   @db.Text
   instructions String    @db.Text
   notes        String?   @db.Text
+  pdfUrl       String?
   followUpDate DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

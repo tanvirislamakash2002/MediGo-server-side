@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your MediGo Prescription</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fa;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+        <!-- Header -->
+        <tr>
+            <td style="padding: 28px 36px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px 10px 0 0; text-align: center;">
+                <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 600;">MediGo</h1>
+                <p style="color: #e0e7ff; margin: 4px 0 0; font-size: 14px;">Digital Prescription</p>
+            </td>
+        </tr>
+
+        <!-- Main Content -->
+        <tr>
+            <td style="padding: 36px;">
+                <p style="color: #374151; line-height: 1.6; margin: 0 0 12px; font-size: 15px;">Hello <%= customerName %>,</p>
+                <p style="color: #4b5563; line-height: 1.6; margin: 0 0 20px; font-size: 15px;">
+                    Dr. <strong><%= doctorName %></strong>
+                    <% if (typeof specialization !== "undefined" && specialization) { %>
+                        (<%= specialization %>)
+                    <% } %>
+                    has issued a prescription for your consultation.
+                </p>
+
+                <!-- Details Box -->
+                <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8f9ff; border: 1px solid #dbe4ff; border-radius: 8px; margin-bottom: 20px;">
+                    <tr>
+                        <td style="padding: 16px 20px; font-size: 14px; color: #374151; line-height: 1.8;">
+                            <div><strong>Prescription ID:</strong> <%= prescriptionId %></div>
+                            <div><strong>Appointment Date:</strong> <%= appointmentDate %></div>
+                            <div><strong>Issued Date:</strong> <%= issuedDate %></div>
+                            <% if (typeof followUpDate !== "undefined" && followUpDate) { %>
+                                <div><strong>Follow-up Date:</strong> <%= followUpDate %></div>
+                            <% } %>
+                        </td>
+                    </tr>
+                </table>
+
+                <% if (typeof diagnosis !== "undefined" && diagnosis) { %>
+                <div style="margin-bottom: 16px;">
+                    <h3 style="color: #1f2937; margin: 0 0 6px; font-size: 15px;">Diagnosis</h3>
+                    <p style="color: #4b5563; margin: 0; font-size: 14px; line-height: 1.6;"><%= diagnosis %></p>
+                </div>
+                <% } %>
+
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #1f2937; margin: 0 0 6px; font-size: 15px;">Instructions</h3>
+                    <p style="color: #4b5563; margin: 0; font-size: 14px; line-height: 1.6;"><%= instructions %></p>
+                </div>
+
+                <% if (typeof pdfUrl !== "undefined" && pdfUrl) { %>
+                <table cellpadding="0" cellspacing="0" style="margin: 24px 0;">
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; text-align: center;">
+                            <a href="<%= pdfUrl %>" style="display: inline-block; padding: 12px 28px; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 14px;">Download Prescription PDF</a>
+                        </td>
+                    </tr>
+                </table>
+                <% } %>
+
+                <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 16px 0 0;">
+                    A PDF copy is also attached to this email for your convenience. Please follow all instructions provided by your doctor.
+                </p>
+            </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+            <td style="background-color: #f9fafb; padding: 18px 36px; border-top: 1px solid #e5e7eb; border-radius: 0 0 10px 10px; text-align: center;">
+                <p style="color: #6b7280; margin: 0; font-size: 12px;">&copy; 2026 MediGo. All rights reserved.</p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
