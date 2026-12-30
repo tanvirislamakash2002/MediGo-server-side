@@ -1,8 +1,12 @@
 import Stripe from "stripe";
 import { Prisma } from "../../../generated/prisma/client";
 import { AppointmentStatus, PaymentStatus } from "../../../generated/prisma/enums";
+import { uploadFileToCloudinary } from "../../config/cloudinary.config";
+import { envVars } from "../../config/env";
 import { prisma } from "../../lib/prisma";
+import { sendEmail } from "../../utils/email";
 import { PaymentType } from "./payment.interface";
+import { generateInvoicePdf, generateOrderInvoicePdf } from "./payment.utils";
 
 const resolvePaymentType = (metadata?: Stripe.Metadata | null): PaymentType | null => {
     if (metadata?.paymentType === "APPOINTMENT" || metadata?.paymentType === "ORDER") {
@@ -31,6 +35,11 @@ const handleAppointmentCheckoutCompleted = async (
 
     const appointment = await prisma.appointment.findUnique({
         where: { id: appointmentId },
+        include: {
+            customer: true,
+            doctor: true,
+            doctorSchedule: true,
+        },
     });
 
     if (!appointment) {
@@ -39,8 +48,9 @@ const handleAppointmentCheckoutCompleted = async (
     }
 
     const isPaid = session.payment_status === "paid";
+    const paidAt = isPaid ? new Date() : null;
 
-    await prisma.$transaction(async (tx) => {
+    const updatedPayment = await prisma.$transaction(async (tx) => {
         await tx.appointment.update({
             where: { id: appointmentId },
             data: {
@@ -48,17 +58,84 @@ const handleAppointmentCheckoutCompleted = async (
             },
         });
 
-        await tx.appointmentPayment.update({
+        return await tx.appointmentPayment.update({
             where: { id: paymentId },
             data: {
                 stripeEventId: event.id,
                 stripeSessionId: session.id,
                 status: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
-                paidAt: isPaid ? new Date() : null,
+                paidAt,
                 paymentGatewayData: session as unknown as Prisma.InputJsonValue,
             },
         });
     });
+
+    if (isPaid && paidAt) {
+        try {
+            const currency = (updatedPayment.currency || "usd").toUpperCase();
+            const pdfBuffer = await generateInvoicePdf({
+                invoiceId: updatedPayment.id,
+                customerName: appointment.customer.name,
+                customerEmail: appointment.customer.email,
+                doctorName: appointment.doctor.name,
+                appointmentDate: appointment.doctorSchedule.startDateTime,
+                amount: updatedPayment.amount,
+                currency,
+                transactionId: updatedPayment.transactionId,
+                paymentDate: paidAt,
+            });
+
+            const fileName = `Invoice-${updatedPayment.id}-${Date.now()}.pdf`;
+            const uploadedFile = await uploadFileToCloudinary(pdfBuffer, fileName);
+            const invoiceUrl = uploadedFile.secure_url;
+
+            await prisma.appointmentPayment.update({
+                where: { id: updatedPayment.id },
+                data: { invoiceUrl },
+            });
+
+            await sendEmail({
+                to: appointment.customer.email,
+                subject: `Payment Invoice - Appointment with Dr. ${appointment.doctor.name}`,
+                templateName: "appointmentInvoice",
+                templateData: {
+                    customerName: appointment.customer.name,
+                    invoiceId: updatedPayment.id,
+                    transactionId: updatedPayment.transactionId,
+                    paymentDate: paidAt.toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                    }),
+                    doctorName: appointment.doctor.name,
+                    appointmentDate: appointment.doctorSchedule.startDateTime.toLocaleDateString(
+                        "en-US",
+                        {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                        }
+                    ),
+                    amount: updatedPayment.amount,
+                    currency,
+                    invoiceUrl,
+                    frontendUrl: envVars.FRONTEND_URL,
+                },
+                attachments: [
+                    {
+                        filename: fileName,
+                        content: pdfBuffer,
+                        contentType: "application/pdf",
+                    },
+                ],
+            });
+        } catch (error) {
+            console.error(
+                `Failed to generate/send invoice for appointment ${appointmentId}:`,
+                error
+            );
+        }
+    }
 
     console.log(
         `Processed checkout.session.completed for appointment ${appointmentId} and payment ${paymentId}`
@@ -80,6 +157,14 @@ const handleOrderCheckoutCompleted = async (
 
     const order = await prisma.order.findUnique({
         where: { id: orderId },
+        include: {
+            customer: true,
+            orderItems: {
+                include: {
+                    medicine: true,
+                },
+            },
+        },
     });
 
     if (!order) {
@@ -88,8 +173,9 @@ const handleOrderCheckoutCompleted = async (
     }
 
     const isPaid = session.payment_status === "paid";
+    const paidAt = isPaid ? new Date() : null;
 
-    await prisma.$transaction(async (tx) => {
+    const updatedPayment = await prisma.$transaction(async (tx) => {
         await tx.order.update({
             where: { id: orderId },
             data: {
@@ -97,17 +183,88 @@ const handleOrderCheckoutCompleted = async (
             },
         });
 
-        await tx.orderPayment.update({
+        return await tx.orderPayment.update({
             where: { id: paymentId },
             data: {
                 stripeEventId: event.id,
                 stripeSessionId: session.id,
                 status: isPaid ? PaymentStatus.PAID : PaymentStatus.UNPAID,
-                paidAt: isPaid ? new Date() : null,
+                paidAt,
                 paymentGatewayData: session as unknown as Prisma.InputJsonValue,
             },
         });
     });
+
+    if (isPaid && paidAt) {
+        try {
+            const currency = (updatedPayment.currency || "usd").toUpperCase();
+            const transactionId = updatedPayment.transactionId || session.id;
+            const items = order.orderItems.map((item) => ({
+                medicineName: item.medicine.name,
+                quantity: item.quantity,
+                price: item.price,
+            }));
+
+            const pdfBuffer = await generateOrderInvoicePdf({
+                invoiceId: updatedPayment.id,
+                orderId: order.id,
+                customerName: order.customer.name,
+                customerEmail: order.customer.email,
+                shippingAddress: order.shippingAddress,
+                phone: order.phone,
+                items,
+                amount: updatedPayment.amount,
+                currency,
+                transactionId,
+                paymentDate: paidAt,
+            });
+
+            const fileName = `Order-Invoice-${order.id}-${Date.now()}.pdf`;
+            const uploadedFile = await uploadFileToCloudinary(pdfBuffer, fileName);
+            const invoiceUrl = uploadedFile.secure_url;
+
+            await prisma.orderPayment.update({
+                where: { id: updatedPayment.id },
+                data: { invoiceUrl },
+            });
+
+            await sendEmail({
+                to: order.customer.email,
+                subject: `Order Invoice - MediGo Order #${order.id.slice(0, 8)}`,
+                templateName: "orderInvoice",
+                templateData: {
+                    customerName: order.customer.name,
+                    invoiceId: updatedPayment.id,
+                    orderId: order.id,
+                    transactionId,
+                    paymentDate: paidAt.toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                    }),
+                    shippingAddress: order.shippingAddress,
+                    phone: order.phone,
+                    items,
+                    amount: updatedPayment.amount,
+                    currency,
+                    invoiceUrl,
+                    frontendUrl: envVars.FRONTEND_URL,
+                },
+                attachments: [
+                    {
+                        filename: fileName,
+                        content: pdfBuffer,
+                        contentType: "application/pdf",
+                    },
+                ],
+            });
+        } catch (error) {
+            console.error(
+                `Failed to generate/send invoice for order ${orderId}:`,
+                error
+            );
+        }
+    }
 
     console.log(
         `Processed checkout.session.completed for order ${orderId} and payment ${paymentId}`

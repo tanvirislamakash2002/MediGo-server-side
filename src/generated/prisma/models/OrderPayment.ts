@@ -43,6 +43,7 @@ export type OrderPaymentMinAggregateOutputType = {
   stripeSessionId: string | null
   stripeEventId: string | null
   status: $Enums.PaymentStatus | null
+  invoiceUrl: string | null
   paidAt: Date | null
   refundedAt: Date | null
   refundReason: string | null
@@ -60,6 +61,7 @@ export type OrderPaymentMaxAggregateOutputType = {
   stripeSessionId: string | null
   stripeEventId: string | null
   status: $Enums.PaymentStatus | null
+  invoiceUrl: string | null
   paidAt: Date | null
   refundedAt: Date | null
   refundReason: string | null
@@ -77,6 +79,7 @@ export type OrderPaymentCountAggregateOutputType = {
   stripeSessionId: number
   stripeEventId: number
   status: number
+  invoiceUrl: number
   paymentGatewayData: number
   paidAt: number
   refundedAt: number
@@ -105,6 +108,7 @@ export type OrderPaymentMinAggregateInputType = {
   stripeSessionId?: true
   stripeEventId?: true
   status?: true
+  invoiceUrl?: true
   paidAt?: true
   refundedAt?: true
   refundReason?: true
@@ -122,6 +126,7 @@ export type OrderPaymentMaxAggregateInputType = {
   stripeSessionId?: true
   stripeEventId?: true
   status?: true
+  invoiceUrl?: true
   paidAt?: true
   refundedAt?: true
   refundReason?: true
@@ -139,6 +144,7 @@ export type OrderPaymentCountAggregateInputType = {
   stripeSessionId?: true
   stripeEventId?: true
   status?: true
+  invoiceUrl?: true
   paymentGatewayData?: true
   paidAt?: true
   refundedAt?: true
@@ -244,6 +250,7 @@ export type OrderPaymentGroupByOutputType = {
   stripeSessionId: string | null
   stripeEventId: string | null
   status: $Enums.PaymentStatus
+  invoiceUrl: string | null
   paymentGatewayData: runtime.JsonValue | null
   paidAt: Date | null
   refundedAt: Date | null
@@ -285,6 +292,7 @@ export type OrderPaymentWhereInput = {
   stripeSessionId?: Prisma.StringNullableFilter<"OrderPayment"> | string | null
   stripeEventId?: Prisma.StringNullableFilter<"OrderPayment"> | string | null
   status?: Prisma.EnumPaymentStatusFilter<"OrderPayment"> | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.StringNullableFilter<"OrderPayment"> | string | null
   paymentGatewayData?: Prisma.JsonNullableFilter<"OrderPayment">
   paidAt?: Prisma.DateTimeNullableFilter<"OrderPayment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"OrderPayment"> | Date | string | null
@@ -304,6 +312,7 @@ export type OrderPaymentOrderByWithRelationInput = {
   stripeSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeEventId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  invoiceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentGatewayData?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -327,6 +336,7 @@ export type OrderPaymentWhereUniqueInput = Prisma.AtLeast<{
   currency?: Prisma.StringFilter<"OrderPayment"> | string
   paymentMethod?: Prisma.EnumPaymentMethodFilter<"OrderPayment"> | $Enums.PaymentMethod
   status?: Prisma.EnumPaymentStatusFilter<"OrderPayment"> | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.StringNullableFilter<"OrderPayment"> | string | null
   paymentGatewayData?: Prisma.JsonNullableFilter<"OrderPayment">
   paidAt?: Prisma.DateTimeNullableFilter<"OrderPayment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableFilter<"OrderPayment"> | Date | string | null
@@ -345,6 +355,7 @@ export type OrderPaymentOrderByWithAggregationInput = {
   stripeSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeEventId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  invoiceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentGatewayData?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -371,6 +382,7 @@ export type OrderPaymentScalarWhereWithAggregatesInput = {
   stripeSessionId?: Prisma.StringNullableWithAggregatesFilter<"OrderPayment"> | string | null
   stripeEventId?: Prisma.StringNullableWithAggregatesFilter<"OrderPayment"> | string | null
   status?: Prisma.EnumPaymentStatusWithAggregatesFilter<"OrderPayment"> | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.StringNullableWithAggregatesFilter<"OrderPayment"> | string | null
   paymentGatewayData?: Prisma.JsonNullableWithAggregatesFilter<"OrderPayment">
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderPayment"> | Date | string | null
   refundedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OrderPayment"> | Date | string | null
@@ -389,6 +401,7 @@ export type OrderPaymentCreateInput = {
   stripeSessionId?: string | null
   stripeEventId?: string | null
   status?: $Enums.PaymentStatus
+  invoiceUrl?: string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Date | string | null
   refundedAt?: Date | string | null
@@ -407,6 +420,7 @@ export type OrderPaymentUncheckedCreateInput = {
   stripeSessionId?: string | null
   stripeEventId?: string | null
   status?: $Enums.PaymentStatus
+  invoiceUrl?: string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Date | string | null
   refundedAt?: Date | string | null
@@ -425,6 +439,7 @@ export type OrderPaymentUpdateInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443,6 +458,7 @@ export type OrderPaymentUncheckedUpdateInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -461,6 +477,7 @@ export type OrderPaymentCreateManyInput = {
   stripeSessionId?: string | null
   stripeEventId?: string | null
   status?: $Enums.PaymentStatus
+  invoiceUrl?: string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Date | string | null
   refundedAt?: Date | string | null
@@ -479,6 +496,7 @@ export type OrderPaymentUpdateManyMutationInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -496,6 +514,7 @@ export type OrderPaymentUncheckedUpdateManyInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -519,6 +538,7 @@ export type OrderPaymentCountOrderByAggregateInput = {
   stripeSessionId?: Prisma.SortOrder
   stripeEventId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  invoiceUrl?: Prisma.SortOrder
   paymentGatewayData?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
@@ -541,6 +561,7 @@ export type OrderPaymentMaxOrderByAggregateInput = {
   stripeSessionId?: Prisma.SortOrder
   stripeEventId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  invoiceUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   refundReason?: Prisma.SortOrder
@@ -558,6 +579,7 @@ export type OrderPaymentMinOrderByAggregateInput = {
   stripeSessionId?: Prisma.SortOrder
   stripeEventId?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  invoiceUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   refundedAt?: Prisma.SortOrder
   refundReason?: Prisma.SortOrder
@@ -615,6 +637,7 @@ export type OrderPaymentCreateWithoutOrderInput = {
   stripeSessionId?: string | null
   stripeEventId?: string | null
   status?: $Enums.PaymentStatus
+  invoiceUrl?: string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Date | string | null
   refundedAt?: Date | string | null
@@ -632,6 +655,7 @@ export type OrderPaymentUncheckedCreateWithoutOrderInput = {
   stripeSessionId?: string | null
   stripeEventId?: string | null
   status?: $Enums.PaymentStatus
+  invoiceUrl?: string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Date | string | null
   refundedAt?: Date | string | null
@@ -665,6 +689,7 @@ export type OrderPaymentUpdateWithoutOrderInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -682,6 +707,7 @@ export type OrderPaymentUncheckedUpdateWithoutOrderInput = {
   stripeSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeEventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  invoiceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentGatewayData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   refundedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -701,6 +727,7 @@ export type OrderPaymentSelect<ExtArgs extends runtime.Types.Extensions.Internal
   stripeSessionId?: boolean
   stripeEventId?: boolean
   status?: boolean
+  invoiceUrl?: boolean
   paymentGatewayData?: boolean
   paidAt?: boolean
   refundedAt?: boolean
@@ -720,6 +747,7 @@ export type OrderPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   stripeSessionId?: boolean
   stripeEventId?: boolean
   status?: boolean
+  invoiceUrl?: boolean
   paymentGatewayData?: boolean
   paidAt?: boolean
   refundedAt?: boolean
@@ -739,6 +767,7 @@ export type OrderPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   stripeSessionId?: boolean
   stripeEventId?: boolean
   status?: boolean
+  invoiceUrl?: boolean
   paymentGatewayData?: boolean
   paidAt?: boolean
   refundedAt?: boolean
@@ -758,6 +787,7 @@ export type OrderPaymentSelectScalar = {
   stripeSessionId?: boolean
   stripeEventId?: boolean
   status?: boolean
+  invoiceUrl?: boolean
   paymentGatewayData?: boolean
   paidAt?: boolean
   refundedAt?: boolean
@@ -767,7 +797,7 @@ export type OrderPaymentSelectScalar = {
   orderId?: boolean
 }
 
-export type OrderPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "currency" | "paymentMethod" | "transactionId" | "stripeSessionId" | "stripeEventId" | "status" | "paymentGatewayData" | "paidAt" | "refundedAt" | "refundReason" | "createdAt" | "updatedAt" | "orderId", ExtArgs["result"]["orderPayment"]>
+export type OrderPaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "amount" | "currency" | "paymentMethod" | "transactionId" | "stripeSessionId" | "stripeEventId" | "status" | "invoiceUrl" | "paymentGatewayData" | "paidAt" | "refundedAt" | "refundReason" | "createdAt" | "updatedAt" | "orderId", ExtArgs["result"]["orderPayment"]>
 export type OrderPaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }
@@ -792,6 +822,7 @@ export type $OrderPaymentPayload<ExtArgs extends runtime.Types.Extensions.Intern
     stripeSessionId: string | null
     stripeEventId: string | null
     status: $Enums.PaymentStatus
+    invoiceUrl: string | null
     paymentGatewayData: runtime.JsonValue | null
     paidAt: Date | null
     refundedAt: Date | null
@@ -1231,6 +1262,7 @@ export interface OrderPaymentFieldRefs {
   readonly stripeSessionId: Prisma.FieldRef<"OrderPayment", 'String'>
   readonly stripeEventId: Prisma.FieldRef<"OrderPayment", 'String'>
   readonly status: Prisma.FieldRef<"OrderPayment", 'PaymentStatus'>
+  readonly invoiceUrl: Prisma.FieldRef<"OrderPayment", 'String'>
   readonly paymentGatewayData: Prisma.FieldRef<"OrderPayment", 'Json'>
   readonly paidAt: Prisma.FieldRef<"OrderPayment", 'DateTime'>
   readonly refundedAt: Prisma.FieldRef<"OrderPayment", 'DateTime'>

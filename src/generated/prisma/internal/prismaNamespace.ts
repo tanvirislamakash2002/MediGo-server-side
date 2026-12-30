@@ -3068,6 +3068,7 @@ export const OrderPaymentScalarFieldEnum = {
   stripeSessionId: 'stripeSessionId',
   stripeEventId: 'stripeEventId',
   status: 'status',
+  invoiceUrl: 'invoiceUrl',
   paymentGatewayData: 'paymentGatewayData',
   paidAt: 'paidAt',
   refundedAt: 'refundedAt',
