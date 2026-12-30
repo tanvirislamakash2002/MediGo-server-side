@@ -1,11 +1,14 @@
 import { NextFunction, Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
-import AppError from "../../errorHelpers/AppError";
-import { IUpdateCustomerInfoPayload, IUpdateCustomerProfilePayload } from "./customer.interface";
+import AppError from "../../../errorHelpers/AppError";
+import {
+    IUpdateCustomerInfoPayload,
+    IUpdateCustomerProfilePayload,
+} from "./customer-profile.interface";
 
 export const updateMyCustomerProfileMiddleware = (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
 ) => {
     try {

@@ -1,7 +1,11 @@
 import express, { Router } from "express";
 import { customerProfileController } from "./customer-profile.controller";
 import auth from "../../../middlewares/auth";
+import { validateRequest } from "../../../middlewares/validateRequest";
+import { multerUpload } from "../../../config/multer.config";
 import { Role } from "../../../../generated/prisma/enums";
+import { updateMyCustomerProfileMiddleware } from "./customer-profile.middlewares";
+import { CustomerProfileValidation } from "./customer-profile.validation";
 
 const router = express.Router();
 
@@ -11,6 +15,16 @@ router.use(auth(Role.CUSTOMER));
 // Profile routes
 router.get("/", customerProfileController.getProfile);
 router.patch("/", customerProfileController.updateProfile);
+router.patch(
+    "/update-my-profile",
+    multerUpload.fields([
+        { name: "profilePhoto", maxCount: 1 },
+        { name: "medicalReports", maxCount: 5 },
+    ]),
+    updateMyCustomerProfileMiddleware,
+    validateRequest(CustomerProfileValidation.updateCustomerProfileZodSchema),
+    customerProfileController.updateMyProfile
+);
 router.post("/avatar", customerProfileController.uploadAvatar);
 router.post("/change-password", customerProfileController.changePassword);
 

@@ -1,7 +1,22 @@
 import bcrypt from "bcryptjs";
+import { StatusCodes } from "http-status-codes";
+import { deleteFileFromCloudinary } from "../../../config/cloudinary.config";
+import AppError from "../../../errorHelpers/AppError";
 import { uploadService } from "../../upload/upload.service";
 import { prisma } from "../../../lib/prisma";
 import { Prisma } from "../../../../generated/prisma/client";
+import { IUpdateCustomerProfilePayload } from "./customer-profile.interface";
+import { convertToDateTime } from "./customer-profile.utils";
+
+const omitUndefined = <T extends Record<string, unknown>>(obj: T): Partial<T> => {
+    const cleaned: Partial<T> = {};
+    for (const [key, value] of Object.entries(obj)) {
+        if (value !== undefined) {
+            (cleaned as Record<string, unknown>)[key] = value;
+        }
+    }
+    return cleaned;
+};
 
 // Get customer profile
 const getProfile = async (userId: string) => {
@@ -104,6 +119,26 @@ const updateProfile = async (userId: string, data: { name?: string; email?: stri
                 role: true
             }
         });
+
+        const existingCustomer = await prisma.customer.findFirst({
+            where: { userId, isDeleted: false },
+            select: { id: true }
+        });
+
+        if (existingCustomer) {
+            const customerSyncData: Prisma.CustomerUpdateInput = {};
+            if (data.name !== undefined) customerSyncData.name = data.name;
+            if (data.email !== undefined) customerSyncData.email = data.email;
+            if (data.phone !== undefined) customerSyncData.contactNumber = data.phone;
+            if (data.address !== undefined) customerSyncData.address = data.address;
+
+            if (Object.keys(customerSyncData).length > 0) {
+                await prisma.customer.update({
+                    where: { id: existingCustomer.id },
+                    data: customerSyncData
+                });
+            }
+        }
 
         return {
             success: true,
@@ -617,9 +652,155 @@ const formatTimeAgo = (date: Date): string => {
     return `${Math.floor(hours / 24)} days ago`;
 };
 
+const updateMyProfile = async (
+    userId: string,
+    payload: IUpdateCustomerProfilePayload
+) => {
+    const customerData = await prisma.customer.findFirst({
+        where: {
+            userId,
+            isDeleted: false,
+        },
+        include: {
+            customerHealthData: true,
+            medicalReports: true,
+        },
+    });
+
+    if (!customerData) {
+        throw new AppError(StatusCodes.NOT_FOUND, "Customer profile not found");
+    }
+
+    const cloudinaryUrlsToDelete: string[] = [];
+
+    await prisma.$transaction(async (tx) => {
+        if (payload.customerInfo) {
+            const customerUpdateData = omitUndefined(
+                payload.customerInfo as Record<string, unknown>
+            ) as Prisma.CustomerUpdateInput;
+
+            if (Object.keys(customerUpdateData).length > 0) {
+                await tx.customer.update({
+                    where: { id: customerData.id },
+                    data: customerUpdateData,
+                });
+            }
+
+            if (
+                payload.customerInfo.name !== undefined ||
+                payload.customerInfo.profilePhoto !== undefined ||
+                payload.customerInfo.contactNumber !== undefined ||
+                payload.customerInfo.address !== undefined
+            ) {
+                const userUpdateData: Prisma.UserUpdateInput = {};
+                if (payload.customerInfo.name !== undefined) {
+                    userUpdateData.name = payload.customerInfo.name;
+                }
+                if (payload.customerInfo.profilePhoto !== undefined) {
+                    userUpdateData.image = payload.customerInfo.profilePhoto;
+                }
+                if (payload.customerInfo.contactNumber !== undefined) {
+                    userUpdateData.phone = payload.customerInfo.contactNumber;
+                }
+                if (payload.customerInfo.address !== undefined) {
+                    userUpdateData.address = payload.customerInfo.address;
+                }
+
+                await tx.user.update({
+                    where: { id: customerData.userId },
+                    data: userUpdateData,
+                });
+            }
+        }
+
+        if (payload.customerHealthData) {
+            const { dateOfBirth, ...restHealthData } = payload.customerHealthData;
+            const cleanedHealthFields = omitUndefined(
+                restHealthData as Record<string, unknown>
+            );
+
+            if (dateOfBirth !== undefined) {
+                const parsedDate = convertToDateTime(dateOfBirth);
+                if (!parsedDate) {
+                    throw new AppError(StatusCodes.BAD_REQUEST, "Invalid dateOfBirth format");
+                }
+                (cleanedHealthFields as Record<string, unknown>).dateOfBirth = parsedDate;
+            }
+
+            await tx.customerHealthData.upsert({
+                where: { customerId: customerData.id },
+                update: cleanedHealthFields as Prisma.CustomerHealthDataUpdateInput,
+                create: {
+                    customerId: customerData.id,
+                    ...(cleanedHealthFields as Omit<
+                        Prisma.CustomerHealthDataUncheckedCreateInput,
+                        "customerId"
+                    >),
+                },
+            });
+        }
+
+        if (
+            payload.medicalReports &&
+            Array.isArray(payload.medicalReports) &&
+            payload.medicalReports.length > 0
+        ) {
+            for (const report of payload.medicalReports) {
+                if (report.shouldDelete && report.reportId) {
+                    const existingReport = await tx.medicalReport.findFirst({
+                        where: {
+                            id: report.reportId,
+                            customerId: customerData.id,
+                        },
+                    });
+
+                    if (!existingReport) {
+                        throw new AppError(
+                            StatusCodes.NOT_FOUND,
+                            `Medical report ${report.reportId} not found`
+                        );
+                    }
+
+                    await tx.medicalReport.delete({
+                        where: { id: existingReport.id },
+                    });
+
+                    if (existingReport.reportLink) {
+                        cloudinaryUrlsToDelete.push(existingReport.reportLink);
+                    }
+                } else if (report.reportName && report.reportLink) {
+                    await tx.medicalReport.create({
+                        data: {
+                            customerId: customerData.id,
+                            reportName: report.reportName,
+                            reportLink: report.reportLink,
+                        },
+                    });
+                }
+            }
+        }
+    });
+
+    if (cloudinaryUrlsToDelete.length > 0) {
+        await Promise.allSettled(
+            cloudinaryUrlsToDelete.map((url) => deleteFileFromCloudinary(url))
+        );
+    }
+
+    return await prisma.customer.findUnique({
+        where: { id: customerData.id },
+        include: {
+            user: true,
+            customerHealthData: true,
+            medicalReports: true,
+        },
+    });
+};
+
 export const customerProfileService = {
     getProfile,
     updateProfile,
+    updateMyProfile,
     uploadAvatar,
     changePassword,
     getAddresses,

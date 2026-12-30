@@ -8,13 +8,17 @@ import { CartRoutes } from "../modules/cart/cart.route";
 import { OrderRoutes } from "../modules/order/order.route";
 import { ReviewRoutes } from "../modules/reviews";
 import { WishlistRoutes } from "../modules/wishlist/wishlist.route";
-import { AdminProfileRoutes, CustomerProfileRoutes, SellerProfileRoutes } from "../modules/profile";
+import {
+    AdminProfileRoutes,
+    CustomerProfileRoutes,
+    DoctorProfileRoutes,
+    SellerProfileRoutes,
+} from "../modules/profile";
 import { AuthRoutes } from "../modules/auth/auth.route";
 import { SpecialtyRoutes } from "../modules/specialty/specialty.route";
 import { DoctorRoutes } from "../modules/doctor/doctor.route";
 import { DoctorScheduleRoutes } from "../modules/doctorSchedule/doctorSchedule.route";
 import { AppointmentRoutes } from "../modules/appointment/appointment.route";
-import { CustomerRoutes } from "../modules/customer/customer.route";
 
 const router = Router()
 
@@ -24,7 +28,6 @@ router.use('/users', UserRoutes);
 router.use('/doctors', DoctorRoutes);
 router.use('/doctor-schedules', DoctorScheduleRoutes);
 router.use('/appointments', AppointmentRoutes);
-router.use('/customers', CustomerRoutes);
 router.use('/dashboard', DashboardRoutes);
 router.use('/specialties', SpecialtyRoutes)
 router.use('/category', CategoryRoutes)
@@ -37,4 +40,5 @@ router.use('/wishlist', WishlistRoutes);
 router.use('/admin/profile', AdminProfileRoutes);
 router.use('/seller/profile', SellerProfileRoutes);
 router.use('/customer/profile', CustomerProfileRoutes);
+router.use('/doctor/profile', DoctorProfileRoutes);
 export const IndexRoutes = router

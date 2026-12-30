@@ -1,6 +1,6 @@
 import z from "zod";
-import { BloodGroup, Gender } from "../../../generated/prisma/enums";
-import { convertToDateTime } from "./customer.utils";
+import { BloodGroup, Gender } from "../../../../generated/prisma/enums";
+import { convertToDateTime } from "./customer-profile.utils";
 
 const updateCustomerProfileZodSchema = z.object({
     customerInfo: z
@@ -108,6 +108,6 @@ const updateCustomerProfileZodSchema = z.object({
         ),
 });
 
-export const CustomerValidation = {
+export const CustomerProfileValidation = {
     updateCustomerProfileZodSchema,
 };

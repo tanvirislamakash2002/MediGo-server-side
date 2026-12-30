@@ -1,6 +1,9 @@
 import { NextFunction, Request, Response } from "express";
+import { StatusCodes } from "http-status-codes";
 import { uploadMiddleware } from "../../upload/upload.controller";
-import {customerProfileService} from "./customer-profile.service";
+import { catchAsync } from "../../../shared/catchAsync";
+import { sendResponse } from "../../../shared/sendResponse";
+import { customerProfileService } from "./customer-profile.service";
 
 // Avatar upload - reuse the middleware from upload module
 const uploadAvatarHandler = async (req: Request, res: Response, next: NextFunction) => {
@@ -301,9 +304,29 @@ const deleteAccount = async (req: Request, res: Response, next: NextFunction) =>
     }
 };
 
+const updateMyProfile = catchAsync(async (req: Request, res: Response) => {
+    const user = req.user;
+    if (!user) {
+        return res.status(StatusCodes.UNAUTHORIZED).json({
+            success: false,
+            message: "Unauthorized",
+        });
+    }
+
+    const result = await customerProfileService.updateMyProfile(user.userId, req.body);
+
+    sendResponse(res, {
+        success: true,
+        httpStatusCode: StatusCodes.OK,
+        message: "Profile updated successfully",
+        data: result,
+    });
+});
+
 export const customerProfileController = {
     getProfile,
     updateProfile,
+    updateMyProfile,
     uploadAvatar,
     changePassword,
     getAddresses,
