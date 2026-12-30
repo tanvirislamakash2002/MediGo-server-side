@@ -1,5 +1,5 @@
 import express, { Router } from "express";
-import { reviewController } from "./medicineReviews.controller";
+import { MedicineReviewController } from "./medicineReviews.controller";
 import { checkAuth } from "../../../middlewares/checkAuth";
 import { Role } from "../../../../generated/prisma/enums";
 
@@ -8,82 +8,82 @@ const router = express.Router();
 // Public routes
 router.get(
     "/medicine/:medicineId",
-    reviewController.getMedicineReviews
+    MedicineReviewController.getMedicineReviews
 );
 
 router.get(
     "/medicine/:medicineId/rating",
-    reviewController.getMedicineRating
+    MedicineReviewController.getMedicineRating
 );
 
 // Customer routes
 router.post(
     "/",
     checkAuth(Role.CUSTOMER),
-    reviewController.createMedicineReviews
+    MedicineReviewController.createMedicineReviews
 );
 
 router.get(
     "/my-reviews",
     checkAuth(Role.CUSTOMER),
-    reviewController.getMyMedicineReviews
+    MedicineReviewController.getMyMedicineReviews
 );
 
 router.post(
     "/user/order",
     checkAuth(Role.CUSTOMER),
-    reviewController.getUserReviewsOfMedicine
+    MedicineReviewController.getUserReviewsOfMedicine
 );
 
 router.patch(
     "/:reviewId",
     checkAuth(Role.CUSTOMER),
-    reviewController.updateMedicineReviews
+    MedicineReviewController.updateMedicineReviews
 );
 
 router.delete(
     "/:reviewId",
     checkAuth(Role.CUSTOMER),
-    reviewController.deleteMedicineReviews
+    MedicineReviewController.deleteMedicineReviews
 );
 
 // Seller routes
 router.get(
     "/seller",
     checkAuth(Role.SELLER),
-    reviewController.getSellerReviews
+    MedicineReviewController.getSellerReviews
 );
 router.get(
     "/seller/stats",
     checkAuth(Role.SELLER),
-    reviewController.getSellerReviewStats
+    MedicineReviewController.getSellerReviewStats
 );
 router.post(
     "/:reviewId/respond",
     checkAuth(Role.SELLER),
-    reviewController.respondToReview
+    MedicineReviewController.respondToReview
 );
 
 // Admin routes 
 router.get(
     "/admin/reviews",
     checkAuth(Role.ADMIN, Role.SUPER_ADMIN),
-    reviewController.getAllMedicineReviewsForAdmin
+    MedicineReviewController.getAllMedicineReviewsForAdmin
 );
 router.get(
     "/admin/stats",
     checkAuth(Role.ADMIN, Role.SUPER_ADMIN),
-    reviewController.getAdminMedicineReviewStats
+    MedicineReviewController.getAdminMedicineReviewStats
 );
 router.patch(
     "/admin/reviews/:reviewId/status",
     checkAuth(Role.ADMIN, Role.SUPER_ADMIN),
-    reviewController.updateMedicineReviewStatus
+    MedicineReviewController.updateMedicineReviewStatus
 );
 router.patch(
     "/admin/reviews/bulk",
     checkAuth(Role.ADMIN, Role.SUPER_ADMIN),
-    reviewController.bulkUpdateMedicineReviewStatus
+    MedicineReviewController.bulkUpdateMedicineReviewStatus
 );
 
 export const MedicineReviewsRoutes: Router = router;

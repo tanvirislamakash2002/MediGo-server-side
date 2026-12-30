@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { reviewService } from "./medicineReviews.service";
+import { MedicineReviewService } from "./medicineReviews.service";
 
 const createMedicineReviews = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -27,7 +27,7 @@ const createMedicineReviews = async (req: Request, res: Response, next: NextFunc
             });
         }
 
-        const result = await reviewService.createMedicineReviews({
+        const result = await MedicineReviewService.createMedicineReviews({
             customerId: user.userId,
             medicineId,
             rating,
@@ -57,7 +57,7 @@ const getMyMedicineReviews = async (req: Request, res: Response, next: NextFunct
         const page = req.query.page ? parseInt(req.query.page as string) : 1;
         const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
 
-        const result = await reviewService.getMyMedicineReviews(user.userId, page, limit);
+        const result = await MedicineReviewService.getMyMedicineReviews(user.userId, page, limit);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -97,7 +97,7 @@ const updateMedicineReviews = async (req: Request, res: Response, next: NextFunc
             });
         }
 
-        const result = await reviewService.updateMedicineReviews(reviewId as string, user.userId, rating, comment);
+        const result = await MedicineReviewService.updateMedicineReviews(reviewId as string, user.userId, rating, comment);
 
         if (result.success) {
             return res.status(200).json(result);
@@ -128,7 +128,7 @@ const deleteMedicineReviews = async (req: Request, res: Response, next: NextFunc
             });
         }
 
-        const result = await reviewService.deleteMedicineReviews(reviewId as string, user.userId);
+        const result = await MedicineReviewService.deleteMedicineReviews(reviewId as string, user.userId);
 
         if (result.success) {
             return res.status(200).json(result);
@@ -153,7 +153,7 @@ const getMedicineReviews = async (req: Request, res: Response, next: NextFunctio
             });
         }
 
-        const result = await reviewService.getMedicineReviews(medicineId as string, page, limit);
+        const result = await MedicineReviewService.getMedicineReviews(medicineId as string, page, limit);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -171,7 +171,7 @@ const getMedicineRating = async (req: Request, res: Response, next: NextFunction
             });
         }
 
-        const result = await reviewService.getMedicineRating(medicineId as string);
+        const result = await MedicineReviewService.getMedicineRating(medicineId as string);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -196,7 +196,7 @@ const getUserReviewsOfMedicine = async (req: Request, res: Response, next: NextF
             });
         }
 
-        const result = await reviewService.getUserReviewsForOrder(user.userId, medicineIds);
+        const result = await MedicineReviewService.getUserReviewsForOrder(user.userId, medicineIds);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -230,7 +230,7 @@ const getSellerReviews = async (req: Request, res: Response, next: NextFunction)
         const search = req.query.search as string | undefined;
         const sort = req.query.sort as string || "newest";
 
-        const result = await reviewService.getSellerReviews(
+        const result = await MedicineReviewService.getSellerReviews(
             user.userId,
             page,
             limit,
@@ -266,7 +266,7 @@ const getSellerReviewStats = async (req: Request, res: Response, next: NextFunct
             });
         }
 
-        const result = await reviewService.getSellerReviewStats(user.userId);
+        const result = await MedicineReviewService.getSellerReviewStats(user.userId);
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -308,7 +308,7 @@ const respondToReview = async (req: Request, res: Response, next: NextFunction) 
             });
         }
 
-        const result = await reviewService.respondToReview(reviewId as string, user.userId, response);
+        const result = await MedicineReviewService.respondToReview(reviewId as string, user.userId, response);
 
         if (result.success) {
             res.status(200).json(result);
@@ -340,7 +340,7 @@ const getAllMedicineReviewsForAdmin = async (req: Request, res: Response, next: 
         const toDate = req.query.toDate ? new Date(req.query.toDate as string) : undefined;
         const sort = req.query.sort as string || "newest";
 
-        const result = await reviewService.getAllMedicineReviewsForAdmin(
+        const result = await MedicineReviewService.getAllMedicineReviewsForAdmin(
             page,
             limit,
             status,
@@ -368,7 +368,7 @@ const getAdminMedicineReviewStats = async (req: Request, res: Response, next: Ne
             });
         }
 
-        const result = await reviewService.getAdminMedicineReviewStats();
+        const result = await MedicineReviewService.getAdminMedicineReviewStats();
         res.status(200).json(result);
     } catch (error) {
         next(error);
@@ -411,7 +411,7 @@ const updateMedicineReviewStatus = async (req: Request, res: Response, next: Nex
             });
         }
 
-        const result = await reviewService.updateMedicineReviewStatus(
+        const result = await MedicineReviewService.updateMedicineReviewStatus(
             reviewId as string,
             status,
             suspendReason,
@@ -455,7 +455,7 @@ const bulkUpdateMedicineReviewStatus = async (req: Request, res: Response, next:
             });
         }
 
-        const result = await reviewService.bulkUpdateMedicineReviewStatus(
+        const result = await MedicineReviewService.bulkUpdateMedicineReviewStatus(
             reviewIds,
             status,
             suspendReason,
@@ -469,7 +469,7 @@ const bulkUpdateMedicineReviewStatus = async (req: Request, res: Response, next:
 };
 
 
-export const reviewController = {
+export const MedicineReviewController = {
     createMedicineReviews,
     getMyMedicineReviews,
     updateMedicineReviews,

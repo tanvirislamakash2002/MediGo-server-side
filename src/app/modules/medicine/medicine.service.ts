@@ -1,6 +1,6 @@
 import { Medicine, Prisma } from "../../../generated/prisma/client";
 import { prisma } from "../../lib/prisma";
-import { reviewService } from "../reviews/medicineReviews/medicineReviews.service";
+import { MedicineReviewService } from "../reviews/medicineReviews/medicineReviews.service";
 
 const createMedicine = async (data: Omit<Medicine, "id" | "createdAt" | "updatedAt" | "sellerId">, userId: string) => {
     const result = await prisma.medicine.create({
@@ -236,8 +236,8 @@ const getMedicineById = async (medicineId: string, userId?: string) => {
         let userHasReviewed = false;
 
         if (userId) {
-            userHasPurchased = await reviewService.checkUserPurchased(userId, medicineId);
-            const userReview = await reviewService.getUserReview(userId, medicineId);
+            userHasPurchased = await MedicineReviewService.checkUserPurchased(userId, medicineId);
+            const userReview = await MedicineReviewService.getUserReviewsOfMedicine(userId, medicineId);
             userHasReviewed = !!userReview;
         }
 

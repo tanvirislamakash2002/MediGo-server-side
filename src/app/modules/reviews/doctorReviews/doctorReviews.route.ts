@@ -1,26 +1,26 @@
 import express from 'express';
-import { ReviewController } from './doctorReviews.controller';
-import { ReviewValidation } from './doctorReviews.validation';
+import { DoctorReviewController } from './doctorReviews.controller';
+import { DoctorReviewValidation } from './doctorReviews.validation';
 import { Role } from '../../../../generated/prisma/enums';
 import { checkAuth } from '../../../middlewares/checkAuth';
 import { validateRequest } from '../../../middlewares/validateRequest';
 
 const router = express.Router();
 
-router.get('/', ReviewController.getAllReviews);
+router.get('/', DoctorReviewController.getAllDoctorReviews);
 
 router.post(
     '/',
     checkAuth(Role.CUSTOMER),
-    validateRequest(ReviewValidation.createReviewZodSchema),
-    ReviewController.giveReview
+    validateRequest(DoctorReviewValidation.createReviewZodSchema),
+    DoctorReviewController.giveDoctorReview
 );
 
-router.get('/my-reviews', checkAuth(Role.CUSTOMER, Role.DOCTOR), ReviewController.myReviews);
+router.get('/my-reviews', checkAuth(Role.CUSTOMER, Role.DOCTOR), DoctorReviewController.myDoctorReviews);
 
-router.patch('/:id', checkAuth(Role.CUSTOMER), validateRequest(ReviewValidation.updateReviewZodSchema), ReviewController.updateReview);
+router.patch('/:id', checkAuth(Role.CUSTOMER), validateRequest(DoctorReviewValidation.updateReviewZodSchema), DoctorReviewController.updateDoctorReview);
 
-router.delete('/:id', checkAuth(Role.CUSTOMER), ReviewController.deleteReview);
+router.delete('/:id', checkAuth(Role.CUSTOMER), DoctorReviewController.deleteDoctorReview);
 
 
 

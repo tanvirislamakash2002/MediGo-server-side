@@ -26,7 +26,7 @@ const updateReviewZodSchema = z
         message: "At least one of rating or comment is required",
     });
 
-export const ReviewValidation = {
+export const DoctorReviewValidation = {
     createReviewZodSchema,
     updateReviewZodSchema,
 };

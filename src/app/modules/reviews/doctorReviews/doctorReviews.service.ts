@@ -9,7 +9,10 @@ import {
 import AppError from "../../../errorHelpers/AppError";
 import { IRequestUser } from "../../../interfaces/requestUser.interface";
 import { prisma } from "../../../lib/prisma";
-import { ICreateReviewPayload, IUpdateReviewPayload } from "./doctorReviews.interface";
+import {
+    ICreateDoctorReviewPayload,
+    IUpdateDoctorReviewPayload,
+} from "./doctorReviews.interface";
 
 const getCustomerByUser = async (user: IRequestUser) => {
     const customer = await prisma.customer.findFirst({
@@ -66,7 +69,7 @@ const syncDoctorRatingStats = async (tx: Prisma.TransactionClient, doctorId: str
     });
 };
 
-const giveReview = async (user: IRequestUser, payload: ICreateReviewPayload) => {
+const giveDoctorReview = async (user: IRequestUser, payload: ICreateDoctorReviewPayload) => {
     const customerData = await getCustomerByUser(user);
 
     const appointmentData = await prisma.appointment.findUnique({
@@ -126,7 +129,7 @@ const giveReview = async (user: IRequestUser, payload: ICreateReviewPayload) => 
     });
 };
 
-const getAllReviews = async () => {
+const getAllDoctorReviews = async () => {
     return await prisma.doctorReviews.findMany({
         where: {
             status: ReviewStatus.APPROVED,
@@ -142,7 +145,7 @@ const getAllReviews = async () => {
     });
 };
 
-const myReviews = async (user: IRequestUser) => {
+const myDoctorReviews = async (user: IRequestUser) => {
     if (user.role === Role.DOCTOR) {
         const doctorData = await getDoctorByUser(user);
         return await prisma.doctorReviews.findMany({
@@ -178,10 +181,10 @@ const myReviews = async (user: IRequestUser) => {
     throw new AppError(StatusCodes.FORBIDDEN, "Only customers and doctors can view their reviews");
 };
 
-const updateReview = async (
+const updateDoctorReview = async (
     user: IRequestUser,
     reviewId: string,
-    payload: IUpdateReviewPayload
+    payload: IUpdateDoctorReviewPayload
 ) => {
     const customerData = await getCustomerByUser(user);
 
@@ -221,7 +224,7 @@ const updateReview = async (
     });
 };
 
-const deleteReview = async (user: IRequestUser, reviewId: string) => {
+const deleteDoctorReview = async (user: IRequestUser, reviewId: string) => {
     const customerData = await getCustomerByUser(user);
 
     const reviewData = await prisma.doctorReviews.findUnique({
@@ -251,10 +254,10 @@ const deleteReview = async (user: IRequestUser, reviewId: string) => {
     });
 };
 
-export const ReviewService = {
-    giveReview,
-    getAllReviews,
-    myReviews,
-    updateReview,
-    deleteReview,
+export const DoctorReviewService = {
+    giveDoctorReview,
+    getAllDoctorReviews,
+    myDoctorReviews,
+    updateDoctorReview,
+    deleteDoctorReview,
 };

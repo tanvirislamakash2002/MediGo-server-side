@@ -1,10 +1,10 @@
 import { Prisma } from "../../../../generated/prisma/client";
 import { ReviewStatus } from "../../../../generated/prisma/enums";
 import { prisma } from "../../../lib/prisma";
-import { CreateOrderReviewsInput } from "./medicineReviews.interface";
+import { ICreateMedicineReviewPayload } from "./medicineReviews.interface";
 
 
-const createMedicineReviews = async (data: CreateOrderReviewsInput) => {
+const createMedicineReviews = async (data: ICreateMedicineReviewPayload) => {
     try {
         // Check if user has already reviewed this medicine
         const existingReview = await prisma.medicineReviews.findUnique({
@@ -1146,7 +1146,7 @@ const bulkUpdateMedicineReviewStatus = async (
     }
 };
 
-export const reviewService = {
+export const MedicineReviewService = {
     createMedicineReviews,
     getMyMedicineReviews,
     updateMedicineReviews,

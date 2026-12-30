@@ -4,6 +4,8 @@ import { auth } from "../lib/auth";
 import { prisma } from "../lib/prisma";
 
 export const seedSuperAdmin = async () => {
+    let createdUserId: string | null = null;
+
     try {
         const isSuperAdminExist = await prisma.user.findFirst({
             where: {
@@ -26,6 +28,7 @@ export const seedSuperAdmin = async () => {
                 rememberMe: false,
             }
         })
+        createdUserId = superAdminUser.user.id;
 
         await prisma.$transaction(async (tx) => {
             await tx.user.update({
@@ -61,10 +64,13 @@ export const seedSuperAdmin = async () => {
         console.log("Super Admin Created ", superAdmin);
     } catch (error) {
         console.error("Error seeding super admin: ", error);
-        await prisma.user.delete({
-            where: {
-                email: envVars.SUPER_ADMIN_EMAIL,
-            }
-        })
+        if (createdUserId) {
+            await prisma.user.deleteMany({
+                where: {
+                    id: createdUserId,
+                }
+            })
+        }
+        throw error;
     }
 }

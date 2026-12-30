@@ -3,12 +3,12 @@ import { StatusCodes } from "http-status-codes";
 import { IRequestUser } from "../../../interfaces/requestUser.interface";
 import { catchAsync } from "../../../shared/catchAsync";
 import { sendResponse } from "../../../shared/sendResponse";
-import { ReviewService } from "./doctorReviews.service";
+import { DoctorReviewService } from "./doctorReviews.service";
 
-const giveReview = catchAsync(async (req: Request, res: Response) => {
+const giveDoctorReview = catchAsync(async (req: Request, res: Response) => {
     const payload = req.body;
     const user = req.user as IRequestUser;
-    const result = await ReviewService.giveReview(user, payload);
+    const result = await DoctorReviewService.giveDoctorReview(user, payload);
     sendResponse(res, {
         httpStatusCode: StatusCodes.CREATED,
         success: true,
@@ -17,8 +17,8 @@ const giveReview = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
-const getAllReviews = catchAsync(async (_req: Request, res: Response) => {
-    const result = await ReviewService.getAllReviews();
+const getAllDoctorReviews = catchAsync(async (_req: Request, res: Response) => {
+    const result = await DoctorReviewService.getAllDoctorReviews();
     sendResponse(res, {
         httpStatusCode: StatusCodes.OK,
         success: true,
@@ -27,9 +27,9 @@ const getAllReviews = catchAsync(async (_req: Request, res: Response) => {
     });
 });
 
-const myReviews = catchAsync(async (req: Request, res: Response) => {
+const myDoctorReviews = catchAsync(async (req: Request, res: Response) => {
     const user = req.user as IRequestUser;
-    const result = await ReviewService.myReviews(user);
+    const result = await DoctorReviewService.myDoctorReviews(user);
     sendResponse(res, {
         httpStatusCode: StatusCodes.OK,
         success: true,
@@ -38,12 +38,12 @@ const myReviews = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
-const updateReview = catchAsync(async (req: Request, res: Response) => {
+const updateDoctorReview = catchAsync(async (req: Request, res: Response) => {
     const user = req.user as IRequestUser;
     const reviewId = req.params.id as string;
     const payload = req.body;
 
-    const result = await ReviewService.updateReview(user, reviewId, payload);
+    const result = await DoctorReviewService.updateDoctorReview(user, reviewId, payload);
     sendResponse(res, {
         httpStatusCode: StatusCodes.OK,
         success: true,
@@ -52,10 +52,10 @@ const updateReview = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
-const deleteReview = catchAsync(async (req: Request, res: Response) => {
+const deleteDoctorReview = catchAsync(async (req: Request, res: Response) => {
     const user = req.user as IRequestUser;
     const reviewId = req.params.id as string;
-    const result = await ReviewService.deleteReview(user, reviewId);
+    const result = await DoctorReviewService.deleteDoctorReview(user, reviewId);
     sendResponse(res, {
         httpStatusCode: StatusCodes.OK,
         success: true,
@@ -64,10 +64,10 @@ const deleteReview = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
-export const ReviewController = {
-    giveReview,
-    getAllReviews,
-    myReviews,
-    updateReview,
-    deleteReview,
+export const DoctorReviewController = {
+    giveDoctorReview,
+    getAllDoctorReviews,
+    myDoctorReviews,
+    updateDoctorReview,
+    deleteDoctorReview,
 };

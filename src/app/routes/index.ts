@@ -6,8 +6,7 @@ import { CategoryRoutes } from "../modules/category/category.route";
 import { MedicineRoutes } from "../modules/medicine/medicine.route";
 import { CartRoutes } from "../modules/cart/cart.route";
 import { OrderRoutes } from "../modules/order/order.route";
-import { MedicineReviewsRoutes } from "../modules/reviews/medicineReviews/medicineReviews.route";
-import { DoctorReviewsRoutes } from "../modules/reviews/doctorReviews/doctorReviews.route";
+import { ReviewRoutes } from "../modules/reviews";
 import { WishlistRoutes } from "../modules/wishlist/wishlist.route";
 import { AdminProfileRoutes, CustomerProfileRoutes, SellerProfileRoutes } from "../modules/profile";
 import { AuthRoutes } from "../modules/auth/auth.route";
@@ -32,8 +31,7 @@ router.use('/category', CategoryRoutes)
 router.use('/medicine', MedicineRoutes)
 router.use('/cart', CartRoutes);
 router.use('/order', OrderRoutes)
-router.use('/medicine-reviews', MedicineReviewsRoutes);
-router.use('/doctor-reviews', DoctorReviewsRoutes);
+router.use('/reviews', ReviewRoutes);
 router.use('/wishlist', WishlistRoutes);
 
 router.use('/admin/profile', AdminProfileRoutes);

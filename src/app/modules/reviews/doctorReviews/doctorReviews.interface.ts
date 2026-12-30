@@ -1,10 +1,10 @@
-export interface ICreateReviewPayload {
+export interface ICreateDoctorReviewPayload {
     appointmentId: string;
     rating: number;
     comment?: string;
 }
 
-export interface IUpdateReviewPayload {
+export interface IUpdateDoctorReviewPayload {
     rating?: number;
     comment?: string;
 }

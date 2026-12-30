@@ -1,4 +1,4 @@
-export interface CreateOrderReviewsInput {
+export interface ICreateMedicineReviewPayload {
     customerId: string;
     medicineId: string;
     rating: number;
