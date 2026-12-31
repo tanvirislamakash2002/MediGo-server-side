@@ -113,6 +113,13 @@ const givePrescription = async (user: IRequestUser, payload: ICreatePrescription
     const createdPrescription = await prisma.doctorPrescription.create({
         data: createData,
         include: {
+            customer: true,
+            doctor: true,
+            appointment: {
+                include: {
+                    doctorSchedule: true,
+                },
+            },
             items: true,
         },
     });
@@ -126,76 +133,89 @@ const givePrescription = async (user: IRequestUser, payload: ICreatePrescription
         ...(item.instructions ? { instructions: item.instructions } : {}),
     }));
 
-    const pdfBuffer = await generatePrescriptionPDF({
-        doctorName: doctorData.name,
-        doctorEmail: doctorData.email,
-        customerName: appointmentData.customer.name,
-        customerEmail: appointmentData.customer.email,
-        appointmentDate: appointmentData.doctorSchedule.startDateTime,
-        diagnosis: createdPrescription.diagnosis,
-        instructions: createdPrescription.instructions,
-        notes: createdPrescription.notes,
-        followUpDate,
-        prescriptionId: createdPrescription.id,
-        createdAt: createdPrescription.createdAt,
-        items: pdfItems,
-    });
-
     const fileName = `Prescription-${Date.now()}.pdf`;
-    const uploadedFile = await uploadFileToCloudinary(pdfBuffer, fileName);
-    const pdfUrl = uploadedFile.secure_url;
-
-    const updatedPrescription = await prisma.doctorPrescription.update({
-        where: { id: createdPrescription.id },
-        data: { pdfUrl },
-        include: {
-            customer: true,
-            doctor: true,
-            appointment: {
-                include: {
-                    doctorSchedule: true,
-                },
-            },
-            items: true,
-        },
-    });
+    let pdfBuffer: Buffer | null = null;
+    let pdfUrl: string | null = null;
+    let result = createdPrescription;
 
     try {
-        const specialization = appointmentData.doctor.specialties
-            .map((s) => s.specialty.title)
-            .join(", ");
+        pdfBuffer = await generatePrescriptionPDF({
+            doctorName: doctorData.name,
+            doctorEmail: doctorData.email,
+            customerName: appointmentData.customer.name,
+            customerEmail: appointmentData.customer.email,
+            appointmentDate: appointmentData.doctorSchedule.startDateTime,
+            diagnosis: createdPrescription.diagnosis,
+            instructions: createdPrescription.instructions,
+            notes: createdPrescription.notes,
+            followUpDate,
+            prescriptionId: createdPrescription.id,
+            createdAt: createdPrescription.createdAt,
+            items: pdfItems,
+        });
 
-        await sendEmail({
-            to: appointmentData.customer.email,
-            subject: `You have received a new prescription from Dr. ${appointmentData.doctor.name}`,
-            templateName: "prescription",
-            templateData: {
-                doctorName: appointmentData.doctor.name,
-                customerName: appointmentData.customer.name,
-                specialization,
-                appointmentDate: new Date(
-                    appointmentData.doctorSchedule.startDateTime
-                ).toLocaleString(),
-                issuedDate: new Date(createdPrescription.createdAt).toLocaleDateString(),
-                prescriptionId: createdPrescription.id,
-                diagnosis: createdPrescription.diagnosis,
-                instructions: createdPrescription.instructions,
-                followUpDate: followUpDate ? followUpDate.toLocaleDateString() : null,
-                pdfUrl,
-            },
-            attachments: [
-                {
-                    filename: fileName,
-                    content: pdfBuffer,
-                    contentType: "application/pdf",
+        const uploadedFile = await uploadFileToCloudinary(pdfBuffer, fileName);
+        pdfUrl = uploadedFile.secure_url;
+
+        result = await prisma.doctorPrescription.update({
+            where: { id: createdPrescription.id },
+            data: { pdfUrl },
+            include: {
+                customer: true,
+                doctor: true,
+                appointment: {
+                    include: {
+                        doctorSchedule: true,
+                    },
                 },
-            ],
+                items: true,
+            },
         });
     } catch (error) {
-        console.error("Failed to send email notification for prescription:", error);
+        console.error(
+            `Failed to generate/upload PDF for prescription ${createdPrescription.id}:`,
+            error
+        );
     }
 
-    return updatedPrescription;
+    const specialization = appointmentData.doctor.specialties
+        .map((s) => s.specialty.title)
+        .join(", ");
+
+    void sendEmail({
+        to: appointmentData.customer.email,
+        subject: `You have received a new prescription from Dr. ${appointmentData.doctor.name}`,
+        templateName: "prescription",
+        templateData: {
+            doctorName: appointmentData.doctor.name,
+            customerName: appointmentData.customer.name,
+            specialization,
+            appointmentDate: new Date(
+                appointmentData.doctorSchedule.startDateTime
+            ).toLocaleString(),
+            issuedDate: new Date(createdPrescription.createdAt).toLocaleDateString(),
+            prescriptionId: createdPrescription.id,
+            diagnosis: createdPrescription.diagnosis,
+            instructions: createdPrescription.instructions,
+            followUpDate: followUpDate ? followUpDate.toLocaleDateString() : null,
+            pdfUrl,
+        },
+        ...(pdfBuffer
+            ? {
+                  attachments: [
+                      {
+                          filename: fileName,
+                          content: pdfBuffer,
+                          contentType: "application/pdf",
+                      },
+                  ],
+              }
+            : {}),
+    }).catch((error) => {
+        console.error("Failed to send email notification for prescription:", error);
+    });
+
+    return result;
 };
 
 const myPrescriptions = async (user: IRequestUser) => {
@@ -303,13 +323,13 @@ const updatePrescription = async (
         payload.items !== undefined
             ? payload.items
             : prescriptionData.items.map((item) => ({
-                  medicineName: item.medicineName,
-                  dosage: item.dosage,
-                  frequency: item.frequency,
-                  duration: item.duration,
-                  ...(item.medicineId ? { medicineId: item.medicineId } : {}),
-                  ...(item.instructions ? { instructions: item.instructions } : {}),
-              }));
+                medicineName: item.medicineName,
+                dosage: item.dosage,
+                frequency: item.frequency,
+                duration: item.duration,
+                ...(item.medicineId ? { medicineId: item.medicineId } : {}),
+                ...(item.instructions ? { instructions: item.instructions } : {}),
+            }));
 
     const pdfBuffer = await generatePrescriptionPDF({
         doctorName: prescriptionData.doctor.name,

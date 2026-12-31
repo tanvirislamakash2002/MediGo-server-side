@@ -20,6 +20,7 @@ import { DoctorRoutes } from "../modules/doctor/doctor.route";
 import { DoctorScheduleRoutes } from "../modules/doctorSchedule/doctorSchedule.route";
 import { AppointmentRoutes } from "../modules/appointment/appointment.route";
 import { PrescriptionRoutes } from "../modules/prescription/prescription.route";
+import { StatsRoutes } from "../modules/stats/stats.route";
 
 const router = Router()
 
@@ -38,6 +39,7 @@ router.use('/cart', CartRoutes);
 router.use('/order', OrderRoutes)
 router.use('/reviews', ReviewRoutes);
 router.use('/wishlist', WishlistRoutes);
+router.use('/stats', StatsRoutes);
 
 router.use('/admin/profile', AdminProfileRoutes);
 router.use('/seller/profile', SellerProfileRoutes);
