@@ -21,6 +21,7 @@ import { DoctorScheduleRoutes } from "../modules/doctorSchedule/doctorSchedule.r
 import { AppointmentRoutes } from "../modules/appointment/appointment.route";
 import { PrescriptionRoutes } from "../modules/prescription/prescription.route";
 import { StatsRoutes } from "../modules/stats/stats.route";
+import { AdminRoutes } from "../modules/admin/admin.route";
 
 const router = Router()
 
@@ -40,6 +41,7 @@ router.use('/order', OrderRoutes)
 router.use('/reviews', ReviewRoutes);
 router.use('/wishlist', WishlistRoutes);
 router.use('/stats', StatsRoutes);
+router.use('/admins', AdminRoutes);
 
 router.use('/admin/profile', AdminProfileRoutes);
 router.use('/seller/profile', SellerProfileRoutes);

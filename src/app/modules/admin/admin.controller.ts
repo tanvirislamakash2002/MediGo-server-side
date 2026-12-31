@@ -70,9 +70,9 @@ const changeUserStatus = catchAsync(
     async (req: Request, res: Response) => {
         const user = req.user;
         const payload = req.body;
-        const result = await AdminService.changeUserStatus(user, payload);
+        const result = await AdminService.changeUserStatus(user as IRequestUser, payload);
         sendResponse(res, {
-            httpStatusCode: status.OK,
+            httpStatusCode: StatusCodes.OK,
             success: true,
             message: "User status changed successfully",
             data: result,
@@ -84,9 +84,9 @@ const changeUserRole = catchAsync(
     async (req: Request, res: Response) => {
         const user = req.user;
         const payload = req.body;
-        const result = await AdminService.changeUserRole(user, payload);
+        const result = await AdminService.changeUserRole(user as IRequestUser, payload);
         sendResponse(res, {
-            httpStatusCode: status.OK,
+            httpStatusCode: StatusCodes.OK,
             success: true,
             message: "User role changed successfully",
             data: result,
