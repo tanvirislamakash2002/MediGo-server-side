@@ -54,7 +54,7 @@ const updateAdmin = async (id: string, payload: IUpdateAdminPayload) => {
 }
 
 //soft delete admin user by setting isDeleted to true and also delete the user session and account
-const deleteAdmin = async (id: string, user : IRequestUser) => {
+const deleteAdmin = async (id: string, user: IRequestUser) => {
     //TODO: Validate who is deleting the admin user. Only super admin can delete admin user and only super admin can delete super admin user but admin user cannot delete super admin user
 
 
@@ -68,7 +68,7 @@ const deleteAdmin = async (id: string, user : IRequestUser) => {
         throw new AppError(status.NOT_FOUND, "Admin Or Super Admin not found");
     }
 
-    if(isAdminExist.id === user.userId){
+    if (isAdminExist.id === user.userId) {
         throw new AppError(status.BAD_REQUEST, "You cannot delete yourself");
     }
 
@@ -107,9 +107,17 @@ const deleteAdmin = async (id: string, user : IRequestUser) => {
     return result;
 }
 
+const changeUserStatus = async (user: IRequestUser, payload: IChangeUserStatusPayload) => {
+}
+
+const changeUserRole = async (user: IRequestUser, payload: IChangeUserRolePayload) => {
+}
+
 export const AdminService = {
     getAllAdmins,
     getAdminById,
     updateAdmin,
     deleteAdmin,
+    changeUserStatus,
+    changeUserRole,
 }
